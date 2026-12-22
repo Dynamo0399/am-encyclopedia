@@ -951,7 +951,9 @@ form.add .row .btn-grad{flex:1;background-image:linear-gradient(120deg,#7c3aed,#
    solo badge e tag, Correlati penultimi, Curiosita ultima; voto a menu a
    tendina 0-10 a passi di 0,5), con una sola differenza:
    la lista personale parte vuota, contatori a 0, nessun anime precaricato.
-   L'enciclopedia mostra i 288 anime importati da AniList con i dati
+   L'enciclopedia mostra 289 anime (288 importati da AniList piu'
+   Clannad, aggiunto il 22 dic 2026 dalla segnalazione di prova di
+   Lorenzo) con i dati
    base fattuali importati in blocco dalle fonti aperte (titoli
    giapponese/inglese, generi, anno, stagione, durata, studio, stato,
    fonte: vedi BASE_DATA), senza stati o voti personali.
@@ -972,7 +974,7 @@ form.add .row .btn-grad{flex:1;background-image:linear-gradient(120deg,#7c3aed,#
    GraphQL con username pubblico, MyAnimeList via endpoint pubblico con
    ripiego sul file XML di export (.xml/.xml.gz) se il browser viene
    bloccato, e documento di testo (.txt o incolla, un titolo per riga).
-   Abbinamento ai 288 titoli su romaji/inglese/giapponese/sinonimi,
+   Abbinamento ai 289 titoli su romaji/inglese/giapponese/sinonimi,
    anteprima trovati/gia in lista/non trovati e conferma prima
    dell'upsert in blocco su user_anime: niente doppioni.
    "Segnala un anime mancante" in Account scrive in anime_requests;
@@ -999,8 +1001,9 @@ var FILTERS = [
 var SCORES = [];
 for (var si = 0; si <= 20; si++) SCORES.push(si * 0.5);
 
-/* Enciclopedia pubblica: i 288 anime unici estratti da AniList
-   (Dynamo03), importati con titolo, totale episodi (null se non
+/* Enciclopedia pubblica: 289 anime, i 288 unici estratti da AniList
+   (Dynamo03) piu' Clannad (segnalazione di prova di Lorenzo, 22 dic
+   2026), con titolo, totale episodi (null se non
    riportato) e tipo; gli altri dati base stanno in BASE_DATA.
    Nessuno stato o voto personale
    di Lorenzo entra in questa versione: la lista degli amici parte vuota.
@@ -1294,7 +1297,8 @@ var CATALOG_RAW = [
   ["Youkoso Jitsuryoku Shijou Shugi no Kyoushitsu e", 12, "TV"],
   ["Youkoso Jitsuryoku Shijou Shugi no Kyoushitsu e 2nd Season", 13, "TV"],
   ["Shangri-La Frontier", 25, "TV"],
-  ["Kimetsu no Yaiba: Mugenjou-hen Movie 1 - Akaza Sairai", 1, "Movie"]
+  ["Kimetsu no Yaiba: Mugenjou-hen Movie 1 - Akaza Sairai", 1, "Movie"],
+  ["Clannad", 23, "TV"]
 ];
 /* Titoli inglesi gia usati nella demo privata: hanno la precedenza come
    titolo principale mostrato (vedi displayTitle) e valgono per la ricerca. */
@@ -1322,7 +1326,7 @@ var TYPE_LABELS = {
   "TV": "Serie TV", "Movie": "Film", "ONA": "ONA",
   "Special": "Speciale", "TV Short": "Serie TV corta"
 };
-/* Cover dei 288 titoli incorporate nel bundle (assets/covers/),
+/* Cover dei 289 titoli incorporate nel bundle (assets/covers/),
    stesse immagini locali della versione privata: nessuna dipendenza
    da CDN esterni, cosi' si vedono anche dal link pubblico condiviso.
    Se una cover non carica, resta il placeholder colorato con le iniziali. */
@@ -1615,10 +1619,11 @@ var COVER_FILES = {
   "Youkoso Jitsuryoku Shijou Shugi no Kyoushitsu e": "284-youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e.jpg",
   "Youkoso Jitsuryoku Shijou Shugi no Kyoushitsu e 2nd Season": "285-youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-2nd-season.jpg",
   "Shangri-La Frontier": "286-shangri-la-frontier.jpg",
-  "Kimetsu no Yaiba: Mugenjou-hen Movie 1 - Akaza Sairai": "287-kimetsu-no-yaiba-mugenjou-hen-movie-1-akaza-sairai.jpg"
+  "Kimetsu no Yaiba: Mugenjou-hen Movie 1 - Akaza Sairai": "287-kimetsu-no-yaiba-mugenjou-hen-movie-1-akaza-sairai.jpg",
+  "Clannad": "288-clannad.jpg"
 };
 /* Dati base fattuali importati in blocco il 22 dicembre 2026 per tutti
-   i 288 titoli, incrociando le fonti aperte per ID AniList esatto
+   i 288 titoli importati, incrociando le fonti aperte per ID AniList esatto
    (lo stesso ID nelle cover qui sopra), mai per somiglianza di titolo:
    - anime-offline-database (manami-project, licenza ODbL, ultimo
      aggiornamento del dataset 2026-07-04): anno e stagione di uscita,
@@ -1626,8 +1631,11 @@ var COVER_FILES = {
    - Kitsu (API pubblica, ID Kitsu presente nelle sources del dataset):
      titolo giapponese e inglese, generi/categorie tradotti in italiano,
      stato di pubblicazione aggiornato.
-   Copertura su 288: giapponese 288, inglese 265, generi 288, anno 288,
-   stagione 288, durata 288, studio 288, stato 288, fonte 280.
+   Copertura su 289 (Clannad incluso, dati verificati il 22 dic 2026
+   da fonti aperte concordi: Autunno 2007, 23 episodi da 24 min,
+   Kyoto Animation, fonte visual novel): giapponese 289, inglese 266,
+   generi 289, anno 289, stagione 289, durata 289, studio 289,
+   stato 289, fonte 281.
    Dove una fonte non ha il dato resta null e la scheda mostra
    "Da verificare": niente valori inventati. Poche correzioni puntuali
    dove le fonti aperte erano in errore evidente (fonte di Dragon Ball
@@ -1928,7 +1936,8 @@ var BASE_DATA = {
   "Youkoso Jitsuryoku Shijou Shugi no Kyoushitsu e": ["ようこそ実力至上主義の教室へ", "Classroom of the Elite", ["Commedia", "Dramma", "Romance", "Slice of Life", "Scuola", "Psicologico"], 2017, "Estate", 24, "Lerche", "terminato", "Light novel"],
   "Youkoso Jitsuryoku Shijou Shugi no Kyoushitsu e 2nd Season": ["ようこそ実力至上主義の教室へ (続編)", "Classroom of the Elite 2", ["Dramma", "Scuola", "Psicologico"], 2022, "Estate", 23, "Lerche", "terminato", "Light novel"],
   "Shangri-La Frontier": ["シャングリラ・フロンティア", null, ["Shonen", "Azione", "Avventura", "Commedia", "Fantasy", "Fantascienza"], 2023, "Autunno", 25, "C2C", "terminato", "Manga"],
-  "Kimetsu no Yaiba: Mugenjou-hen Movie 1 - Akaza Sairai": ["劇場版「鬼滅の刃」無限城編 第一章 猗窩座再来", "Demon Slayer: Kimetsu no Yaiba - Infinity Castle - Part 1: Akaza Returns", ["Shonen", "Azione", "Dramma", "Fantasy", "Soprannaturale", "Demoni"], 2025, "Estate", 155, "ufotable", "terminato", "Manga"]
+  "Kimetsu no Yaiba: Mugenjou-hen Movie 1 - Akaza Sairai": ["劇場版「鬼滅の刃」無限城編 第一章 猗窩座再来", "Demon Slayer: Kimetsu no Yaiba - Infinity Castle - Part 1: Akaza Returns", ["Shonen", "Azione", "Dramma", "Fantasy", "Soprannaturale", "Demoni"], 2025, "Estate", 155, "ufotable", "terminato", "Manga"],
+  "Clannad": ["ＣＬＡＮＮＡＤ -クラナド-", "Clannad", ["Commedia", "Dramma", "Romance", "Scuola", "Slice of Life", "Soprannaturale"], 2007, "Autunno", 24, "Kyoto Animation", "terminato", "Visual novel"]
 };
 /* Durate particolari da mostrare per intero nella scheda, al posto del
    solo numero in BASE_DATA: [Oshi no Ko] stagione 1 ha episodi da
@@ -2113,7 +2122,7 @@ function normalizeSearch(value) {
   return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 }
 /* Generi e anni dei menu a tendina: solo quelli davvero presenti
-   nei dati base dei 288 titoli, cosi ogni filtro trova qualcosa. */
+   nei dati base dei 289 titoli, cosi ogni filtro trova qualcosa. */
 var ALL_GENRES = (function () {
   var seen = {}, list = [];
   Object.keys(BASE_DATA).forEach(function (title) {
@@ -2151,7 +2160,7 @@ var ENCYCLOPEDIA_SORTS = [
    quello inglese quando esiste, perche la community fuori dal Giappone
    conosce gli anime cosi (The Ramparts of Ice, non Koori no Jouheki).
    La chiave interna resta il romaji AniList: cover, generi e dati base
-   sono indicizzati su quello. Senza un titolo inglese noto (23 su 288,
+   sono indicizzati su quello. Senza un titolo inglese noto (23 su 289,
    quasi tutti gia uguali in inglese, es. Horimiya) si mostra il romaji.
    Gli anime aggiunti a mano si mostrano come li ha scritti l'utente. */
 function displayTitle(title) {
@@ -2174,7 +2183,7 @@ function genresOf(title) {
   return base && base[2].length ? base[2] : ["Da classificare"];
 }
 /* Anno e stagione di uscita e stato di pubblicazione: dai dati base
-   importati (BASE_DATA) per tutti i 288 titoli. */
+   importati (BASE_DATA) per tutti i 289 titoli. */
 function metaOf(title) {
   var base = BASE_DATA[title];
   if (base) return { year: base[3], season: base[4], pubStatus: base[7] };
@@ -2248,7 +2257,7 @@ function personalById(id) {
   for (var i = 0; i < personal.length; i++) if (personal[i].id === id) return personal[i];
   return null;
 }
-/* Voci dell'enciclopedia: i 288 del catalogo + gli anime aggiunti a mano. */
+/* Voci dell'enciclopedia: i 289 del catalogo + gli anime aggiunti a mano. */
 function encyclopediaItems() {
   var items = CATALOG.map(function (c) {
     return { cid: c.cid, pid: null, title: c.title, alias: c.alias, type: c.type, typeLabel: c.typeLabel, hue: c.hue, total: c.total, entry: personalByCid(c.cid) };
@@ -3393,7 +3402,7 @@ function bindProfileDraftInputs() {
      spiega il problema e si offre il file XML di export MAL (.xml/.xml.gz).
    - Testo: file .txt o incolla, un titolo per riga, stato a scelta
      (default Completato).
-   I titoli si abbinano ai 288 dell'enciclopedia su romaji, inglese,
+   I titoli si abbinano ai 289 dell'enciclopedia su romaji, inglese,
    giapponese e sinonimi, normalizzando punteggiatura e stagioni.
    Prima di salvare c'e sempre un'anteprima: trovati, gia in lista
    (stato/episodi/voto aggiornati con quelli importati) e non trovati,
@@ -3856,12 +3865,12 @@ function importPreviewHTML() {
     }).join("") + "</ul>";
   } else {
     html += '<p class="hint" style="margin-top:.75rem">Nessuno di questi titoli è ' +
-      "nell'enciclopedia (288 titoli): non c'è niente da importare.</p>";
+      "nell'enciclopedia (289 titoli): non c'è niente da importare.</p>";
   }
   if (preview.notFound.length) {
     html += '<div class="import-notfound"><h4>Non trovati nell\'enciclopedia (' +
       preview.notFound.length + ")</h4>" +
-      '<p class="hint">Questi titoli non sono tra i 288 dell\'enciclopedia, quindi ' +
+      '<p class="hint">Questi titoli non sono tra i 289 dell\'enciclopedia, quindi ' +
       "non verranno importati. Puoi copiarli, oppure segnalarli con «Segnala un anime mancante» qui sotto.</p>" +
       "<ul>" + preview.notFound.map(function (n) {
         return "<li>" + esc(n.title) + "</li>";
@@ -3948,7 +3957,7 @@ function importCardInnerHTML() {
   if (!s.preview && s.lastNotFound.length) {
     lastReport = '<div class="import-notfound"><h4>Titoli non importati (' +
       s.lastNotFound.length + ")</h4>" +
-      '<p class="hint">Non sono tra i 288 dell\'enciclopedia. Copiali, oppure ' +
+      '<p class="hint">Non sono tra i 289 dell\'enciclopedia. Copiali, oppure ' +
       "segnalali con «Segnala un anime mancante» qui sotto.</p><ul>" +
       s.lastNotFound.map(function (n) {
         return "<li>" + esc(n.title) + "</li>";
