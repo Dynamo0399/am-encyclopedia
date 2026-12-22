@@ -259,14 +259,6 @@ form.auth-form .hint{margin-top:.375rem}
   padding:.375rem .875rem;font-weight:800;font-size:.875rem}
 .fav-result:disabled .fav-add{background-image:none;background:var(--surface-alt);color:var(--dim)}
 .fav-none{font-size:.875rem;color:var(--dim);padding:.5rem 0}
-.char-inputs{display:grid;gap:.5rem;margin-top:.375rem}
-@media(min-width:640px){.char-inputs{grid-template-columns:repeat(3,1fr)}}
-.char-field{position:relative}
-.char-field .char-rank{position:absolute;left:.625rem;top:50%;transform:translateY(-50%);z-index:1;
-  width:1.5rem;height:1.5rem;border-radius:999px;background-image:var(--grad);color:#fff;
-  display:flex;align-items:center;justify-content:center;font-family:"Baloo 2",system-ui,sans-serif;
-  font-weight:800;font-size:.875rem;pointer-events:none}
-form.auth-form .char-field input{margin-top:0;padding-left:2.625rem}
 .profile-preview{margin-top:1.75rem;border:2px solid var(--violet-border);border-radius:1rem;
   background:var(--violet-soft);padding:1rem}
 .profile-preview-head{display:flex;align-items:flex-start;gap:1rem;flex-wrap:wrap}
@@ -282,11 +274,6 @@ form.auth-form .char-field input{margin-top:0;padding-left:2.625rem}
 .preview-fav{display:block;text-align:center;border-radius:1rem;padding:.375rem;width:100%}
 .preview-fav:hover{background:var(--surface)}
 .preview-fav .fav-card-title{font-size:.75rem}
-.preview-chars{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem}
-.preview-char{display:inline-flex;align-items:center;gap:.5rem;border-radius:999px;background:var(--surface);
-  border:2px solid var(--violet-border);padding:.3125rem .875rem .3125rem .375rem;font-weight:800;font-size:.9375rem}
-.preview-char .char-rank{width:1.5rem;height:1.5rem;border-radius:999px;background-image:var(--grad);color:#fff;
-  display:flex;align-items:center;justify-content:center;font-family:"Baloo 2",system-ui,sans-serif;font-size:.875rem}
 .preview-empty{margin-top:.375rem;font-size:.875rem;color:var(--dim)}
 @media(max-width:479px){
   .fav-selected,.preview-favs{gap:.4375rem}
@@ -751,8 +738,8 @@ form.add .row .btn-grad{flex:1;background-image:linear-gradient(120deg,#7c3aed,#
 <div class="toast" id="toast" hidden><p role="status" id="toastText"></p></div>
 <main>
   <div class="top-actions">
-    <button type="button" class="accedi" id="accediBtn" aria-expanded="false">
-      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>
+    <button type="button" class="accedi" id="accediBtn" aria-expanded="false" aria-label="Accedi">
+      <svg id="accediIcon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>
       <span id="accediLabel">Accedi</span>
     </button>
     <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="Passa al tema scuro"></button>
@@ -827,8 +814,8 @@ form.add .row .btn-grad{flex:1;background-image:linear-gradient(120deg,#7c3aed,#
    l'enciclopedia si esplora libera, con login la lista si carica dal
    database e ogni modifica viene salvata online. Il profilo personale
    (bio breve, 1-3 anime preferiti scelti da enciclopedia/lista con
-   cover, 1-3 personaggi preferiti) sta in profiles.favorite_anime,
-   favorite_characters e bio, e si mostra in Account con anteprima
+   cover) sta in profiles.favorite_anime e bio, e si mostra in
+   Account con anteprima
    secondo la privacy scelta (privato / solo amici / pubblico). */
 
 var STATUS_META = {
@@ -1918,7 +1905,7 @@ var avatarBusy = false;
    sono le frazioni dell'immagine al centro dell'inquadratura (0..1),
    così trascinare a destra/sinistra sposta la parte inquadrata. */
 var avatarCrop = null;
-/* Bozza del profilo personale (bio, anime/personaggi preferiti): vive
+/* Bozza del profilo personale (bio e anime preferiti): vive
    fuori dal DOM cosi ricerca e ri-render non perdono le scelte non
    ancora salvate. Si riallinea al profilo salvato a login e salvataggio. */
 var profileDraft = null;
@@ -2141,8 +2128,8 @@ function friendlyAuthError(error) {
     return "Questo username è già in uso: scegline un altro.";
   if (/rate limit|too many/i.test(msg))
     return "Troppi tentativi ravvicinati: aspetta qualche minuto e riprova.";
-  if (/favorite_anime|favorite_characters|\bbio\b|schema cache|column/i.test(msg))
-    return "Il database non ha ancora le colonne del profilo personale (favorite_anime, favorite_characters, bio): aggiungile in Supabase e riprova.";
+  if (/favorite_anime|\bbio\b|schema cache|column/i.test(msg))
+    return "Il database non ha ancora le colonne del profilo personale (favorite_anime, bio): aggiungile in Supabase e riprova.";
   if (/failed to fetch|network/i.test(msg))
     return "Connessione non riuscita: controlla la rete e riprova.";
   return msg || "Qualcosa è andato storto: riprova.";
@@ -2213,8 +2200,14 @@ function openLogin(mode) {
   if (first) first.focus({ preventScroll: true });
 }
 function renderAuthUI() {
+  var logged = isLoggedIn();
+  /* Dopo il login nel bottone in alto compare solo lo username,
+     senza l'icona con la freccia del bottone Accedi. */
   document.getElementById("accediLabel").textContent =
-    isLoggedIn() ? displayName() : "Accedi";
+    logged ? displayName() : "Accedi";
+  document.getElementById("accediIcon").hidden = logged;
+  document.getElementById("accediBtn").setAttribute("aria-label",
+    logged ? "Account di " + displayName() : "Accedi");
   document.getElementById("footerNote").textContent = isLoggedIn()
     ? "La tua lista è salvata sul tuo account: la ritrovi a ogni accesso."
     : "Esplora senza account: accedi per salvare la tua lista personale.";
@@ -2784,12 +2777,14 @@ function reframeSavedAvatar() {
   };
   img.src = url;
 }
-/* ---------- Profilo personale: bio, anime e personaggi preferiti ----------
+/* ---------- Profilo personale: bio e anime preferiti ----------
    Da 1 a 3 anime preferiti scelti dall'enciclopedia (ricerca su titolo
    inglese, romaji e giapponese) o dalla propria lista, salvati come
    titolo canonico in profiles.favorite_anime cosi la cover si ritrova
-   sempre; da 1 a 3 personaggi preferiti a testo libero in
-   favorite_characters; bio breve (max 160 caratteri) in bio. Tutto
+   sempre; bio breve (max 160 caratteri) in bio. Niente personaggi
+   preferiti: senza un database personaggi scriverli a mano era brutto,
+   e un database completo sarebbe quasi infinito (la vecchia colonna
+   favorite_characters resta nel database, inutilizzata). Tutto
    facoltativo: si puo anche lasciare vuoto. L'anteprima mostra il
    profilo come lo vedranno gli altri secondo la privacy scelta. */
 var BIO_MAX = 160;
@@ -2823,7 +2818,6 @@ function profileDraftFromProfile() {
       ? profile.profile_visibility : "friends",
     bio: String(profile.bio || "").slice(0, BIO_MAX),
     favoriteAnime: normalizeFavoriteAnime(profile.favorite_anime),
-    favoriteCharacters: cleanProfileArray(profile.favorite_characters, 60),
     favSearch: "",
     dirty: false
   };
@@ -2868,12 +2862,18 @@ function favoriteAnimeSelectedHTML(draft) {
         (i + 1) + "</span>" + favCoverHTML(title) +
         '<p class="fav-card-title">' + esc(displayTitle(title)) + "</p>" +
         '<div class="fav-card-actions">' +
-        '<button type="button" data-fav-move="-1" data-fav-index="' + i + '"' +
-          (i === 0 ? " disabled" : "") +
-          ' aria-label="Sposta ' + esc(displayTitle(title)) + ' in su">↑</button>' +
-        '<button type="button" data-fav-move="1" data-fav-index="' + i + '"' +
-          (i === draft.favoriteAnime.length - 1 ? " disabled" : "") +
-          ' aria-label="Sposta ' + esc(displayTitle(title)) + ' in giù">↓</button>' +
+        /* Frecce orizzontali, come la classifica si legge: primo slot
+           solo a destra, slot centrale entrambe, terzo solo a sinistra.
+           La freccia verso un posto ancora vuoto resta disattivata. */
+        (i > 0
+          ? '<button type="button" data-fav-move="-1" data-fav-index="' + i +
+            '" aria-label="Sposta ' + esc(displayTitle(title)) + ' a sinistra">←</button>'
+          : "") +
+        (i < FAVORITES_MAX - 1
+          ? '<button type="button" data-fav-move="1" data-fav-index="' + i + '"' +
+            (i === draft.favoriteAnime.length - 1 ? " disabled" : "") +
+            ' aria-label="Sposta ' + esc(displayTitle(title)) + ' a destra">→</button>'
+          : "") +
         '<button type="button" class="fav-remove" data-fav-remove="' + i +
           '" aria-label="Togli ' + esc(displayTitle(title)) + ' dai preferiti">×</button>' +
         "</div></div>";
@@ -2961,25 +2961,6 @@ function favoriteAnimeEditorHTML(draft) {
       esc(draft.favSearch || "") + '"' + (full ? " disabled" : "") + ">" +
     '<div id="favAnimeResults">' + favoriteAnimeResultsHTML(draft) + "</div>";
 }
-function favoriteCharactersEditorHTML(draft) {
-  var placeholders = ["Es. Izuku Midoriya", "Nome del personaggio", "Nome del personaggio"];
-  var html = '<div class="fav-head"><span style="font-size:.875rem;font-weight:700">' +
-      "Personaggi preferiti</span>" +
-      '<span class="fav-count">' +
-      cleanProfileArray(draft.favoriteCharacters, 60).length + " di 3</span></div>" +
-    '<p class="hint" style="margin-top:.25rem">Da 1 a 3 nomi, scritti come vuoi tu. ' +
-      "Anche di anime diversi tra loro.</p>" +
-    '<div class="char-inputs">';
-  for (var i = 0; i < FAVORITES_MAX; i++) {
-    html += '<div class="char-field"><span class="char-rank" aria-hidden="true">' + (i + 1) + "</span>" +
-      '<label for="favChar' + i + '" class="sr-only" style="position:absolute;left:-9999px">' +
-      "Personaggio preferito " + (i + 1) + "</label>" +
-      '<input id="favChar' + i + '" type="text" autocomplete="off" maxlength="60" ' +
-      'placeholder="' + placeholders[i] + '" value="' +
-      esc(draft.favoriteCharacters[i] || "") + '"></div>';
-  }
-  return html + "</div>";
-}
 var PRIVACY_PREVIEW_TEXT = {
   private: "Privato — questo profilo lo vedi solo tu",
   friends: "Solo amici — lo vedranno i tuoi amici (funzione amici in arrivo)",
@@ -2987,7 +2968,6 @@ var PRIVACY_PREVIEW_TEXT = {
 };
 function profilePreviewHTML(draft) {
   var name = validUsername(draft.username) ? draft.username : displayName();
-  var characters = cleanProfileArray(draft.favoriteCharacters, 60);
   var html = "<h3>Anteprima profilo</h3>" +
     "<p>Così apparirà il tuo profilo a chi può vederlo, secondo la privacy che hai scelto." +
     (draft.dirty ? " Hai modifiche non salvate: premi «Salva profilo» per renderle definitive." : "") +
@@ -3013,15 +2993,6 @@ function profilePreviewHTML(draft) {
     }).join("") + "</div>";
   } else {
     html += '<p class="preview-empty">Nessun anime preferito ancora.</p>';
-  }
-  html += "<h4>Personaggi preferiti</h4>";
-  if (characters.length) {
-    html += '<div class="preview-chars">' + characters.map(function (character, idx) {
-      return '<span class="preview-char"><span class="char-rank" aria-hidden="true">' +
-        (idx + 1) + "</span>" + esc(character) + "</span>";
-    }).join("") + "</div>";
-  } else {
-    html += '<p class="preview-empty">Nessun personaggio preferito ancora.</p>';
   }
   return html + "</div>";
 }
@@ -3118,25 +3089,6 @@ function bindProfileDraftInputs() {
     if (count) count.textContent = draft.bio.length + " / " + BIO_MAX;
     refreshProfilePreview();
   });
-  for (var i = 0; i < FAVORITES_MAX; i++) {
-    (function (idx) {
-      var input = document.getElementById("favChar" + idx);
-      if (!input) return;
-      input.addEventListener("input", function () {
-        while (draft.favoriteCharacters.length < FAVORITES_MAX)
-          draft.favoriteCharacters.push("");
-        draft.favoriteCharacters[idx] = input.value;
-        draft.dirty = true;
-        var head = document.getElementById("favCharactersEditor");
-        if (head) {
-          var badge = head.querySelector(".fav-count");
-          if (badge) badge.textContent =
-            cleanProfileArray(draft.favoriteCharacters, 60).length + " di 3";
-        }
-        refreshProfilePreview();
-      });
-    })(i);
-  }
   var visibility = document.getElementById("profileVisibility");
   if (visibility) visibility.addEventListener("change", function () {
     draft.visibility = visibility.value;
@@ -3228,11 +3180,9 @@ function accountHTML() {
         '<p class="bio-count" id="bioCount">' + draft.bio.length + " / " + BIO_MAX + "</p></div>" +
         '<div id="favAnimeEditor" role="group" aria-labelledby="favAnimeLabel">' +
           favoriteAnimeEditorHTML(draft) + "</div>" +
-        '<div id="favCharactersEditor" role="group" aria-label="Personaggi preferiti">' +
-          favoriteCharactersEditorHTML(draft) + "</div>" +
         '<div><label for="profileVisibility">Chi può vedere il tuo profilo e la tua lista</label>' +
         '<select id="profileVisibility">' + visibilityOptions + "</select>" +
-        '<p class="hint">Vale per bio, anime e personaggi preferiti e lista. ' +
+        '<p class="hint">Vale per bio, anime preferiti e lista. ' +
         'Privato: solo tu. Solo amici: gli amici che aggiungerai (funzione in arrivo). ' +
         "Pubblico: chiunque visiti A&amp;M Encyclopedia.</p></div>" +
         '<div><button type="submit" class="btn-grad" id="profileSave"' +
@@ -3323,17 +3273,8 @@ function bindAccount() {
     draft.username = username;
     var bioInput = document.getElementById("profileBio");
     if (bioInput) draft.bio = bioInput.value.slice(0, BIO_MAX);
-    for (var ci = 0; ci < FAVORITES_MAX; ci++) {
-      var charInput = document.getElementById("favChar" + ci);
-      if (charInput) {
-        while (draft.favoriteCharacters.length < FAVORITES_MAX)
-          draft.favoriteCharacters.push("");
-        draft.favoriteCharacters[ci] = charInput.value;
-      }
-    }
     var bio = draft.bio.trim().slice(0, BIO_MAX);
     var favoriteAnime = normalizeFavoriteAnime(draft.favoriteAnime);
-    var favoriteCharacters = cleanProfileArray(draft.favoriteCharacters, 60);
     var existingAvatar = (currentProfile && currentProfile.avatar_url) || "";
     /* Bozza (foto appena ritagliata o rimossa) oppure foto già salvata,
        anche se era stata messa in passato con un link online. */
@@ -3360,8 +3301,7 @@ function bindAccount() {
     var row = {
       id: currentUser.id, username: username,
       avatar_url: avatar || null, profile_visibility: visibility,
-      favorite_anime: favoriteAnime, favorite_characters: favoriteCharacters,
-      bio: bio || null
+      favorite_anime: favoriteAnime, bio: bio || null
     };
     var query = currentProfile
       ? sb.from("profiles").update(row).eq("id", currentUser.id).select().single()
