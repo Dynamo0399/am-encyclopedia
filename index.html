@@ -4,9 +4,9 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta name="description" content="A&amp;M Encyclopedia — Anime &amp; Manga: esplora l'enciclopedia, cerca un titolo e crea la tua lista personale." />
+<meta name="description" content="A&amp;M Encyclopedia — Anime &amp; Manga: esplora l'enciclopedia, cerca un titolo e crea la tua lista personale salvata sul tuo account." />
 <link rel="icon" href="data:," />
-<title>A&amp;M Encyclopedia — Demo</title>
+<title>A&amp;M Encyclopedia</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&display=swap" rel="stylesheet">
@@ -159,6 +159,40 @@ header.hero::before{content:"";position:absolute;inset:0;
 .login-panel p{margin-top:.375rem;font-size:.875rem;line-height:1.625;color:var(--dim)}
 .login-panel .row{margin-top:.875rem;display:flex;flex-wrap:wrap;gap:.5rem}
 @media(min-width:1024px){.login-panel{max-width:48rem;padding:1.5rem}}
+.auth-tabs{margin-top:1rem;display:flex;gap:.375rem;border:2px solid var(--violet-border);
+  background:var(--bg);border-radius:999px;padding:.375rem}
+.auth-tabs button{flex:1;border-radius:999px;padding:.5rem .75rem;
+  font-family:"Baloo 2",system-ui,sans-serif;font-size:1rem;font-weight:800;color:var(--dim)}
+.auth-tabs button[aria-pressed="true"]{background-image:var(--grad);color:#fff}
+form.auth-form{margin-top:1rem;display:grid;gap:.875rem}
+form.auth-form label{font-size:.875rem;font-weight:700;display:block}
+form.auth-form input,form.auth-form select{margin-top:.375rem;width:100%;border-radius:.75rem;
+  border:2px solid var(--violet-border);background:var(--bg);padding:.625rem .75rem;
+  font-size:1rem;font-weight:600;color:var(--text)}
+form.auth-form input:focus,form.auth-form select:focus{border-color:var(--accent);outline:none}
+form.auth-form .hint{margin-top:.375rem}
+.auth-msg{margin-top:1rem;border-radius:1rem;padding:.75rem 1rem;font-size:.9375rem;
+  font-weight:700;line-height:1.5}
+.auth-msg.ok{border:2px solid var(--mint);background:color-mix(in srgb,var(--mint) 12%,transparent)}
+.auth-msg.err{border:2px solid var(--pink);background:color-mix(in srgb,var(--pink) 10%,transparent)}
+.auth-link{justify-self:start;font-size:.875rem;font-weight:800;color:var(--accent);
+  text-decoration:underline;text-underline-offset:3px}
+.btn-grad:disabled,.btn-ghost:disabled{opacity:.55}
+.account-card{border:2px solid var(--violet-border);background:var(--surface);
+  border-radius:var(--radius);padding:1.25rem;box-shadow:0 4px 6px -1px rgba(0,0,0,.12)}
+@media(min-width:1024px){.account-card{max-width:48rem;padding:1.5rem}}
+.account-head{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.avatar{position:relative;overflow:hidden;flex-shrink:0;width:4.5rem;height:4.5rem;border-radius:999px;object-fit:cover;
+  border:3px solid var(--violet-border);background-image:var(--grad);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-family:"Baloo 2",system-ui,sans-serif;font-size:1.5rem;font-weight:800}
+.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.account-head h2{font-family:"Baloo 2",system-ui,sans-serif;font-size:1.625rem;font-weight:800;line-height:1.2}
+.account-head .email{font-size:.9375rem;font-weight:700;color:var(--dim);overflow-wrap:anywhere}
+.account-actions{margin-top:1.25rem;display:flex;flex-wrap:wrap;gap:.5rem}
+.account-card h3{margin-top:1.75rem;font-family:"Baloo 2",system-ui,sans-serif;
+  font-size:1.125rem;font-weight:800}
+.account-card>p{margin-top:.375rem;font-size:.875rem;line-height:1.625;color:var(--dim)}
 .btn-grad{border-radius:999px;background-image:var(--grad);color:#fff;padding:.625rem 1.25rem;
   font-weight:800;box-shadow:0 4px 6px -1px rgba(124,58,237,.3)}
 .btn-ghost{border:1px solid var(--border);border-radius:999px;padding:.625rem 1.25rem;font-weight:600}
@@ -169,6 +203,10 @@ nav.mainnav button{flex:1;display:flex;align-items:center;justify-content:center
   font-size:1rem;font-weight:800;color:var(--dim)}
 nav.mainnav button[aria-pressed="true"]{background-image:var(--grad);color:#fff;
   box-shadow:0 4px 6px -1px rgba(124,58,237,.3)}
+@media(max-width:639px){
+  nav.mainnav button{font-size:.9rem;padding:.625rem .25rem;white-space:nowrap}
+  nav.mainnav button svg{width:15px;height:15px;flex-shrink:0}
+}
 @media(min-width:1024px){
   nav.mainnav{position:sticky;top:1rem;z-index:40;margin-bottom:1.75rem}
   nav.mainnav button{padding-top:.75rem;padding-bottom:.75rem;font-size:1.125rem}
@@ -614,7 +652,7 @@ form.add .row .btn-grad{flex:1;background-image:linear-gradient(120deg,#7c3aed,#
   <div class="top-actions">
     <button type="button" class="accedi" id="accediBtn" aria-expanded="false">
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>
-      Accedi
+      <span id="accediLabel">Accedi</span>
     </button>
     <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="Passa al tema scuro"></button>
   </div>
@@ -635,15 +673,7 @@ form.add .row .btn-grad{flex:1;background-image:linear-gradient(120deg,#7c3aed,#
   </header>
 
   <section class="login-panel" id="loginPanel" aria-label="Accedi" hidden>
-    <h2>
-      <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>
-      Accedi
-    </h2>
-    <p>Il login arriva presto: registrazione e accesso al proprio account sono il prossimo passo. Intanto l'enciclopedia si esplora senza account, e la lista personale di questa demo la trovi in «La mia lista».</p>
-    <div class="row">
-      <button type="button" class="btn-grad" id="loginGoList">Vai alla mia lista</button>
-      <button type="button" class="btn-ghost" id="loginClose">Continua a esplorare</button>
-    </div>
+    <div id="loginPanelInner"></div>
   </section>
 
   <nav class="mainnav" aria-label="Navigazione principale">
@@ -655,16 +685,21 @@ form.add .row .btn-grad{flex:1;background-image:linear-gradient(120deg,#7c3aed,#
       <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
       La mia lista
     </button>
+    <button type="button" id="navAccount" aria-pressed="false">
+      <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Account
+    </button>
   </nav>
 
   <div id="view"></div>
 
   <p class="note">
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" width="12" height="12"><path d="M12 1c.9 6.2 2.6 8.9 9 11-6.4 2.1-8.1 4.8-9 11-.9-6.2-2.6-8.9-9-11 6.4-2.1 8.1-4.8 9-11Z"/></svg>
-    <span>Demo da provare: la lista parte vuota e le modifiche restano solo in questa sessione, si azzerano ricaricando la pagina.</span>
+    <span id="footerNote">Esplora senza account: accedi per salvare la tua lista personale.</span>
     <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
   </p>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
 <script>
 "use strict";
 /* A&M Encyclopedia — versione per gli amici.
@@ -686,7 +721,10 @@ form.add .row .btn-grad{flex:1;background-image:linear-gradient(120deg,#7c3aed,#
    nella scheda; ricerca e ordinamento alfabetico seguono l'inglese,
    ma si trova un anime anche col titolo giapponese/romaji;
    aggiungerli alla propria lista
-   è una scelta di chi prova la demo. Nessun salvataggio: sessione soltanto. */
+   è una scelta di chi usa il sito. Account e lista personale sono
+   salvati su Supabase (profiles + user_anime, RLS attiva): senza login
+   l'enciclopedia si esplora libera, con login la lista si carica dal
+   database e ogni modifica viene salvata online. */
 
 var STATUS_META = {
   in_corso:   { label: "In corso",   color: "var(--mint)" },
@@ -1744,6 +1782,25 @@ var theme = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark
 var showAdd = false;
 var confirmRemove = false;
 var toastTimer = null;
+/* Account Supabase: chiave publishable, pubblica per design; la sicurezza
+   vera la fa la Row Level Security sulle tabelle profiles e user_anime. */
+var SUPABASE_URL = "https://hgufokyeqhuzwutbmtur.supabase.co";
+var SUPABASE_KEY = "sb_publishable_8Pid_R8zzU4bX8OZFncV3A_nnjdFNMo";
+var sb = (window.supabase && window.supabase.createClient)
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+var currentUser = null;
+var currentProfile = null;
+var authMode = "login"; /* "login" | "register" */
+var authNotice = "";
+var authError = "";
+var authBusy = false;
+var authForm = { username: "", email: "" };
+var recoveryMode = false;
+var listLoadedFor = null;
+var sessionLoadingFor = null;
+var VISIBILITY_LABELS = {
+  private: "Privato", friends: "Solo amici", public: "Pubblico"
+};
 
 function esc(s) {
   return String(s).replace(/[&<>"']/g, function (c) {
@@ -1930,6 +1987,536 @@ function toast(msg, ms) {
   toastTimer = setTimeout(function () { box.hidden = true; }, ms || 2600);
 }
 
+/* ---------- Account Supabase: login, profilo, lista salvata ---------- */
+function isLoggedIn() { return !!currentUser; }
+function displayName() {
+  if (currentProfile && currentProfile.username) return currentProfile.username;
+  if (currentUser && currentUser.user_metadata && currentUser.user_metadata.username)
+    return currentUser.user_metadata.username;
+  if (currentUser && currentUser.email) return currentUser.email.split("@")[0];
+  return "Account";
+}
+function authRedirectUrl() {
+  /* Torna su questa stessa pagina dopo conferma email / reset password.
+     L'indirizzo deve essere autorizzato in Supabase > Authentication >
+     URL Configuration (Site URL + Redirect URLs). */
+  return window.location.href.split("#")[0];
+}
+function friendlyAuthError(error) {
+  var msg = (error && error.message) ? error.message : String(error || "");
+  if (/invalid login credentials/i.test(msg))
+    return "Email o password non corretti. Controllali e riprova.";
+  if (/email not confirmed/i.test(msg))
+    return "Devi prima confermare l'email: apri il link che ti abbiamo mandato, poi accedi.";
+  if (/already registered|already exists/i.test(msg))
+    return "Questa email è già registrata: prova ad accedere.";
+  if (/password should be at least/i.test(msg))
+    return "La password è troppo corta: servono almeno 6 caratteri.";
+  if (/duplicate key|unique|profiles_username/i.test(msg))
+    return "Questo username è già in uso: scegline un altro.";
+  if (/rate limit|too many/i.test(msg))
+    return "Troppi tentativi ravvicinati: aspetta qualche minuto e riprova.";
+  if (/failed to fetch|network/i.test(msg))
+    return "Connessione non riuscita: controlla la rete e riprova.";
+  return msg || "Qualcosa è andato storto: riprova.";
+}
+function authMsgHTML() {
+  var html = "";
+  if (authError) html += '<p class="auth-msg err" role="alert">' + esc(authError) + "</p>";
+  if (authNotice) html += '<p class="auth-msg ok" role="status">' + esc(authNotice) + "</p>";
+  return html;
+}
+function loginPanelHTML() {
+  var head = '<h2><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>' +
+    (isLoggedIn() ? "Ciao, " + esc(displayName()) + "!" : "Accedi") + "</h2>";
+  if (isLoggedIn()) {
+    return head +
+      "<p>Sei collegato come <strong>" + esc(currentUser.email || "") +
+      "</strong>. La tua lista personale è salvata sul tuo account.</p>" +
+      authMsgHTML() +
+      '<div class="row">' +
+      '<button type="button" class="btn-grad" id="panelGoAccount">Il mio account</button>' +
+      '<button type="button" class="btn-ghost" id="panelGoList">La mia lista</button>' +
+      '<button type="button" class="btn-ghost" id="panelLogout">Esci</button>' +
+      '<button type="button" class="btn-ghost" id="panelClose">Chiudi</button></div>';
+  }
+  var register = authMode === "register";
+  return head +
+    "<p>" + (register
+      ? "Crea il tuo account gratuito: la tua lista anime resterà salvata e la ritroverai a ogni accesso."
+      : "Accedi per ritrovare la tua lista anime salvata. Senza account puoi comunque esplorare tutta l'enciclopedia.") +
+    "</p>" + authMsgHTML() +
+    '<div class="auth-tabs" role="group" aria-label="Accedi o registrati">' +
+      '<button type="button" id="tabLogin" aria-pressed="' + String(!register) + '">Accedi</button>' +
+      '<button type="button" id="tabRegister" aria-pressed="' + String(register) + '">Registrati</button>' +
+    "</div>" +
+    '<form class="auth-form" id="authForm">' +
+      (register
+        ? '<div><label for="authUsername">Username</label>' +
+          '<input id="authUsername" type="text" autocomplete="username" maxlength="24" ' +
+            'placeholder="Es. Dynamo03" value="' + esc(authForm.username) + '">' +
+          '<p class="hint">Da 3 a 24 caratteri: lettere, numeri, punto, trattino e underscore.</p></div>'
+        : "") +
+      '<div><label for="authEmail">Email</label>' +
+        '<input id="authEmail" type="email" autocomplete="email" placeholder="nome@esempio.it" value="' +
+        esc(authForm.email) + '"></div>' +
+      '<div><label for="authPassword">Password</label>' +
+        '<input id="authPassword" type="password" autocomplete="' +
+        (register ? "new-password" : "current-password") + '" placeholder="Almeno 6 caratteri"></div>' +
+      '<div class="row" style="margin-top:0">' +
+        '<button type="submit" class="btn-grad" id="authSubmit"' + (authBusy ? " disabled" : "") + ">" +
+        (authBusy ? "Un attimo…" : register ? "Crea account" : "Accedi") + "</button>" +
+        '<button type="button" class="btn-ghost" id="panelClose">Continua a esplorare</button>' +
+      "</div>" +
+      (register ? "" :
+        '<button type="button" class="auth-link" id="forgotPassword">Password dimenticata? Ricevi un link via email</button>') +
+    "</form>";
+}
+function closeLoginPanel() {
+  document.getElementById("loginPanel").hidden = true;
+  document.getElementById("accediBtn").setAttribute("aria-expanded", "false");
+}
+function openLogin(mode) {
+  if (mode) authMode = mode;
+  renderAuthUI();
+  document.getElementById("loginPanel").hidden = false;
+  document.getElementById("accediBtn").setAttribute("aria-expanded", "true");
+  document.getElementById("loginPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+  var first = document.querySelector("#loginPanelInner input");
+  if (first) first.focus({ preventScroll: true });
+}
+function renderAuthUI() {
+  document.getElementById("accediLabel").textContent =
+    isLoggedIn() ? displayName() : "Accedi";
+  document.getElementById("footerNote").textContent = isLoggedIn()
+    ? "La tua lista è salvata sul tuo account: la ritrovi a ogni accesso."
+    : "Esplora senza account: accedi per salvare la tua lista personale.";
+  var inner = document.getElementById("loginPanelInner");
+  inner.innerHTML = loginPanelHTML();
+  bindAuthPanel();
+}
+function captureAuthForm() {
+  var u = document.getElementById("authUsername");
+  var e = document.getElementById("authEmail");
+  if (u) authForm.username = u.value.trim();
+  if (e) authForm.email = e.value.trim();
+}
+function bindAuthPanel() {
+  var close = document.getElementById("panelClose");
+  if (close) close.addEventListener("click", closeLoginPanel);
+  var goAccount = document.getElementById("panelGoAccount");
+  if (goAccount) goAccount.addEventListener("click", function () {
+    closeLoginPanel(); goToView("utente");
+  });
+  var goList = document.getElementById("panelGoList");
+  if (goList) goList.addEventListener("click", function () {
+    closeLoginPanel(); goToView("lista");
+  });
+  var logout = document.getElementById("panelLogout");
+  if (logout) logout.addEventListener("click", doLogout);
+  var tabLogin = document.getElementById("tabLogin");
+  if (tabLogin) tabLogin.addEventListener("click", function () {
+    captureAuthForm(); authMode = "login"; authError = ""; renderAuthUI();
+  });
+  var tabRegister = document.getElementById("tabRegister");
+  if (tabRegister) tabRegister.addEventListener("click", function () {
+    captureAuthForm(); authMode = "register"; authError = ""; renderAuthUI();
+  });
+  var forgot = document.getElementById("forgotPassword");
+  if (forgot) forgot.addEventListener("click", function () {
+    captureAuthForm();
+    if (!authForm.email) {
+      authError = "Scrivi prima la tua email qui sopra, poi tocca di nuovo «Password dimenticata».";
+      authNotice = ""; renderAuthUI(); return;
+    }
+    sendPasswordReset(authForm.email);
+  });
+  var form = document.getElementById("authForm");
+  if (form) form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    captureAuthForm();
+    var password = document.getElementById("authPassword").value;
+    if (authMode === "register") doRegister(authForm.username, authForm.email, password);
+    else doLogin(authForm.email, password);
+  });
+}
+function validUsername(name) {
+  return /^[A-Za-z0-9_.-]{3,24}$/.test(name || "");
+}
+function doRegister(username, email, password) {
+  authError = ""; authNotice = "";
+  if (!validUsername(username)) {
+    authError = "Username non valido: da 3 a 24 caratteri, solo lettere, numeri, punto, trattino e underscore.";
+    renderAuthUI(); return;
+  }
+  if (!email || email.indexOf("@") === -1) {
+    authError = "Scrivi un indirizzo email valido."; renderAuthUI(); return;
+  }
+  if (!password || password.length < 6) {
+    authError = "La password deve avere almeno 6 caratteri."; renderAuthUI(); return;
+  }
+  if (!sb) { authError = "Servizio account non caricato: ricarica la pagina."; renderAuthUI(); return; }
+  authBusy = true; renderAuthUI();
+  sb.auth.signUp({
+    email: email, password: password,
+    options: { data: { username: username }, emailRedirectTo: authRedirectUrl() }
+  }).then(function (res) {
+    authBusy = false;
+    if (res.error) { authError = friendlyAuthError(res.error); renderAuthUI(); return; }
+    if (res.data.user && res.data.user.identities && res.data.user.identities.length === 0) {
+      authError = "Questa email è già registrata: prova ad accedere.";
+      authMode = "login"; renderAuthUI(); return;
+    }
+    if (res.data.session && res.data.user) {
+      /* Conferma email disattivata: account subito attivo. */
+      authNotice = "Account creato, benvenuto in A&M Encyclopedia!";
+      handleSession(res.data.session, true);
+      return;
+    }
+    /* Conferma email attiva: il profilo si crea al primo accesso,
+       lo username viaggia nei metadati dell'utente. */
+    authMode = "login";
+    authNotice = "Controlla la tua email (" + email + "): ti abbiamo mandato un link di conferma. " +
+      "Cliccalo, poi torna qui e accedi con email e password.";
+    renderAuthUI();
+  }).catch(function (err) {
+    authBusy = false; authError = friendlyAuthError(err); renderAuthUI();
+  });
+}
+function doLogin(email, password) {
+  authError = ""; authNotice = "";
+  if (!email || email.indexOf("@") === -1) {
+    authError = "Scrivi un indirizzo email valido."; renderAuthUI(); return;
+  }
+  if (!password) {
+    authError = "Scrivi la tua password."; renderAuthUI(); return;
+  }
+  if (!sb) { authError = "Servizio account non caricato: ricarica la pagina."; renderAuthUI(); return; }
+  authBusy = true; renderAuthUI();
+  sb.auth.signInWithPassword({ email: email, password: password }).then(function (res) {
+    authBusy = false;
+    if (res.error) { authError = friendlyAuthError(res.error); renderAuthUI(); return; }
+    authNotice = "";
+    handleSession(res.data.session, true);
+  }).catch(function (err) {
+    authBusy = false; authError = friendlyAuthError(err); renderAuthUI();
+  });
+}
+function doLogout() {
+  var done = function () {
+    currentUser = null; currentProfile = null; personal = [];
+    listLoadedFor = null; recoveryMode = false;
+    authNotice = ""; authError = "";
+    closeLoginPanel();
+    selected = null; view = "enciclopedia";
+    renderAuthUI(); render(true);
+    toast("Sei uscito. A presto!");
+  };
+  if (!sb) { done(); return; }
+  sb.auth.signOut().then(done).catch(done);
+}
+function sendPasswordReset(email) {
+  if (!sb) { authError = "Servizio account non caricato: ricarica la pagina."; renderAuthUI(); return; }
+  authError = ""; authBusy = true; renderAuthUI();
+  sb.auth.resetPasswordForEmail(email, { redirectTo: authRedirectUrl() }).then(function (res) {
+    authBusy = false;
+    if (res.error) authError = friendlyAuthError(res.error);
+    else authNotice = "Controlla la tua email (" + email + "): ti abbiamo mandato un link per " +
+      "impostare una nuova password. La password attuale non viene mai mostrata.";
+    renderAuthUI();
+    if (view === "utente") render(false);
+  }).catch(function (err) {
+    authBusy = false; authError = friendlyAuthError(err); renderAuthUI();
+  });
+}
+/* Profilo: lo crea al primo accesso se manca (username dai metadati
+   della registrazione). Se lo username è già preso, currentProfile
+   resta null e la sezione utente chiede di sceglierne un altro. */
+function ensureProfile(user) {
+  return sb.from("profiles").select("*").eq("id", user.id).maybeSingle()
+    .then(function (res) {
+      if (res.data) { currentProfile = res.data; return null; }
+      var wanted = (user.user_metadata && user.user_metadata.username) ||
+        (user.email ? user.email.split("@")[0].replace(/[^A-Za-z0-9_.-]/g, "") : "");
+      if (!validUsername(wanted)) { currentProfile = null; return null; }
+      return sb.from("profiles")
+        .insert({ id: user.id, username: wanted, profile_visibility: "friends" })
+        .select().single()
+        .then(function (ins) {
+          if (ins.error) {
+            currentProfile = null;
+            authError = friendlyAuthError(ins.error) +
+              " Scegli un altro username nella sezione Account.";
+          } else currentProfile = ins.data;
+        });
+    })
+    .catch(function () { currentProfile = null; });
+}
+function catalogByTitle(title) {
+  var found = null;
+  CATALOG.forEach(function (c) {
+    if (c.title === title || displayTitle(c.title) === title) found = c;
+  });
+  return found;
+}
+function loadPersonalFromDb() {
+  if (!sb || !currentUser) { personal = []; return Promise.resolve(); }
+  return sb.from("user_anime").select("*").eq("user_id", currentUser.id)
+    .order("created_at", { ascending: true })
+    .then(function (res) {
+      if (res.error) {
+        toast("Non sono riuscito a caricare la tua lista salvata.");
+        return;
+      }
+      personal = (res.data || []).map(function (row) {
+        var cat = catalogByTitle(row.anime_title);
+        var total = cat ? cat.total : null;
+        var episodes = Math.max(0, row.episodes_watched || 0);
+        if (total !== null && episodes > total) episodes = total;
+        return {
+          id: nextId++, cid: cat ? cat.cid : null,
+          title: cat ? cat.title : row.anime_title,
+          hue: cat ? cat.hue : hueFromTitle(row.anime_title),
+          total: total, status: row.status,
+          score: row.score === null || row.score === undefined ? null : Number(row.score),
+          episodes: episodes
+        };
+      });
+      listLoadedFor = currentUser.id;
+    })
+    .catch(function () { toast("Non sono riuscito a caricare la tua lista salvata."); });
+}
+/* Salvataggio online di una voce: stato, episodi e voto. */
+function saveEntryToDb(entry) {
+  if (!sb || !currentUser) return;
+  sb.from("user_anime").upsert({
+    user_id: currentUser.id, anime_title: entry.title, status: entry.status,
+    episodes_watched: entry.episodes, score: entry.score,
+    updated_at: new Date().toISOString()
+  }, { onConflict: "user_id,anime_title" }).then(function (res) {
+    if (res.error) {
+      toast("Salvataggio online non riuscito: ricarico la lista dal database.", 3600);
+      loadPersonalFromDb().then(function () { render(false); });
+    }
+  }).catch(function () {
+    toast("Salvataggio online non riuscito: controlla la connessione.", 3600);
+  });
+}
+function deleteEntryFromDb(entry) {
+  if (!sb || !currentUser) return;
+  sb.from("user_anime").delete()
+    .eq("user_id", currentUser.id).eq("anime_title", entry.title)
+    .then(function (res) {
+      if (res.error) toast("Rimozione online non riuscita: ricarica la pagina.", 3600);
+    })
+    .catch(function () { toast("Rimozione online non riuscita: controlla la connessione.", 3600); });
+}
+function handleSession(session, goAccount) {
+  if (!session || !session.user) {
+    currentUser = null; currentProfile = null; personal = []; listLoadedFor = null;
+    renderAuthUI(); render(false);
+    return;
+  }
+  var user = session.user;
+  var sameUser = currentUser && currentUser.id === user.id;
+  currentUser = user;
+  if (sameUser && listLoadedFor === user.id) {
+    renderAuthUI();
+    if (goAccount) { closeLoginPanel(); goToView("utente"); }
+    return;
+  }
+  if (sessionLoadingFor === user.id) return;
+  sessionLoadingFor = user.id;
+  ensureProfile(user)
+    .then(loadPersonalFromDb)
+    .then(function () {
+      sessionLoadingFor = null;
+      renderAuthUI();
+      if (goAccount) {
+        closeLoginPanel();
+        selected = null; view = "utente"; render(true);
+        toast("Ciao, " + displayName() + "!");
+      } else render(false);
+    });
+}
+/* ---------- Sezione utente ---------- */
+function avatarHTML(size) {
+  var url = currentProfile && currentProfile.avatar_url;
+  if (url) {
+    return '<span class="avatar"><span aria-hidden="true">' + esc(initials(displayName())) +
+      '</span><img src="' + esc(url) + '" alt="Foto profilo di ' + esc(displayName()) +
+      '" onerror="this.remove()"></span>';
+  }
+  return '<span class="avatar" aria-hidden="true">' + esc(initials(displayName())) + "</span>";
+}
+function accountHTML() {
+  if (!isLoggedIn()) {
+    return '<div class="section-head" style="padding-bottom:.75rem"><h2>Account</h2></div>' +
+      '<div class="empty"><div class="logo">' +
+      amLogo("empty-account", theme === "dark" ? "light" : "dark") + "</div>" +
+      "<h3>Non hai ancora un account collegato</h3>" +
+      "<p>Accedi o registrati gratis per salvare la tua lista anime, i tuoi episodi e i tuoi voti, " +
+      "e ritrovarli a ogni accesso. L'enciclopedia resta libera per tutti, senza account.</p>" +
+      '<div class="account-actions" style="justify-content:center">' +
+      '<button type="button" class="btn-grad" data-auth-open="login">Accedi</button>' +
+      '<button type="button" class="btn-ghost" data-auth-open="register">Registrati</button>' +
+      '<button type="button" class="btn-ghost" id="accountGoEnc">Esplora l\'enciclopedia</button>' +
+      "</div></div>";
+  }
+  var profile = currentProfile || { username: "", avatar_url: "", profile_visibility: "friends" };
+  var visibilityOptions = ["private", "friends", "public"].map(function (key) {
+    return '<option value="' + key + '"' +
+      (profile.profile_visibility === key ? " selected" : "") + ">" +
+      VISIBILITY_LABELS[key] + "</option>";
+  }).join("");
+  var recovery = recoveryMode
+    ? "<h3>Imposta una nuova password</h3>" +
+      "<p>Hai aperto il link ricevuto via email: scegli qui la nuova password del tuo account.</p>" +
+      '<form class="auth-form" id="newPasswordForm">' +
+      '<div><label for="newPassword">Nuova password</label>' +
+      '<input id="newPassword" type="password" autocomplete="new-password" placeholder="Almeno 6 caratteri"></div>' +
+      '<div><label for="newPassword2">Ripeti la nuova password</label>' +
+      '<input id="newPassword2" type="password" autocomplete="new-password"></div>' +
+      '<div><button type="submit" class="btn-grad">Salva nuova password</button></div></form>'
+    : "";
+  return '<div class="section-head" style="padding-bottom:.75rem"><h2>Il mio account</h2>' +
+      '<span class="count">' + personal.length + " anime in lista</span></div>" +
+    '<section class="account-card" aria-label="Dati del tuo account">' +
+      '<div class="account-head">' + avatarHTML() +
+        "<div><h2>" + esc(displayName()) + "</h2>" +
+        '<p class="email">' + esc(currentUser.email || "") + "</p></div></div>" +
+      authMsgHTML() +
+      '<div class="account-actions">' +
+        '<button type="button" class="btn-grad" id="accountGoEnc">Enciclopedia</button>' +
+        '<button type="button" class="btn-grad" id="accountGoList">La mia lista</button>' +
+        '<button type="button" class="btn-ghost" id="accountLogout">Esci</button>' +
+      "</div>" +
+      recovery +
+      "<h3>" + (currentProfile ? "Modifica profilo" : "Completa il tuo profilo") + "</h3>" +
+      (currentProfile ? "" :
+        "<p>Il tuo profilo non è ancora completo: scegli uno username per finire.</p>") +
+      '<form class="auth-form" id="profileForm">' +
+        '<div><label for="profileUsername">Username</label>' +
+        '<input id="profileUsername" type="text" autocomplete="username" maxlength="24" value="' +
+        esc(profile.username || "") + '">' +
+        '<p class="hint">Da 3 a 24 caratteri: lettere, numeri, punto, trattino e underscore.</p></div>' +
+        '<div><label for="profileEmail">Email</label>' +
+        '<input id="profileEmail" type="email" value="' + esc(currentUser.email || "") +
+        '" disabled><p class="hint">L\'email dell\'account non si cambia da qui.</p></div>' +
+        '<div><label for="profileAvatar">Foto profilo (link a un\'immagine)</label>' +
+        '<input id="profileAvatar" type="url" inputmode="url" placeholder="https://…/mia-foto.jpg" value="' +
+        esc(profile.avatar_url || "") + '">' +
+        '<p class="hint">Per ora incolla il link di un\'immagine online; lascialo vuoto per le tue iniziali.</p></div>' +
+        '<div><label for="profileVisibility">Chi può vedere il tuo profilo e la tua lista</label>' +
+        '<select id="profileVisibility">' + visibilityOptions + "</select>" +
+        '<p class="hint">Privato: solo tu. Solo amici: gli amici che aggiungerai (funzione in arrivo). ' +
+        "Pubblico: chiunque visiti A&amp;M Encyclopedia.</p></div>" +
+        '<div><button type="submit" class="btn-grad" id="profileSave"' +
+        (authBusy ? " disabled" : "") + ">" +
+        (authBusy ? "Salvataggio…" : "Salva profilo") + "</button></div>" +
+      "</form>" +
+      "<h3>Password</h3>" +
+      "<p>La tua password non viene mai mostrata. Per cambiarla ti mandiamo un link sicuro via email.</p>" +
+      '<div class="account-actions">' +
+      '<button type="button" class="btn-ghost" id="accountResetPassword">Cambia password via email</button>' +
+      "</div>" +
+    "</section>";
+}
+function bindAccount() {
+  Array.prototype.forEach.call(document.querySelectorAll("[data-auth-open]"), function (btn) {
+    btn.addEventListener("click", function () { openLogin(btn.getAttribute("data-auth-open")); });
+  });
+  var goEnc = document.getElementById("accountGoEnc");
+  if (goEnc) goEnc.addEventListener("click", function () { goToView("enciclopedia"); });
+  var goList = document.getElementById("accountGoList");
+  if (goList) goList.addEventListener("click", function () { goToView("lista"); });
+  var logout = document.getElementById("accountLogout");
+  if (logout) logout.addEventListener("click", doLogout);
+  var reset = document.getElementById("accountResetPassword");
+  if (reset) reset.addEventListener("click", function () {
+    if (currentUser && currentUser.email) sendPasswordReset(currentUser.email);
+  });
+  var pwForm = document.getElementById("newPasswordForm");
+  if (pwForm) pwForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var p1 = document.getElementById("newPassword").value;
+    var p2 = document.getElementById("newPassword2").value;
+    authError = ""; authNotice = "";
+    if (p1.length < 6) { authError = "La password deve avere almeno 6 caratteri."; render(false); return; }
+    if (p1 !== p2) { authError = "Le due password non coincidono."; render(false); return; }
+    sb.auth.updateUser({ password: p1 }).then(function (res) {
+      if (res.error) { authError = friendlyAuthError(res.error); render(false); return; }
+      recoveryMode = false;
+      authNotice = "Password aggiornata: da ora accedi con la nuova.";
+      renderAuthUI(); render(false);
+      toast("Password aggiornata");
+    }).catch(function (err) { authError = friendlyAuthError(err); render(false); });
+  });
+  var form = document.getElementById("profileForm");
+  if (form) form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var username = document.getElementById("profileUsername").value.trim();
+    var avatar = document.getElementById("profileAvatar").value.trim();
+    var visibility = document.getElementById("profileVisibility").value;
+    authError = ""; authNotice = "";
+    if (!validUsername(username)) {
+      authError = "Username non valido: da 3 a 24 caratteri, solo lettere, numeri, punto, trattino e underscore.";
+      render(false); return;
+    }
+    if (avatar && !/^https?:\/\//i.test(avatar)) {
+      authError = "La foto profilo deve essere un link che inizia con https:// (oppure lasciala vuota).";
+      render(false); return;
+    }
+    authBusy = true; render(false);
+    var row = {
+      id: currentUser.id, username: username,
+      avatar_url: avatar || null, profile_visibility: visibility
+    };
+    var query = currentProfile
+      ? sb.from("profiles").update(row).eq("id", currentUser.id).select().single()
+      : sb.from("profiles").insert(row).select().single();
+    query.then(function (res) {
+      authBusy = false;
+      if (res.error) { authError = friendlyAuthError(res.error); render(false); return; }
+      currentProfile = res.data;
+      authNotice = "Profilo salvato.";
+      sb.auth.updateUser({ data: { username: username } }).catch(function () {});
+      renderAuthUI(); render(false);
+      toast("Profilo salvato");
+    }).catch(function (err) {
+      authBusy = false; authError = friendlyAuthError(err); render(false);
+    });
+  });
+}
+function initAuth() {
+  renderAuthUI();
+  if (!sb) {
+    authError = "Servizio account non caricato: controlla la connessione e ricarica la pagina.";
+    renderAuthUI();
+    return;
+  }
+  sb.auth.onAuthStateChange(function (event, session) {
+    /* Fuori dal callback: chiamare Supabase dentro può bloccare la sessione. */
+    setTimeout(function () {
+      if (event === "PASSWORD_RECOVERY" && session) {
+        recoveryMode = true;
+        handleSession(session, false);
+        selected = null; view = "utente"; render(true);
+        toast("Imposta la tua nuova password qui sotto.", 4200);
+      } else if (event === "SIGNED_IN" && session) {
+        handleSession(session, false);
+      } else if (event === "SIGNED_OUT") {
+        if (currentUser) handleSession(null, false);
+      } else if (event === "INITIAL_SESSION") {
+        handleSession(session, false);
+      }
+    }, 0);
+  });
+  sb.auth.getSession().then(function (res) {
+    handleSession(res.data.session, false);
+  }).catch(function () {});
+}
+
 /* ---------- SVG riutilizzabili ---------- */
 function icon(name, size) {
   var paths = {
@@ -2104,6 +2691,7 @@ function setEpisodes(entry, value, msg) {
   var v = Math.max(0, Math.floor(value));
   if (entry.total !== null && v > entry.total) v = entry.total;
   entry.episodes = v;
+  saveEntryToDb(entry);
   if (atTotal(entry) && entry.status !== "completato") {
     if (!selected) selected = { cid: entry.cid, pid: entry.cid === null ? entry.id : null, from: view };
     toast("Ultimo episodio! Segnalo come completato e dagli un voto.", 3600);
@@ -2240,7 +2828,9 @@ function encyclopediaHTML() {
   }).join("");
   return '<div class="section-head"><h2>Enciclopedia</h2>' +
       '<span class="count" id="encCount"></span></div>' +
-    '<p class="section-sub">Esplora ' + CATALOG.length + ' titoli senza account: cerca un anime, filtra per genere, anno, stato o tipo, oppure apri una scheda per trama, personaggi e curiosità.</p>' +
+    '<p class="section-sub">Esplora ' + CATALOG.length + ' titoli: cerca un anime, filtra per genere, anno, stato o tipo, oppure apri una scheda per trama, personaggi e curiosità.' +
+      (isLoggedIn() ? " Dalla scheda puoi aggiungerlo alla tua lista salvata."
+                    : " Senza account esplori tutto; accedi per salvare la tua lista.") + "</p>" +
     '<div class="toolbar">' +
       '<div class="search-wrap"><span class="search-ico">' + icon("search", 19) + "</span>" +
         '<input type="search" id="encSearch" aria-label="Cerca un anime nell\'enciclopedia" ' +
@@ -2307,6 +2897,19 @@ function bindEncyclopedia() {
 
 /* ---------- La mia lista ---------- */
 function listHTML() {
+  if (!isLoggedIn()) {
+    return '<div class="section-head" style="padding-bottom:.75rem"><h2>La mia lista</h2></div>' +
+      '<div class="empty"><div class="logo">' +
+      amLogo("empty-guest-list", theme === "dark" ? "light" : "dark") + "</div>" +
+      "<h3>Accedi per salvare la tua lista</h3>" +
+      "<p>Con un account gratuito la tua lista anime resta salvata online: stati, episodi visti e voti " +
+      "ti aspettano a ogni accesso, anche cambiando telefono o computer. Intanto l'enciclopedia si esplora senza account.</p>" +
+      '<div class="account-actions" style="justify-content:center">' +
+      '<button type="button" class="btn-grad" data-auth-open="login">Accedi</button>' +
+      '<button type="button" class="btn-ghost" data-auth-open="register">Registrati</button>' +
+      '<button type="button" class="btn-ghost" id="emptyGoEnc">Esplora l\'enciclopedia</button>' +
+      "</div></div>";
+  }
   var inCorso = personal.filter(function (p) { return p.status === "in_corso"; }).length;
   var totalEp = personal.reduce(function (s, p) { return s + p.episodes; }, 0);
   var scored = personal.filter(function (p) { return p.score !== null; });
@@ -2385,6 +2988,9 @@ function listHTML() {
   return html + "</section>";
 }
 function bindList() {
+  Array.prototype.forEach.call(document.querySelectorAll("[data-auth-open]"), function (btn) {
+    btn.addEventListener("click", function () { openLogin(btn.getAttribute("data-auth-open")); });
+  });
   Array.prototype.forEach.call(document.querySelectorAll("[data-filter]"), function (btn) {
     btn.addEventListener("click", function () {
       filter = btn.getAttribute("data-filter");
@@ -2451,9 +3057,10 @@ function bindList() {
         personal.push({ id: nextId++, cid: null, title: title, hue: hueFromTitle(title),
           total: null, status: status, score: null, episodes: 0 });
       }
+      saveEntryToDb(personal[personal.length - 1]);
       showAdd = false;
       filter = status;
-      toast("Anime aggiunto");
+      toast("Anime aggiunto e salvato");
       render(false);
     });
   }
@@ -2462,6 +3069,15 @@ function bindList() {
 /* ---------- Controlli di lista nella scheda ---------- */
 function controlsHTML(item) {
   var entry = item.entry;
+  if (!entry && !isLoggedIn()) {
+    return '<div class="controls">' +
+      '<p class="add-intro">Accedi o registrati gratis per aggiungere questo anime alla tua lista ' +
+      "salvata, segnare gli episodi visti e dargli un voto.</p>" +
+      '<div class="account-actions">' +
+      '<button type="button" class="btn-grad" data-auth-open="login">Accedi</button>' +
+      '<button type="button" class="btn-ghost" data-auth-open="register">Registrati</button>' +
+      "</div></div>";
+  }
   if (!entry) {
     return '<div class="controls">' +
       '<p class="add-intro">Questo anime non è ancora nella tua lista. Scegli uno stato per aggiungerlo: poi potrai segnare episodi visti e dargli un voto.</p>' +
@@ -2530,10 +3146,15 @@ function controlsHTML(item) {
 }
 function bindControls(item) {
   var root = document.getElementById("view");
+  Array.prototype.forEach.call(root.querySelectorAll("[data-auth-open]"), function (btn) {
+    btn.addEventListener("click", function () { openLogin(btn.getAttribute("data-auth-open")); });
+  });
   Array.prototype.forEach.call(root.querySelectorAll("[data-add-status]"), function (btn) {
     btn.addEventListener("click", function () {
-      personal.push({ id: nextId++, cid: item.cid, title: item.title, hue: item.hue,
-        total: item.total, status: btn.getAttribute("data-add-status"), score: null, episodes: 0 });
+      var added = { id: nextId++, cid: item.cid, title: item.title, hue: item.hue,
+        total: item.total, status: btn.getAttribute("data-add-status"), score: null, episodes: 0 };
+      personal.push(added);
+      saveEntryToDb(added);
       toast("Aggiunto alla tua lista");
       render(false);
     });
@@ -2543,6 +3164,7 @@ function bindControls(item) {
   Array.prototype.forEach.call(root.querySelectorAll("[data-status]"), function (btn) {
     btn.addEventListener("click", function () {
       entry.status = btn.getAttribute("data-status");
+      saveEntryToDb(entry);
       toast("Salvato");
       render(false);
     });
@@ -2550,6 +3172,7 @@ function bindControls(item) {
   var voteSelect = document.getElementById("voteSelect");
   if (voteSelect) voteSelect.addEventListener("change", function () {
     entry.score = voteSelect.value === "" ? null : Number(voteSelect.value);
+    saveEntryToDb(entry);
     toast("Salvato");
     render(false);
   });
@@ -2557,6 +3180,7 @@ function bindControls(item) {
   var mark = document.getElementById("markCompleted");
   if (mark) mark.addEventListener("click", function () {
     entry.status = "completato";
+    saveEntryToDb(entry);
     toast("Salvato");
     render(false);
   });
@@ -2571,6 +3195,7 @@ function bindControls(item) {
   });
   var confirmBtn = document.getElementById("confirmRemoveBtn");
   if (confirmBtn) confirmBtn.addEventListener("click", function () {
+    deleteEntryFromDb(entry);
     personal = personal.filter(function (p) { return p.id !== entry.id; });
     confirmRemove = false;
     selected = null;
@@ -2752,6 +3377,7 @@ function render(scrollTop) {
   var activeView = selected ? selected.from : view;
   document.getElementById("navEnc").setAttribute("aria-pressed", String(activeView === "enciclopedia"));
   document.getElementById("navList").setAttribute("aria-pressed", String(activeView === "lista"));
+  document.getElementById("navAccount").setAttribute("aria-pressed", String(activeView === "utente"));
   var container = document.getElementById("view");
   var y = window.scrollY;
   var item = resolveSelected();
@@ -2769,6 +3395,9 @@ function render(scrollTop) {
   } else if (view === "enciclopedia") {
     container.innerHTML = encyclopediaHTML();
     bindEncyclopedia();
+  } else if (view === "utente") {
+    container.innerHTML = accountHTML();
+    bindAccount();
   } else {
     container.innerHTML = listHTML();
     bindList();
@@ -2797,23 +3426,14 @@ themeToggle.addEventListener("click", function () {
 });
 applyTheme();
 var accediBtn = document.getElementById("accediBtn");
-var loginPanel = document.getElementById("loginPanel");
 accediBtn.addEventListener("click", function () {
-  var open = loginPanel.hidden;
-  loginPanel.hidden = !open;
-  accediBtn.setAttribute("aria-expanded", String(open));
-});
-document.getElementById("loginClose").addEventListener("click", function () {
-  loginPanel.hidden = true;
-  accediBtn.setAttribute("aria-expanded", "false");
-});
-document.getElementById("loginGoList").addEventListener("click", function () {
-  loginPanel.hidden = true;
-  accediBtn.setAttribute("aria-expanded", "false");
-  goToView("lista");
+  var panel = document.getElementById("loginPanel");
+  if (panel.hidden) openLogin();
+  else closeLoginPanel();
 });
 document.getElementById("navEnc").addEventListener("click", function () { goToView("enciclopedia"); });
 document.getElementById("navList").addEventListener("click", function () { goToView("lista"); });
+document.getElementById("navAccount").addEventListener("click", function () { goToView("utente"); });
 document.addEventListener("keydown", function (e) {
   if (e.key === "Escape" && selected) {
     confirmRemove = false;
@@ -2822,6 +3442,7 @@ document.addEventListener("keydown", function (e) {
   }
 });
 render(false);
+initAuth();
 </script>
 </body>
 </html>
