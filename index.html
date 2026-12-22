@@ -962,9 +962,9 @@ form.add .row .btn-grad{flex:1;background-image:linear-gradient(120deg,#7c3aed,#
    solo badge e tag, Correlati penultimi, Curiosita ultima; voto a menu a
    tendina 0-10 a passi di 0,5), con una sola differenza:
    la lista personale parte vuota, contatori a 0, nessun anime precaricato.
-   L'enciclopedia mostra 289 anime (288 importati da AniList piu'
-   Clannad, aggiunto il 22 dic 2026 dalla segnalazione di prova di
-   Lorenzo) con i dati
+   L'enciclopedia mostra 374 anime (288 importati da AniList, Clannad
+   e gli 85 titoli segnalati dagli amici dlvxtina e ottagamer, aggiunti
+   il 22 dic 2026) con i dati
    base fattuali importati in blocco dalle fonti aperte (titoli
    giapponese/inglese, generi, anno, stagione, durata, studio, stato,
    fonte: vedi BASE_DATA), senza stati o voti personali.
@@ -985,7 +985,7 @@ form.add .row .btn-grad{flex:1;background-image:linear-gradient(120deg,#7c3aed,#
    GraphQL con username pubblico, MyAnimeList via endpoint pubblico con
    ripiego sul file XML di export (.xml/.xml.gz) se il browser viene
    bloccato, e documento di testo (.txt o incolla, un titolo per riga).
-   Abbinamento ai 289 titoli su romaji/inglese/giapponese/sinonimi,
+   Abbinamento ai 374 titoli su romaji/inglese/giapponese/sinonimi,
    anteprima trovati/gia in lista/non trovati e conferma prima
    dell'upsert in blocco su user_anime: niente doppioni.
    "Segnala anime mancanti" in Account (fino a 100 titoli in una
@@ -1014,9 +1014,9 @@ var FILTERS = [
 var SCORES = [];
 for (var si = 0; si <= 20; si++) SCORES.push(si * 0.5);
 
-/* Enciclopedia pubblica: 289 anime, i 288 unici estratti da AniList
-   (Dynamo03) piu' Clannad (segnalazione di prova di Lorenzo, 22 dic
-   2026), con titolo, totale episodi (null se non
+/* Enciclopedia pubblica: 374 anime, i 288 unici estratti da AniList
+   (Dynamo03), Clannad e gli 85 titoli segnalati dagli amici dlvxtina
+   e ottagamer (22 dic 2026), con titolo, totale episodi (null se non
    riportato) e tipo; gli altri dati base stanno in BASE_DATA.
    Nessuno stato o voto personale
    di Lorenzo entra in questa versione: la lista degli amici parte vuota.
@@ -1311,7 +1311,92 @@ var CATALOG_RAW = [
   ["Youkoso Jitsuryoku Shijou Shugi no Kyoushitsu e 2nd Season", 13, "TV"],
   ["Shangri-La Frontier", 25, "TV"],
   ["Kimetsu no Yaiba: Mugenjou-hen Movie 1 - Akaza Sairai", 1, "Movie"],
-  ["Clannad", 23, "TV"]
+  ["Clannad", 23, "TV"],
+  ["Fate/Apocrypha", 25, "TV"],
+  ["Musaigen no Phantom World", 13, "TV"],
+  ["Fate/Grand Order: Zettai Majuu Sensen Babylonia", 21, "TV"],
+  ["Fate/stay night", 24, "TV"],
+  ["Sword Art Online", 25, "TV"],
+  ["Sword Art Online: Alicization", 24, "TV"],
+  ["Sword Art Online II", 24, "TV"],
+  ["Shichisei no Subaru", 12, "TV"],
+  ["No Game No Life", 12, "TV"],
+  ["Lapis Re:LiGHTs", 12, "TV"],
+  ["Isshuukan Friends.", 12, "TV"],
+  ["Yuri!!! on Ice", 12, "TV"],
+  ["Munou na Nana", 13, "TV"],
+  ["Dorei-ku The Animation", 12, "TV"],
+  ["Hortensia Saga", 12, "TV"],
+  ["Outbreak Company", 12, "TV"],
+  ["Itai no wa Iya nano de Bougyoryoku ni Kyokufuri Shitai to Omoimasu.", 12, "TV"],
+  ["Plastic Memories", 13, "TV"],
+  ["Jaku-chara Tomozaki-kun", 12, "TV"],
+  ["Kuzu no Honkai", 12, "TV"],
+  ["Masamune-kun no Revenge", 12, "TV"],
+  ["Masamune-kun no Revenge OVA", 1, "OVA"],
+  ["Sora yori mo Tooi Basho", 13, "TV"],
+  ["Azur Lane", 12, "TV"],
+  ["Shingeki no Kyojin: Chronicle", 1, "Movie"],
+  ["Tantei wa mou, Shindeiru.", 12, "TV"],
+  ["Kaizoku Oujo", 12, "TV"],
+  ["Sekai Saikou no Ansatsusha, Isekai Kizoku ni Tensei suru", 12, "TV"],
+  ["Sword Art Online: Alicization - War of Underworld Part 2", 11, "TV"],
+  ["Sword Art Online: Alicization - War of Underworld", 12, "TV"],
+  ["Jibaku Shounen Hanako-kun", 12, "TV"],
+  ["Shingeki no Kyojin The Final Season Part 2", 12, "TV"],
+  ["Blue Period", 12, "TV"],
+  ["Nana", 47, "TV"],
+  ["No Game No Life: Zero", 1, "Movie"],
+  ["Sword Art Online: Progressive Movie - Hoshi Naki Yoru no Aria", 1, "Movie"],
+  ["Sword Art Online Movie: Ordinal Scale", 1, "Movie"],
+  ["Tenki no Ko", 1, "Movie"],
+  ["Clannad: After Story", 24, "TV"],
+  ["Sayonara no Asa ni Yakusoku no Hana wo Kazarou", 1, "Movie"],
+  ["Shiguang Daili Ren", 11, "ONA"],
+  ["Shiguang Dailiren 2", 12, "ONA"],
+  ["Si Ge Yongzhe", 10, "ONA"],
+  ["Takt Op. Destiny", 12, "TV"],
+  ["Shin no Nakama ja Nai to Yuusha no Party wo Oidasareta node, Henkyou de Slow Life suru Koto ni Shimashita", 13, "TV"],
+  ["Hyouka", 22, "TV"],
+  ["Qualidea Code", 12, "TV"],
+  ["Peach Boy Riverside", 12, "TV"],
+  ["Absolute Duo", 12, "TV"],
+  ["Shuumatsu no Harem", 11, "TV"],
+  ["Shuumatsu Nani Shitemasu ka? Isogashii desu ka? Sukutte Moratte Ii desu ka?", 12, "TV"],
+  ["Darwin's Game", 11, "TV"],
+  ["Wonder Egg Priority", 12, "TV"],
+  ["Isekai Cheat Magician", 12, "TV"],
+  ["Tensura Nikki: Tensei Shitara Slime Datta Ken", 12, "TV"],
+  ["SSSS.Dynazenon", 12, "TV"],
+  ["Shaman King", 64, "TV"],
+  ["Shaman King (2021)", 52, "TV"],
+  ["Hunter x Hunter", 62, "TV"],
+  ["Hunter x Hunter (2011)", 148, "TV"],
+  ["Fate/Zero", 13, "TV"],
+  ["Fate/Zero 2nd Season", 12, "TV"],
+  ["Fate/stay night: Unlimited Blade Works", 12, "TV"],
+  ["Fate/stay night: Unlimited Blade Works 2nd Season", 13, "TV"],
+  ["Big Order", 10, "TV"],
+  ["Mahoutsukai no Yome", 24, "TV"],
+  ["Jigokuraku", 13, "TV"],
+  ["Karakuri Circus", 36, "TV"],
+  ["Leadale no Daichi nite", 12, "TV"],
+  ["Orient", 12, "TV"],
+  ["Kengan Ashura", 12, "ONA"],
+  ["Kengan Ashura Part 2", 12, "ONA"],
+  ["Tantei wa mou, Shindeiru. Mini Anime", 5, "ONA"],
+  ["Isekai Nonbiri Nouka", 12, "TV"],
+  ["Summer Time Rendering", 25, "TV"],
+  ["EDENS ZERO", 25, "TV"],
+  ["World Trigger", 73, "TV"],
+  ["Shikkakumon no Saikyou Kenja", 12, "TV"],
+  ["Kaijin Kaihatsubu no Kuroitsu-san", 12, "TV"],
+  ["Tokyo 24-ku", 12, "TV"],
+  ["InuYasha", 167, "TV"],
+  ["Fairy Tail", 175, "TV"],
+  ["Kamisama Hajimemashita", 13, "TV"],
+  ["Oroka na Tenshi wa Akuma to Odoru", 12, "TV"],
+  ["Naruto", 220, "TV"]
 ];
 /* Titoli inglesi gia usati nella demo privata: hanno la precedenza come
    titolo principale mostrato (vedi displayTitle) e valgono per la ricerca. */
@@ -1337,9 +1422,9 @@ var TITLE_HUES = {
 };
 var TYPE_LABELS = {
   "TV": "Serie TV", "Movie": "Film", "ONA": "ONA",
-  "Special": "Speciale", "TV Short": "Serie TV corta"
+  "Special": "Speciale", "TV Short": "Serie TV corta", "OVA": "OVA"
 };
-/* Cover dei 289 titoli incorporate nel bundle (assets/covers/),
+/* Cover dei 374 titoli incorporate nel bundle (assets/covers/),
    stesse immagini locali della versione privata: nessuna dipendenza
    da CDN esterni, cosi' si vedono anche dal link pubblico condiviso.
    Se una cover non carica, resta il placeholder colorato con le iniziali. */
@@ -1633,7 +1718,92 @@ var COVER_FILES = {
   "Youkoso Jitsuryoku Shijou Shugi no Kyoushitsu e 2nd Season": "285-youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e-2nd-season.jpg",
   "Shangri-La Frontier": "286-shangri-la-frontier.jpg",
   "Kimetsu no Yaiba: Mugenjou-hen Movie 1 - Akaza Sairai": "287-kimetsu-no-yaiba-mugenjou-hen-movie-1-akaza-sairai.jpg",
-  "Clannad": "288-clannad.jpg"
+  "Clannad": "288-clannad.jpg",
+  "Fate/Apocrypha": "289-fate-apocrypha.jpg",
+  "Musaigen no Phantom World": "290-musaigen-no-phantom-world.jpg",
+  "Fate/Grand Order: Zettai Majuu Sensen Babylonia": "291-fate-grand-order-zettai-majuu-sensen-babylonia.jpg",
+  "Fate/stay night": "292-fate-stay-night.jpg",
+  "Sword Art Online": "293-sword-art-online.jpg",
+  "Sword Art Online: Alicization": "294-sword-art-online-alicization.jpg",
+  "Sword Art Online II": "295-sword-art-online-ii.jpg",
+  "Shichisei no Subaru": "296-shichisei-no-subaru.jpg",
+  "No Game No Life": "297-no-game-no-life.jpg",
+  "Lapis Re:LiGHTs": "298-lapis-re-lights.jpg",
+  "Isshuukan Friends.": "299-isshuukan-friends.jpg",
+  "Yuri!!! on Ice": "300-yuri-on-ice.jpg",
+  "Munou na Nana": "301-munou-na-nana.jpg",
+  "Dorei-ku The Animation": "302-dorei-ku-the-animation.jpg",
+  "Hortensia Saga": "303-hortensia-saga.jpg",
+  "Outbreak Company": "304-outbreak-company.jpg",
+  "Itai no wa Iya nano de Bougyoryoku ni Kyokufuri Shitai to Omoimasu.": "305-itai-no-wa-iya-nano-de-bougyoryoku-ni-kyokufuri-shitai-to-omoimasu.jpg",
+  "Plastic Memories": "306-plastic-memories.jpg",
+  "Jaku-chara Tomozaki-kun": "307-jaku-chara-tomozaki-kun.jpg",
+  "Kuzu no Honkai": "308-kuzu-no-honkai.jpg",
+  "Masamune-kun no Revenge": "309-masamune-kun-no-revenge.jpg",
+  "Masamune-kun no Revenge OVA": "310-masamune-kun-no-revenge-ova.jpg",
+  "Sora yori mo Tooi Basho": "311-sora-yori-mo-tooi-basho.jpg",
+  "Azur Lane": "312-azur-lane.jpg",
+  "Shingeki no Kyojin: Chronicle": "313-shingeki-no-kyojin-chronicle.jpg",
+  "Tantei wa mou, Shindeiru.": "314-tantei-wa-mou-shindeiru.jpg",
+  "Kaizoku Oujo": "315-kaizoku-oujo.jpg",
+  "Sekai Saikou no Ansatsusha, Isekai Kizoku ni Tensei suru": "316-sekai-saikou-no-ansatsusha-isekai-kizoku-ni-tensei-suru.jpg",
+  "Sword Art Online: Alicization - War of Underworld Part 2": "317-sword-art-online-alicization-war-of-underworld-part-2.jpg",
+  "Sword Art Online: Alicization - War of Underworld": "318-sword-art-online-alicization-war-of-underworld.jpg",
+  "Jibaku Shounen Hanako-kun": "319-jibaku-shounen-hanako-kun.jpg",
+  "Shingeki no Kyojin The Final Season Part 2": "320-shingeki-no-kyojin-the-final-season-part-2.jpg",
+  "Blue Period": "321-blue-period.jpg",
+  "Nana": "322-nana.jpg",
+  "No Game No Life: Zero": "323-no-game-no-life-zero.jpg",
+  "Sword Art Online: Progressive Movie - Hoshi Naki Yoru no Aria": "324-sword-art-online-progressive-movie-hoshi-naki-yoru-no-aria.jpg",
+  "Sword Art Online Movie: Ordinal Scale": "325-sword-art-online-movie-ordinal-scale.jpg",
+  "Tenki no Ko": "326-tenki-no-ko.jpg",
+  "Clannad: After Story": "327-clannad-after-story.jpg",
+  "Sayonara no Asa ni Yakusoku no Hana wo Kazarou": "328-sayonara-no-asa-ni-yakusoku-no-hana-wo-kazarou.jpg",
+  "Shiguang Daili Ren": "329-shiguang-daili-ren.jpg",
+  "Shiguang Dailiren 2": "330-shiguang-dailiren-2.jpg",
+  "Si Ge Yongzhe": "331-si-ge-yongzhe.jpg",
+  "Takt Op. Destiny": "332-takt-op-destiny.jpg",
+  "Shin no Nakama ja Nai to Yuusha no Party wo Oidasareta node, Henkyou de Slow Life suru Koto ni Shimashita": "333-shin-no-nakama-ja-nai-to-yuusha-no-party-wo-oidasareta-node-henkyou-de.jpg",
+  "Hyouka": "334-hyouka.jpg",
+  "Qualidea Code": "335-qualidea-code.jpg",
+  "Peach Boy Riverside": "336-peach-boy-riverside.jpg",
+  "Absolute Duo": "337-absolute-duo.jpg",
+  "Shuumatsu no Harem": "338-shuumatsu-no-harem.jpg",
+  "Shuumatsu Nani Shitemasu ka? Isogashii desu ka? Sukutte Moratte Ii desu ka?": "339-shuumatsu-nani-shitemasu-ka-isogashii-desu-ka-sukutte-moratte-ii-desu.jpg",
+  "Darwin's Game": "340-darwin-s-game.jpg",
+  "Wonder Egg Priority": "341-wonder-egg-priority.jpg",
+  "Isekai Cheat Magician": "342-isekai-cheat-magician.jpg",
+  "Tensura Nikki: Tensei Shitara Slime Datta Ken": "343-tensura-nikki-tensei-shitara-slime-datta-ken.jpg",
+  "SSSS.Dynazenon": "344-ssss-dynazenon.jpg",
+  "Shaman King": "345-shaman-king.jpg",
+  "Shaman King (2021)": "346-shaman-king-2021.jpg",
+  "Hunter x Hunter": "347-hunter-x-hunter.jpg",
+  "Hunter x Hunter (2011)": "348-hunter-x-hunter-2011.jpg",
+  "Fate/Zero": "349-fate-zero.jpg",
+  "Fate/Zero 2nd Season": "350-fate-zero-2nd-season.jpg",
+  "Fate/stay night: Unlimited Blade Works": "351-fate-stay-night-unlimited-blade-works.jpg",
+  "Fate/stay night: Unlimited Blade Works 2nd Season": "352-fate-stay-night-unlimited-blade-works-2nd-season.jpg",
+  "Big Order": "353-big-order.jpg",
+  "Mahoutsukai no Yome": "354-mahoutsukai-no-yome.jpg",
+  "Jigokuraku": "355-jigokuraku.jpg",
+  "Karakuri Circus": "356-karakuri-circus.jpg",
+  "Leadale no Daichi nite": "357-leadale-no-daichi-nite.jpg",
+  "Orient": "358-orient.jpg",
+  "Kengan Ashura": "359-kengan-ashura.jpg",
+  "Kengan Ashura Part 2": "360-kengan-ashura-part-2.jpg",
+  "Tantei wa mou, Shindeiru. Mini Anime": "361-tantei-wa-mou-shindeiru-mini-anime.jpg",
+  "Isekai Nonbiri Nouka": "362-isekai-nonbiri-nouka.jpg",
+  "Summer Time Rendering": "363-summer-time-rendering.jpg",
+  "EDENS ZERO": "364-edens-zero.jpg",
+  "World Trigger": "365-world-trigger.jpg",
+  "Shikkakumon no Saikyou Kenja": "366-shikkakumon-no-saikyou-kenja.jpg",
+  "Kaijin Kaihatsubu no Kuroitsu-san": "367-kaijin-kaihatsubu-no-kuroitsu-san.jpg",
+  "Tokyo 24-ku": "368-tokyo-24-ku.jpg",
+  "InuYasha": "369-inuyasha.jpg",
+  "Fairy Tail": "370-fairy-tail.jpg",
+  "Kamisama Hajimemashita": "371-kamisama-hajimemashita.jpg",
+  "Oroka na Tenshi wa Akuma to Odoru": "372-oroka-na-tenshi-wa-akuma-to-odoru.jpg",
+  "Naruto": "373-naruto.jpg"
 };
 /* Dati base fattuali importati in blocco il 22 dicembre 2026 per tutti
    i 288 titoli importati, incrociando le fonti aperte per ID AniList esatto
@@ -1644,11 +1814,12 @@ var COVER_FILES = {
    - Kitsu (API pubblica, ID Kitsu presente nelle sources del dataset):
      titolo giapponese e inglese, generi/categorie tradotti in italiano,
      stato di pubblicazione aggiornato.
-   Copertura su 289 (Clannad incluso, dati verificati il 22 dic 2026
+   Copertura su 374 (85 nuovi inclusi: dati verificati il 22 dic 2026 incrociando
+    Kitsu e MyAnimeList per ID esatto; Clannad incluso,
    da fonti aperte concordi: Autunno 2007, 23 episodi da 24 min,
-   Kyoto Animation, fonte visual novel): giapponese 289, inglese 266,
-   generi 289, anno 289, stagione 289, durata 289, studio 289,
-   stato 289, fonte 281.
+   Kyoto Animation, fonte visual novel): giapponese 374, inglese 351,
+   generi 374, anno 374, stagione 374, durata 374, studio 372,
+   stato 374, fonte 365.
    Dove una fonte non ha il dato resta null e la scheda mostra
    "Da verificare": niente valori inventati. Poche correzioni puntuali
    dove le fonti aperte erano in errore evidente (fonte di Dragon Ball
@@ -1950,7 +2121,92 @@ var BASE_DATA = {
   "Youkoso Jitsuryoku Shijou Shugi no Kyoushitsu e 2nd Season": ["ようこそ実力至上主義の教室へ (続編)", "Classroom of the Elite 2", ["Dramma", "Scuola", "Psicologico"], 2022, "Estate", 23, "Lerche", "terminato", "Light novel"],
   "Shangri-La Frontier": ["シャングリラ・フロンティア", null, ["Shonen", "Azione", "Avventura", "Commedia", "Fantasy", "Fantascienza"], 2023, "Autunno", 25, "C2C", "terminato", "Manga"],
   "Kimetsu no Yaiba: Mugenjou-hen Movie 1 - Akaza Sairai": ["劇場版「鬼滅の刃」無限城編 第一章 猗窩座再来", "Demon Slayer: Kimetsu no Yaiba - Infinity Castle - Part 1: Akaza Returns", ["Shonen", "Azione", "Dramma", "Fantasy", "Soprannaturale", "Demoni"], 2025, "Estate", 155, "ufotable", "terminato", "Manga"],
-  "Clannad": ["ＣＬＡＮＮＡＤ -クラナド-", "Clannad", ["Commedia", "Dramma", "Romance", "Scuola", "Slice of Life", "Soprannaturale"], 2007, "Autunno", 24, "Kyoto Animation", "terminato", "Visual novel"]
+  "Clannad": ["ＣＬＡＮＮＡＤ -クラナド-", "Clannad", ["Commedia", "Dramma", "Romance", "Scuola", "Slice of Life", "Soprannaturale"], 2007, "Autunno", 24, "Kyoto Animation", "terminato", "Visual novel"],
+  "Fate/Apocrypha": ["Fate/Apocrypha", "Fate/Apocrypha", ["Azione", "Fantasy", "Avventura", "Magia", "Storico", "Dramma"], 2017, "Estate", 23, "A-1 Pictures", "terminato", "Light novel"],
+  "Musaigen no Phantom World": ["無彩限のファントム・ワールド", "Myriad Colors Phantom World", ["Azione", "Commedia", "Fantasy", "Ecchi", "Scuola"], 2016, "Inverno", 24, "Kyoto Animation", "terminato", "Light novel"],
+  "Fate/Grand Order: Zettai Majuu Sensen Babylonia": ["Fate/Grand Order -絶対魔獣戦線バビロニア-", "Fate/Grand Order Absolute Demonic Front: Babylonia", ["Azione", "Fantasy", "Magia", "Soprannaturale"], 2019, "Autunno", 23, "CloverWorks", "terminato", "Videogioco"],
+  "Fate/stay night": ["Fate/stay night", "Fate/stay night", ["Azione", "Fantasy", "Romance", "Magia", "Dramma", "Superpoteri"], 2006, "Inverno", 24, "Studio Deen", "terminato", "Visual novel"],
+  "Sword Art Online": ["ソードアート・オンライン", "Sword Art Online", ["Azione", "Avventura", "Fantasy", "Romance"], 2012, "Estate", 23, "A-1 Pictures", "terminato", "Light novel"],
+  "Sword Art Online: Alicization": ["ソードアート・オンライン アリシゼーション", "Sword Art Online: Alicization", ["Azione", "Avventura", "Fantasy", "Fantascienza", "Romance"], 2018, "Autunno", 24, "A-1 Pictures", "terminato", "Light novel"],
+  "Sword Art Online II": ["ソードアート・オンライン II", "Sword Art Online II", ["Azione", "Avventura", "Fantasy", "Romance"], 2014, "Estate", 23, "A-1 Pictures", "terminato", "Light novel"],
+  "Shichisei no Subaru": ["七星のスバル", "Seven Senses of the Re'Union", ["Azione", "Dramma", "Fantasy", "Fantascienza", "Avventura"], 2018, "Estate", 24, "Lerche", "terminato", "Light novel"],
+  "No Game No Life": ["ノーゲーム・ノーライフ", "No Game, No Life", ["Commedia", "Fantasy", "Ecchi", "Isekai", "Psicologico"], 2014, "Primavera", 23, "Madhouse", "terminato", "Light novel"],
+  "Lapis Re:LiGHTs": ["ラピスリライツ", "Lapis Re:LiGHTs", ["Musica", "Scuola", "Magia", "Fantasy"], 2020, "Estate", 24, "Yokohama Animation Lab", "terminato", "Mixed media"],
+  "Isshuukan Friends.": ["一週間フレンズ。", "One Week Friends", ["Shonen", "Scuola", "Slice of Life", "Romance", "Commedia"], 2014, "Primavera", 23, "Brain's Base", "terminato", "Manga 4-koma"],
+  "Yuri!!! on Ice": ["ユーリ!!! on ICE", "Yuri!!! on ICE", ["Sport", "Commedia"], 2016, "Autunno", 23, "MAPPA", "terminato", "Originale"],
+  "Munou na Nana": ["無能なナナ", "Talentless Nana", ["Shonen", "Psicologico", "Superpoteri", "Fantascienza", "Scuola", "Thriller", "Soprannaturale"], 2020, "Autunno", 23, "Bridge", "terminato", "Manga"],
+  "Dorei-ku The Animation": ["奴隷区 The Animation", "Dorei-ku The Animation", ["Dramma", "Thriller", "Psicologico", "Seinen"], 2018, "Primavera", 24, "TNK, Zero-G", "terminato", "Web manga"],
+  "Hortensia Saga": ["オルタンシア・サーガ", "Hortensia SAGA", ["Azione", "Avventura", "Fantasy", "Magia", "Dramma", "Seinen", "Storico"], 2021, "Inverno", 23, "LIDENFILMS", "terminato", "Videogioco"],
+  "Outbreak Company": ["アウトブレイク・カンパニー", "Outbreak Company", ["Commedia", "Fantasy", "Harem", "Isekai", "Parodia"], 2013, "Autunno", 24, "feel.", "terminato", "Light novel"],
+  "Itai no wa Iya nano de Bougyoryoku ni Kyokufuri Shitai to Omoimasu.": ["痛いのは嫌なので防御力に極振りしたいと思います。", "BOFURI: I Don't Want to Get Hurt, so I'll Max Out My Defense.", ["Azione", "Avventura", "Commedia", "Fantasy"], 2020, "Inverno", 23, "SILVER LINK.", "terminato", "Light novel"],
+  "Plastic Memories": ["プラスティック・メモリーズ", "Plastic Memories", ["Dramma", "Romance", "Fantascienza", "Commedia"], 2015, "Primavera", 24, "Doga Kobo", "terminato", "Originale"],
+  "Jaku-chara Tomozaki-kun": ["弱キャラ友崎くん", "Bottom-Tier Character Tomozaki", ["Dramma", "Romance", "Scuola", "Harem"], 2021, "Inverno", 23, "Project No.9", "terminato", "Light novel"],
+  "Kuzu no Honkai": ["クズの本懐", "Scum's Wish", ["Seinen", "Dramma", "Romance", "Scuola"], 2017, "Inverno", 22, "Lerche", "terminato", "Manga"],
+  "Masamune-kun no Revenge": ["政宗くんのリベンジ", "Masamune-kun's Revenge", ["Shonen", "Commedia", "Romance", "Harem", "Scuola"], 2017, "Inverno", 24, "SILVER LINK.", "terminato", "Manga"],
+  "Masamune-kun no Revenge OVA": ["政宗くんのリベンジ OVA", "Masamune-kun's Revenge OAD", ["Shonen", "Commedia", "Romance", "Harem", "Scuola"], 2018, "Estate", 23, "SILVER LINK.", "terminato", "Manga"],
+  "Sora yori mo Tooi Basho": ["宇宙よりも遠い場所", "A Place Further Than the Universe", ["Avventura", "Commedia", "Dramma", "Slice of Life"], 2018, "Inverno", 23, "Madhouse", "terminato", "Originale"],
+  "Azur Lane": ["アズールレーン", "AZUR LANE", ["Azione", "Fantascienza", "Militare", "Storico"], 2019, "Autunno", 23, "Bibury Animation Studios", "terminato", "Videogioco"],
+  "Shingeki no Kyojin: Chronicle": ["進撃の巨人 〜クロニクル〜", "Attack on Titan ~Chronicle~", ["Shonen", "Azione", "Dramma", "Thriller", "Horror", "Militare"], 2020, "Estate", 120, "Wit Studio", "terminato", "Manga"],
+  "Tantei wa mou, Shindeiru.": ["探偵はもう、死んでいる。", "The Detective Is Already Dead", ["Commedia", "Mistero", "Romance", "Dramma", "Poliziesco", "Soprannaturale"], 2021, "Estate", 25, "ENGI", "terminato", "Light novel"],
+  "Kaizoku Oujo": ["海賊王女", "Fena: Pirate Princess", ["Azione", "Avventura", "Fantasy", "Storico", "Shojo"], 2021, "Autunno", 24, "Production I.G", "terminato", "Originale"],
+  "Sekai Saikou no Ansatsusha, Isekai Kizoku ni Tensei suru": ["世界最高の暗殺者、異世界貴族に転生する", "The World's Finest Assassin Gets Reincarnated in Another World as an Aristocrat", ["Azione", "Dramma", "Fantasy", "Mistero", "Romance", "Isekai"], 2021, "Autunno", 23, "SILVER LINK., Studio Palette", "terminato", "Light novel"],
+  "Sword Art Online: Alicization - War of Underworld Part 2": ["ソードアート・オンライン アリシゼーション War of Underworld　最終章(2ndクール)", "Sword Art Online: Alicization - War of Underworld Part 2", ["Azione", "Avventura", "Fantasy", "Romance"], 2020, "Estate", 24, "A-1 Pictures", "terminato", "Light novel"],
+  "Sword Art Online: Alicization - War of Underworld": ["ソードアート・オンライン アリシゼーション War of Underworld", "Sword Art Online: Alicization - War of Underworld", ["Azione", "Avventura", "Fantasy", "Fantascienza", "Romance"], 2019, "Autunno", 23, "A-1 Pictures", "terminato", "Light novel"],
+  "Jibaku Shounen Hanako-kun": ["地縛少年 花子くん", "Toilet-bound Hanako-kun", ["Shonen", "Commedia", "Soprannaturale", "Scuola"], 2020, "Inverno", 24, "Lerche", "terminato", "Manga"],
+  "Shingeki no Kyojin The Final Season Part 2": ["進撃の巨人 The Final Season Part 2", "Attack on Titan Final Season Part 2", ["Shonen", "Azione", "Dramma", "Thriller", "Horror", "Militare"], 2022, "Inverno", 23, "MAPPA", "terminato", "Manga"],
+  "Blue Period": ["ブルーピリオド", "Blue Period", ["Seinen", "Scuola", "Dramma"], 2021, "Autunno", 23, "Seven Arcs", "terminato", "Manga"],
+  "Nana": ["NANA [ナナ]", "NANA", ["Shojo", "Dramma", "Romance", "Musica"], 2006, "Primavera", 22, "Madhouse", "terminato", "Manga"],
+  "No Game No Life: Zero": ["ノーゲーム・ノーライフ ゼロ", "No Game, No Life Zero", ["Dramma", "Fantasy", "Romance", "Ecchi", "Avventura", "Commedia"], 2017, "Estate", 106, "Madhouse", "terminato", "Light novel"],
+  "Sword Art Online: Progressive Movie - Hoshi Naki Yoru no Aria": ["ソードアート・オンライン プログレッシブ", "Sword Art Online the Movie -Progressive- Aria of a Starless Night", ["Azione", "Avventura", "Fantasy", "Romance"], 2021, "Autunno", 97, "A-1 Pictures", "terminato", "Light novel"],
+  "Sword Art Online Movie: Ordinal Scale": ["劇場版 ソードアート・オンライン -オーディナル・スケール-", "Sword Art Online the Movie: Ordinal Scale", ["Azione", "Avventura", "Fantascienza", "Fantasy", "Romance"], 2017, "Inverno", 119, "A-1 Pictures", "terminato", "Originale"],
+  "Tenki no Ko": ["天気の子", "Weathering With You", ["Dramma", "Romance", "Soprannaturale", "Fantasy", "Slice of Life"], 2019, "Estate", 112, "CoMix Wave Films", "terminato", "Originale"],
+  "Clannad: After Story": ["CLANNAD〜AFTER STORY〜 クラナド アフターストーリー", "Clannad: After Story", ["Dramma", "Romance", "Slice of Life", "Fantasy"], 2008, "Autunno", 24, "Kyoto Animation", "terminato", "Visual novel"],
+  "Sayonara no Asa ni Yakusoku no Hana wo Kazarou": ["さよならの朝に約束の花をかざろう", "Maquia: When the Promised Flower Blooms", ["Dramma", "Fantasy", "Avventura"], 2018, "Inverno", 114, "P.A. Works", "terminato", "Originale"],
+  "Shiguang Daili Ren": ["时光代理人", "Link Click", ["Dramma", "Mistero", "Thriller", "Superpoteri"], 2021, "Primavera", 23, "LAN Studio", "terminato", "Originale"],
+  "Shiguang Dailiren 2": ["时光代理人 第二季", "Link Click Season 2", ["Dramma", "Mistero", "Thriller", "Superpoteri"], 2023, "Estate", 24, "LAN Studio", "terminato", "Originale"],
+  "Si Ge Yongzhe": ["四格勇者", "4 CUT HERO", ["Azione", "Avventura", "Commedia", "Fantasy"], 2023, "Estate", 7, null, "terminato", null],
+  "Takt Op. Destiny": ["takt op.Destiny", "takt op.Destiny", ["Azione", "Fantasy", "Fantascienza", "Musica"], 2021, "Autunno", 23, "Madhouse, MAPPA", "terminato", "Mixed media"],
+  "Shin no Nakama ja Nai to Yuusha no Party wo Oidasareta node, Henkyou de Slow Life suru Koto ni Shimashita": ["真の仲間じゃないと勇者のパーティーを追い出されたので、辺境でスローライフすることにしました", "Banished from the Hero's Party, I Decided to Live a Quiet Life in the Countryside", ["Fantasy", "Romance", "Slice of Life", "Avventura"], 2021, "Autunno", 23, "Studio Flad, Wolfsbane", "terminato", "Light novel"],
+  "Hyouka": ["氷菓", "Hyouka", ["Mistero", "Slice of Life", "Poliziesco", "Scuola"], 2012, "Primavera", 25, "Kyoto Animation", "terminato", "Romanzo"],
+  "Qualidea Code": ["クオリディア・コード", "Qualidea Code", ["Azione", "Fantasy", "Fantascienza", "Dramma", "Superpoteri", "Magia"], 2016, "Estate", 23, "A-1 Pictures", "terminato", "Originale"],
+  "Peach Boy Riverside": ["ピーチボーイリバーサイド", "Peach Boy Riverside", ["Shonen", "Azione", "Avventura", "Fantasy"], 2021, "Estate", 23, "Asahi Production", "terminato", "Manga"],
+  "Absolute Duo": ["アブソリュート・デュオ", "Absolute Duo", ["Azione", "Fantasy", "Romance", "Ecchi", "Harem", "Scuola"], 2015, "Inverno", 23, "8bit", "terminato", "Light novel"],
+  "Shuumatsu no Harem": ["終末のハーレム", "World's End Harem", ["Shonen", "Fantascienza", "Ecchi", "Harem"], 2022, "Inverno", 24, "Studio Gokumi, AXsiZ", "terminato", "Manga"],
+  "Shuumatsu Nani Shitemasu ka? Isogashii desu ka? Sukutte Moratte Ii desu ka?": ["終末なにしてますか？忙しいですか？救ってもらっていいですか？", "WorldEnd: What are you doing at the end of the world? Are you busy? Will you save us?", ["Dramma", "Fantasy", "Romance", "Fantascienza"], 2017, "Primavera", 24, "Satelight, C2C", "terminato", "Light novel"],
+  "Darwin's Game": ["ダーウィンズゲーム", "Darwin's Game", ["Shonen", "Azione", "Mistero", "Thriller", "Psicologico", "Superpoteri"], 2020, "Inverno", 26, "Nexus", "terminato", "Manga"],
+  "Wonder Egg Priority": ["ワンダーエッグ・プライオリティ", "WONDER EGG PRIORITY", ["Dramma", "Soprannaturale", "Thriller", "Slice of Life", "Azione", "Fantasy", "Psicologico"], 2021, "Inverno", 23, "CloverWorks", "terminato", "Originale"],
+  "Isekai Cheat Magician": ["異世界チート魔術師", "Isekai Cheat Magician", ["Azione", "Avventura", "Fantasy", "Isekai"], 2019, "Estate", 23, "Encourage Films", "terminato", "Light novel"],
+  "Tensura Nikki: Tensei Shitara Slime Datta Ken": ["転スラ日記 転生したらスライムだった件", "The Slime Diaries", ["Shonen", "Commedia", "Fantasy", "Isekai"], 2021, "Primavera", 23, "8bit", "terminato", "Manga"],
+  "SSSS.Dynazenon": ["SSSS.DYNAZENON", "SSSS.DYNAZENON", ["Mecha", "Fantascienza", "Azione"], 2021, "Primavera", 23, "Trigger", "terminato", "Originale"],
+  "Shaman King": ["シャーマンキング", "Shaman King", ["Shonen", "Azione", "Avventura", "Soprannaturale"], 2001, "Estate", 23, "Xebec", "terminato", "Manga"],
+  "Shaman King (2021)": ["SHAMAN KING シャーマンキング", "SHAMAN KING (2021)", ["Shonen", "Azione", "Avventura", "Soprannaturale"], 2021, "Primavera", 23, "Bridge", "terminato", "Manga"],
+  "Hunter x Hunter": ["HUNTER×HUNTER（ハンター×ハンター）", "Hunter x Hunter", ["Shonen", "Azione", "Avventura", "Fantasy"], 1999, "Autunno", 23, "Nippon Animation", "terminato", "Manga"],
+  "Hunter x Hunter (2011)": ["HUNTER×HUNTER ハンターハンター", "Hunter x Hunter (2011)", ["Shonen", "Azione", "Avventura", "Fantasy"], 2011, "Autunno", 23, "Madhouse", "terminato", "Manga"],
+  "Fate/Zero": ["フェイト/ゼロ", "Fate/Zero", ["Azione", "Fantasy", "Magia", "Dramma"], 2011, "Autunno", 27, "ufotable", "terminato", "Light novel"],
+  "Fate/Zero 2nd Season": ["フェイト/ゼロ 2ndシーズン", "Fate/Zero Season 2", ["Azione", "Fantasy", "Magia", "Dramma", "Superpoteri", "Thriller"], 2012, "Primavera", 24, "ufotable", "terminato", "Light novel"],
+  "Fate/stay night: Unlimited Blade Works": ["Fate/stay night [Unlimited Blade Works]", "Fate/stay night: Unlimited Blade Works", ["Azione", "Fantasy", "Superpoteri", "Magia"], 2014, "Autunno", 28, "ufotable", "terminato", "Visual novel"],
+  "Fate/stay night: Unlimited Blade Works 2nd Season": ["Fate/stay night [Unlimited Blade Works] 2nd シーズン", "Fate/stay night: Unlimited Blade Works 2nd Season", ["Azione", "Fantasy", "Magia", "Superpoteri"], 2015, "Primavera", 24, "ufotable", "terminato", "Visual novel"],
+  "Big Order": ["ビッグオーダー", "Big Order", ["Shonen", "Superpoteri", "Azione"], 2016, "Primavera", 24, "asread.", "terminato", "Manga"],
+  "Mahoutsukai no Yome": ["魔法使いの嫁", "The Ancient Magus' Bride", ["Shonen", "Dramma", "Fantasy", "Romance"], 2017, "Autunno", 24, "Wit Studio", "terminato", "Manga"],
+  "Jigokuraku": ["地獄楽", "Hell's Paradise", ["Shonen", "Azione", "Avventura", "Soprannaturale", "Horror", "Storico"], 2023, "Primavera", 24, "MAPPA", "terminato", "Manga"],
+  "Karakuri Circus": ["からくりサーカス", "Karakuri Circus", ["Shonen", "Azione", "Avventura", "Dramma", "Mistero"], 2018, "Autunno", 24, "Studio VOLN", "terminato", "Manga"],
+  "Leadale no Daichi nite": ["リアデイルの大地にて", "In the Land of Leadale", ["Avventura", "Fantasy", "Isekai"], 2022, "Inverno", 23, "Maho Film", "terminato", "Light novel"],
+  "Orient": ["オリエント", "ORIENT", ["Shonen", "Azione", "Avventura", "Fantasy", "Storico"], 2022, "Inverno", 23, "A.C.G.T.", "terminato", "Manga"],
+  "Kengan Ashura": ["ケンガンアシュラ", "Kengan Ashura Part I", ["Azione", "Arti marziali"], 2019, "Estate", 24, "Larx Entertainment", "terminato", "Web manga"],
+  "Kengan Ashura Part 2": ["ケンガンアシュラ Part 2", "Kengan Ashura Part II", ["Azione", "Arti marziali"], 2019, "Autunno", 24, "Larx Entertainment", "terminato", "Web manga"],
+  "Tantei wa mou, Shindeiru. Mini Anime": ["探偵はもう、死んでいる。ミニアニメ", "Tantei wa mou, Shindeiru. Mini Anime", ["Mistero", "Commedia"], 2021, "Primavera", 2, null, "terminato", "Light novel"],
+  "Isekai Nonbiri Nouka": ["異世界のんびり農家", "Farming Life in Another World", ["Fantasy", "Slice of Life", "Avventura", "Isekai", "Harem", "Commedia"], 2023, "Inverno", 23, "Zero-G", "terminato", "Light novel"],
+  "Summer Time Rendering": ["サマータイムレンダ", "Summer Time Rendering", ["Shonen", "Mistero", "Soprannaturale", "Thriller"], 2022, "Primavera", 23, "OLM", "terminato", "Manga"],
+  "EDENS ZERO": ["エデンズゼロ", "EDENS ZERO", ["Shonen", "Azione", "Avventura", "Fantasy", "Fantascienza"], 2021, "Primavera", 23, "J.C.Staff", "terminato", "Manga"],
+  "World Trigger": ["ワールドトリガー", "World Trigger", ["Shonen", "Azione", "Fantascienza", "Superpoteri", "Fantasy", "Scuola"], 2014, "Autunno", 23, "Toei Animation", "terminato", "Manga"],
+  "Shikkakumon no Saikyou Kenja": ["失格紋の最強賢者", "The Strongest Sage with the Weakest Crest", ["Azione", "Avventura", "Fantasy"], 2022, "Inverno", 23, "J.C.Staff", "terminato", "Light novel"],
+  "Kaijin Kaihatsubu no Kuroitsu-san": ["怪人開発部の黒井津さん", "Miss KUROITSU from the Monster Development Department", ["Commedia", "Fantasy", "Lavoro", "Azione", "Fantascienza", "Seinen", "Ecchi"], 2022, "Inverno", 23, "Quad", "terminato", "Web manga"],
+  "Tokyo 24-ku": ["東京24区", "Tokyo 24th Ward", ["Mistero", "Fantascienza", "Superpoteri"], 2022, "Inverno", 24, "CloverWorks", "terminato", "Originale"],
+  "InuYasha": ["犬夜叉", "InuYasha", ["Shonen", "Azione", "Avventura", "Fantasy", "Romance", "Storico"], 2000, "Autunno", 24, "Sunrise", "terminato", "Manga"],
+  "Fairy Tail": ["フェアリーテイル", "Fairy Tail", ["Shonen", "Azione", "Avventura", "Fantasy"], 2009, "Autunno", 24, "Satelight, A-1 Pictures", "terminato", "Manga"],
+  "Kamisama Hajimemashita": ["神様はじめました", "Kamisama Kiss", ["Shojo", "Commedia", "Romance", "Soprannaturale"], 2012, "Autunno", 24, "TMS Entertainment", "terminato", "Manga"],
+  "Oroka na Tenshi wa Akuma to Odoru": ["愚かな天使は悪魔と踊る", "The Foolish Angel Dances with the Devil", ["Seinen", "Commedia", "Romance", "Soprannaturale", "Scuola"], 2024, "Inverno", 23, "Children's Playground Entertainment", "terminato", "Manga"],
+  "Naruto": ["ナルト", "Naruto", ["Shonen", "Azione", "Avventura", "Fantasy"], 2002, "Autunno", 23, "Studio Pierrot", "terminato", "Manga"]
 };
 /* Durate particolari da mostrare per intero nella scheda, al posto del
    solo numero in BASE_DATA: [Oshi no Ko] stagione 1 ha episodi da
@@ -2135,7 +2391,7 @@ function normalizeSearch(value) {
   return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 }
 /* Generi e anni dei menu a tendina: solo quelli davvero presenti
-   nei dati base dei 289 titoli, cosi ogni filtro trova qualcosa. */
+   nei dati base dei 374 titoli, cosi ogni filtro trova qualcosa. */
 var ALL_GENRES = (function () {
   var seen = {}, list = [];
   Object.keys(BASE_DATA).forEach(function (title) {
@@ -2173,7 +2429,7 @@ var ENCYCLOPEDIA_SORTS = [
    quello inglese quando esiste, perche la community fuori dal Giappone
    conosce gli anime cosi (The Ramparts of Ice, non Koori no Jouheki).
    La chiave interna resta il romaji AniList: cover, generi e dati base
-   sono indicizzati su quello. Senza un titolo inglese noto (23 su 289,
+   sono indicizzati su quello. Senza un titolo inglese noto (23 su 374,
    quasi tutti gia uguali in inglese, es. Horimiya) si mostra il romaji.
    Gli anime aggiunti a mano si mostrano come li ha scritti l'utente. */
 function displayTitle(title) {
@@ -2196,7 +2452,7 @@ function genresOf(title) {
   return base && base[2].length ? base[2] : ["Da classificare"];
 }
 /* Anno e stagione di uscita e stato di pubblicazione: dai dati base
-   importati (BASE_DATA) per tutti i 289 titoli. */
+   importati (BASE_DATA) per tutti i 374 titoli. */
 function metaOf(title) {
   var base = BASE_DATA[title];
   if (base) return { year: base[3], season: base[4], pubStatus: base[7] };
@@ -2218,6 +2474,128 @@ function hasPage(title) {
   /* Scheda completa solo per la stagione 1, una sola volta in catalogo. */
   return title === "Boku no Hero Academia" || title === "My Hero Academia";
 }
+/* Alias di ricerca per le stagioni, per TUTTE le serie multi-stagione:
+   "Demon Slayer 2", "Attack on Titan stagione 3", "Sword Art Online
+   season 2", "My Hero Academia 5" trovano la stagione giusta anche se
+   il titolo ufficiale e un arco con nome proprio (Yuukaku-hen ecc.).
+   Il nome ufficiale mostrato non cambia: sono solo chiavi di ricerca.
+   Regola generale: dal titolo ufficiale si ricavano base e numero
+   (Season 2, 2nd Season, II, numero finale, Part 2); la prima
+   stagione di una serie con seguiti numerati vale come stagione 1.
+   Le stagioni con nome proprio stanno nella mappa manuale. */
+var SEASON_ALIAS_MANUAL = {
+  "Kimetsu no Yaiba": [["Demon Slayer", 1], ["Kimetsu no Yaiba", 1]],
+  "Kimetsu no Yaiba: Mugen Ressha-hen (TV)": [["Demon Slayer", 2], ["Kimetsu no Yaiba", 2]],
+  "Kimetsu no Yaiba: Yuukaku-hen": [["Demon Slayer", 2], ["Kimetsu no Yaiba", 2]],
+  "Kimetsu no Yaiba: Katanakaji no Sato-hen": [["Demon Slayer", 3], ["Kimetsu no Yaiba", 3]],
+  "Kimetsu no Yaiba: Hashira Geiko-hen": [["Demon Slayer", 4], ["Kimetsu no Yaiba", 4]],
+  "Shingeki no Kyojin: The Final Season": [["Attack on Titan", 4], ["Shingeki no Kyojin", 4]],
+  "Shingeki no Kyojin The Final Season Part 2": [["Attack on Titan", 4, 2], ["Shingeki no Kyojin", 4, 2]],
+  "Boku no Hero Academia FINAL SEASON": [["My Hero Academia", 8], ["Boku no Hero Academia", 8]],
+  "Fruits Basket: The Final": [["Fruits Basket", 3]],
+  "Clannad: After Story": [["Clannad", 2]],
+  "Sword Art Online: Alicization": [["Sword Art Online", 3]],
+  "Sword Art Online: Alicization - War of Underworld": [["Sword Art Online", 3, 2]],
+  "Sword Art Online: Alicization - War of Underworld Part 2": [["Sword Art Online", 3, 3]]
+};
+var ROMAN_NUMBERS = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6 };
+var ROMAN_BY_NUMBER = { 1: "I", 2: "II", 3: "III", 4: "IV", 5: "V", 6: "VI" };
+function seasonInfoFromName(name) {
+  if (!name) return null;
+  var part = null, m;
+  var rest = name.replace(/\s+/g, " ").trim();
+  m = rest.match(/^(.*?)[\s:\-–]*(?:part|parte)\s+(\d+|i{1,3}|iv|v|vi)$/i);
+  if (m && m[1]) {
+    part = /^\d+$/.test(m[2]) ? Number(m[2]) : ROMAN_NUMBERS[m[2].toLowerCase()];
+    rest = m[1].trim();
+  }
+  var patterns = [
+    /^(.*?)\s+(\d+)(?:st|nd|rd|th)\s+(?:season|stage)$/i,
+    /^(.*?)\s+(?:season|stagione)\s+(\d+)$/i,
+    /^(.*?)\s+(ii|iii|iv|v|vi)$/i,
+    /^(.*?)\s+(\d{1,2})$/
+  ];
+  for (var i = 0; i < patterns.length; i++) {
+    m = rest.match(patterns[i]);
+    if (m && m[1] && /[a-z]/i.test(m[1])) {
+      var num = /^\d+$/.test(m[2]) ? Number(m[2]) : ROMAN_NUMBERS[m[2].toLowerCase()];
+      if (num >= 1 && num <= 12) {
+        return { base: m[1].replace(/[\s:\-–.]+$/, ""), season: num, part: part };
+      }
+    }
+  }
+  if (part !== null && rest) {
+    return { base: rest.replace(/[\s:\-–.]+$/, ""), season: null, part: part };
+  }
+  return null;
+}
+function seasonAliasStrings(base, season, part) {
+  var out = [];
+  if (!base) return out;
+  if (season) {
+    var ord = season + (season === 1 ? "st" : season === 2 ? "nd" : season === 3 ? "rd" : "th");
+    out.push(base + " " + season, base + " stagione " + season,
+      base + " season " + season, base + " s" + season,
+      base + " " + ord + " season");
+    if (ROMAN_BY_NUMBER[season]) out.push(base + " " + ROMAN_BY_NUMBER[season]);
+  }
+  if (part) {
+    out.push(base + " part " + part, base + " parte " + part);
+    if (!season) out.push(base + " " + part);
+    if (season) {
+      out.push(base + " " + season + " part " + part,
+        base + " stagione " + season + " parte " + part,
+        base + " season " + season + " part " + part);
+    }
+  }
+  return out;
+}
+function catalogNames(title) {
+  var names = [displayTitle(title), title];
+  var base = BASE_DATA[title];
+  if (base && base[1]) names.push(base[1]);
+  return names;
+}
+/* Basi di serie che hanno almeno una stagione numerata >= 2: la voce
+   col solo nome base e la stagione 1. */
+var SERIES_BASES = (function () {
+  var seen = {};
+  CATALOG_RAW.forEach(function (raw) {
+    catalogNames(raw[0]).forEach(function (name) {
+      var info = seasonInfoFromName(name);
+      if (info && info.season && info.season >= 2) {
+        seen[normalizeSearch(info.base)] = 1;
+      }
+    });
+    (SEASON_ALIAS_MANUAL[raw[0]] || []).forEach(function (pair) {
+      if (pair[1] >= 2) seen[normalizeSearch(pair[0])] = 1;
+    });
+  });
+  return seen;
+})();
+function seasonAliases(title) {
+  var out = [], seen = {};
+  function pushAll(list) {
+    list.forEach(function (a) {
+      var key = normalizeSearch(a);
+      if (!seen[key]) { seen[key] = 1; out.push(a); }
+    });
+  }
+  catalogNames(title).forEach(function (name) {
+    var yearMatch = name.match(/^(.*?)\s*\((\d{4})\)$/);
+    if (yearMatch) pushAll([yearMatch[1] + " " + yearMatch[2]]);
+    var info = seasonInfoFromName(name);
+    if (info) {
+      pushAll(seasonAliasStrings(info.base, info.season, info.part));
+    } else if (SERIES_BASES[normalizeSearch(name.replace(/[\s:\-–.]+$/, ""))]) {
+      pushAll(seasonAliasStrings(name.replace(/[\s:\-–.]+$/, ""), 1, null));
+    }
+  });
+  (SEASON_ALIAS_MANUAL[title] || []).forEach(function (pair) {
+    pushAll(seasonAliasStrings(pair[0], pair[1], pair[2] || null));
+  });
+  return out;
+}
 /* Ricerca su tutti i titoli: inglese mostrato, romaji e giapponese
    originale trovano lo stesso anime. */
 function searchText(title, alias) {
@@ -2238,6 +2616,10 @@ function searchText(title, alias) {
   if (title.indexOf("Kimetsu no Yaiba") === 0) {
     text += " " + title.replace("Kimetsu no Yaiba", "Demon Slayer");
   }
+  /* Alias stagioni (base + numero / Season N / Stagione N / Part N)
+     e anno, per distinguere remake e versioni (Shaman King 2021). */
+  text += " " + seasonAliases(title).join(" ");
+  if (base && base[3]) text += " (" + base[3] + ")";
   return text;
 }
 /* Campi base per le schede non ancora scritte: i dati fattuali
@@ -2270,7 +2652,7 @@ function personalById(id) {
   for (var i = 0; i < personal.length; i++) if (personal[i].id === id) return personal[i];
   return null;
 }
-/* Voci dell'enciclopedia: i 289 del catalogo + gli anime aggiunti a mano. */
+/* Voci dell'enciclopedia: i 374 del catalogo + gli anime aggiunti a mano. */
 function encyclopediaItems() {
   var items = CATALOG.map(function (c) {
     return { cid: c.cid, pid: null, title: c.title, alias: c.alias, type: c.type, typeLabel: c.typeLabel, hue: c.hue, total: c.total, entry: personalByCid(c.cid) };
@@ -3415,7 +3797,7 @@ function bindProfileDraftInputs() {
      spiega il problema e si offre il file XML di export MAL (.xml/.xml.gz).
    - Testo: file .txt o incolla, un titolo per riga, stato a scelta
      (default Completato).
-   I titoli si abbinano ai 289 dell'enciclopedia su romaji, inglese,
+   I titoli si abbinano ai 374 dell'enciclopedia su romaji, inglese,
    giapponese e sinonimi, normalizzando punteggiatura e stagioni.
    Prima di salvare c'e sempre un'anteprima: trovati, gia in lista
    (stato/episodi/voto aggiornati con quelli importati) e non trovati,
@@ -3878,12 +4260,12 @@ function importPreviewHTML() {
     }).join("") + "</ul>";
   } else {
     html += '<p class="hint" style="margin-top:.75rem">Nessuno di questi titoli è ' +
-      "nell'enciclopedia (289 titoli): non c'è niente da importare.</p>";
+      "nell'enciclopedia (374 titoli): non c'è niente da importare.</p>";
   }
   if (preview.notFound.length) {
     html += '<div class="import-notfound"><h4>Non trovati nell\'enciclopedia (' +
       preview.notFound.length + ")</h4>" +
-      '<p class="hint">Questi titoli non sono tra i 289 dell\'enciclopedia, quindi ' +
+      '<p class="hint">Questi titoli non sono tra i 374 dell\'enciclopedia, quindi ' +
       "non verranno importati. Puoi copiarli, oppure segnalarli con «Segnala anime mancanti» qui sotto.</p>" +
       "<ul>" + preview.notFound.map(function (n) {
         return "<li>" + esc(n.title) + "</li>";
@@ -3970,7 +4352,7 @@ function importCardInnerHTML() {
   if (!s.preview && s.lastNotFound.length) {
     lastReport = '<div class="import-notfound"><h4>Titoli non importati (' +
       s.lastNotFound.length + ")</h4>" +
-      '<p class="hint">Non sono tra i 289 dell\'enciclopedia. Copiali, oppure ' +
+      '<p class="hint">Non sono tra i 374 dell\'enciclopedia. Copiali, oppure ' +
       "segnalali con «Segnala anime mancanti» qui sotto.</p><ul>" +
       s.lastNotFound.map(function (n) {
         return "<li>" + esc(n.title) + "</li>";
@@ -5536,7 +5918,7 @@ function encyclopediaHTML() {
         PUB_STATUS_META[st].label + "</option>";
     }).join("");
   var typeOptions = '<option value=""' + (typeFilter === "" ? " selected" : "") + ">Tutti i tipi</option>" +
-    ["TV", "Movie", "ONA", "Special", "TV Short"].map(function (tp) {
+    ["TV", "Movie", "ONA", "OVA", "Special", "TV Short"].map(function (tp) {
       return '<option value="' + tp + '"' + (typeFilter === tp ? " selected" : "") + ">" +
         TYPE_LABELS[tp] + "</option>";
     }).join("");
