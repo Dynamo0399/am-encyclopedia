@@ -198,6 +198,65 @@ form.auth-form .hint{margin-top:.375rem}
 .account-card h3{margin-top:1.75rem;font-family:"Baloo 2",system-ui,sans-serif;
   font-size:1.125rem;font-weight:800}
 .account-card>p{margin-top:.375rem;font-size:.875rem;line-height:1.625;color:var(--dim)}
+/* ---------- Account: layout a due colonne + Importa lista ---------- */
+.account-layout{display:grid;gap:1.25rem;align-items:start}
+@media(min-width:1024px){
+  .account-layout{grid-template-columns:minmax(0,48rem) minmax(21rem,1fr)}
+  .account-layout .account-card{max-width:none}
+  .import-card{position:sticky;top:6rem;max-height:calc(100vh - 7.5rem);overflow-y:auto}
+}
+.import-card{border:2px solid var(--violet-border);background:var(--surface);
+  border-radius:var(--radius);padding:1.25rem;box-shadow:0 4px 6px -1px rgba(0,0,0,.12)}
+@media(min-width:1024px){.import-card{padding:1.5rem}}
+.import-card h2{display:flex;align-items:center;gap:.5rem;font-family:"Baloo 2",system-ui,sans-serif;
+  font-size:1.375rem;font-weight:800}
+.import-card h2 svg{color:var(--accent-2);flex-shrink:0}
+.import-card>p{margin-top:.375rem;font-size:.875rem;line-height:1.625;color:var(--dim)}
+.import-tabs{margin-top:1rem;display:flex;gap:.375rem;border:2px solid var(--violet-border);
+  background:var(--bg);border-radius:999px;padding:.375rem}
+.import-tabs button{flex:1;border-radius:999px;padding:.5rem .375rem;white-space:nowrap;
+  font-family:"Baloo 2",system-ui,sans-serif;font-size:.9375rem;font-weight:800;color:var(--dim)}
+.import-tabs button[aria-pressed="true"]{background-image:var(--grad);color:#fff}
+.import-pane{margin-top:1rem;display:grid;gap:.75rem}
+.import-pane label{font-size:.875rem;font-weight:700;display:block}
+.import-pane input[type="text"],.import-pane select,.import-pane textarea{margin-top:.375rem;width:100%;
+  border-radius:.75rem;border:2px solid var(--violet-border);background:var(--bg);
+  padding:.625rem .75rem;font-size:1rem;font-weight:600;color:var(--text)}
+.import-pane textarea{resize:vertical;min-height:9rem;line-height:1.5}
+.import-pane input:focus,.import-pane select:focus,.import-pane textarea:focus{border-color:var(--accent);outline:none}
+.import-pane .hint{margin-top:.375rem}
+.import-row{display:flex;flex-wrap:wrap;gap:.5rem}
+.import-alt{border-top:1px dashed var(--violet-dashed);padding-top:.875rem;display:grid;gap:.625rem}
+.import-alt h3{font-family:"Baloo 2",system-ui,sans-serif;font-size:1rem;font-weight:800}
+.import-alt p{font-size:.875rem;line-height:1.625;color:var(--dim)}
+.import-preview{margin-top:1.25rem;border:2px solid var(--violet-border);background:var(--violet-soft);
+  border-radius:1rem;padding:1rem}
+.import-preview h3{font-family:"Baloo 2",system-ui,sans-serif;font-size:1.125rem;font-weight:800}
+.import-summary{margin-top:.625rem;display:flex;flex-wrap:wrap;gap:.375rem}
+.import-summary span{border-radius:999px;background:var(--surface);border:2px solid var(--violet-border);
+  padding:.1875rem .75rem;font-size:.8125rem;font-weight:800}
+.import-summary span.ok{border-color:var(--mint);color:var(--mint)}
+.import-summary span.warn{border-color:var(--amber);color:var(--amber)}
+.import-list{margin-top:.75rem;display:grid;gap:.375rem;max-height:24rem;overflow-y:auto;padding-right:.25rem}
+.import-item{display:flex;align-items:center;gap:.625rem;border:2px solid var(--violet-border);
+  background:var(--surface);border-radius:.875rem;padding:.4375rem .625rem}
+.import-item img{width:2.25rem;height:3rem;object-fit:cover;object-position:center top;
+  border-radius:.4375rem;flex-shrink:0;background:var(--surface-alt)}
+.import-item .no-cover{width:2.25rem;height:3rem;border-radius:.4375rem;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;color:#fff;
+  font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;font-size:.875rem}
+.import-item-body{flex:1;min-width:0}
+.import-item-title{display:block;font-weight:800;font-size:.9375rem;line-height:1.3;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.import-item-meta{display:flex;flex-wrap:wrap;gap:.375rem;margin-top:.1875rem;align-items:center;
+  font-size:.75rem;font-weight:800;color:var(--dim)}
+.import-already{color:var(--amber)}
+.import-notfound{margin-top:1rem}
+.import-notfound h4{font-family:"Baloo 2",system-ui,sans-serif;font-size:1rem;font-weight:800}
+.import-notfound ul{margin-top:.5rem;display:grid;gap:.25rem;max-height:14rem;overflow-y:auto;padding-right:.25rem}
+.import-notfound li{font-size:.875rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere;
+  border:1px dashed var(--violet-dashed);background:var(--surface);border-radius:.625rem;padding:.375rem .625rem}
+.import-actions{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.5rem}
 .avatar-drop{margin-top:.375rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;
   border:2px dashed var(--violet-border);background:var(--bg);border-radius:1rem;padding:1rem}
 .avatar-drop.drag-over{border-color:var(--accent);border-style:solid;
@@ -823,7 +882,14 @@ form.add .row .btn-grad{flex:1;background-image:linear-gradient(120deg,#7c3aed,#
    (bio breve, 1-3 anime preferiti scelti da enciclopedia/lista con
    cover) sta in profiles.favorite_anime e bio, e si mostra in
    Account con anteprima
-   secondo la privacy scelta (privato / solo amici / pubblico). */
+   secondo la privacy scelta (privato / solo amici / pubblico).
+   In Account, colonna destra su PC, "Importa la tua lista": AniList via
+   GraphQL con username pubblico, MyAnimeList via endpoint pubblico con
+   ripiego sul file XML di export (.xml/.xml.gz) se il browser viene
+   bloccato, e documento di testo (.txt o incolla, un titolo per riga).
+   Abbinamento ai 288 titoli su romaji/inglese/giapponese/sinonimi,
+   anteprima trovati/gia in lista/non trovati e conferma prima
+   dell'upsert in blocco su user_anime: niente doppioni. */
 
 var STATUS_META = {
   in_corso:   { label: "In corso",   color: "var(--mint)" },
@@ -1477,7 +1543,8 @@ var COVER_FILES = {
    GT, studio di Dragon Ball Super: Super Hero, genere Harem in Fruits
    Basket: The Final, titoli giapponese di Zom 100 e inglese di Suzume,
    durata di [Oshi no Ko] stagione 1: 24 min e primo episodio 82 min,
-   non i 30 min medi delle fonti, vedi DURATION_NOTES);
+   non i 30 min medi delle fonti, vedi DURATION_NOTES; stagione di
+   Fool Night: Autunno 2026, non Inverno, segnalato da Lorenzo);
    per gli 8 titoli gia classificati nella demo privata i generi sono
    quelli curati li, identici in card, scheda e filtri.
    Formato: [giapponese, inglese, [generi], anno, stagione, durataMin,
@@ -1488,7 +1555,7 @@ var BASE_DATA = {
   "Cyberpunk: Edgerunners 2": ["サイバーパンク: エッジランナーズ II", "CYBERPUNK: EDGERUNNERS II", ["Azione", "Dramma", "Fantascienza", "Poliziesco", "Cyberpunk"], 2026, "Autunno", 23, "Trigger", "terminato", "Videogioco"],
   "Dr. STONE: SCIENCE FUTURE Part 3": ["Dr.STONE SCIENCE FUTURE 3クール", "Dr. Stone: Science Future Part 3", ["Azione", "Avventura", "Commedia", "Fantascienza"], 2026, "Primavera", 24, "TMS Entertainment", "terminato", "Manga"],
   "Dragon Ball Super: Beerus": ["ドラゴンボール超 ビルス", "Dragon Ball Super: Beerus", ["Shonen", "Azione", "Avventura", "Arti marziali", "Fantasy"], 2026, "Autunno", 23, "Toei Animation", "in_corso", null],
-  "Fool Night": ["フールナイト", "Fool Night", ["Seinen", "Dramma", "Fantascienza", "Thriller", "Psicologico"], 2026, "Inverno", 26, "Shaft, Sunrise", "terminato", null],
+  "Fool Night": ["フールナイト", "Fool Night", ["Seinen", "Dramma", "Fantascienza", "Thriller", "Psicologico"], 2026, "Autunno", 26, "Shaft, Sunrise", "terminato", null],
   "Gachiakuta": ["ガチアクタ", "Gachiakuta", ["Shonen", "Azione", "Dramma", "Fantasy", "Superpoteri"], 2025, "Estate", 23, "Bones Film", "terminato", "Manga"],
   "Kill Ao": ["キルアオ", "Kill Blue", ["Azione", "Commedia"], 2026, "Primavera", 23, "CUE", "terminato", "Manga"],
   "Koori no Jouheki": ["氷の城壁", "The Ramparts of Ice", ["Commedia", "Romance", "Scuola"], 2026, "Primavera", 23, "Studio Kai", "terminato", "Webtoon"],
@@ -2015,12 +2082,20 @@ function genresOf(title) {
   var base = BASE_DATA[title];
   return base && base[2].length ? base[2] : ["Da classificare"];
 }
-/* Anno di uscita e stato di pubblicazione: dai dati base importati
-   (BASE_DATA) per tutti i 288 titoli. */
+/* Anno e stagione di uscita e stato di pubblicazione: dai dati base
+   importati (BASE_DATA) per tutti i 288 titoli. */
 function metaOf(title) {
   var base = BASE_DATA[title];
-  if (base) return { year: base[3], pubStatus: base[7] };
-  return { year: null, pubStatus: null };
+  if (base) return { year: base[3], season: base[4], pubStatus: base[7] };
+  return { year: null, season: null, pubStatus: null };
+}
+/* Ordine cronologico delle stagioni anime dentro lo stesso anno:
+   Inverno (gen-mar) < Primavera (apr-giu) < Estate (lug-set) <
+   Autunno (ott-dic). Serve a ordinare "piu/meno recenti" per anno
+   e stagione, non solo per anno. */
+var SEASON_ORDER = { "Inverno": 0, "Primavera": 1, "Estate": 2, "Autunno": 3 };
+function seasonRank(season) {
+  return season in SEASON_ORDER ? SEASON_ORDER[season] : null;
 }
 function compareByTitle(a, b) {
   /* Ordinamento alfabetico sul titolo inglese mostrato nelle card. */
@@ -2354,6 +2429,7 @@ function doLogout() {
     listLoadedFor = null; recoveryMode = false;
     pendingGoAccount = false; authReturnWantsAccount = false; avatarDraft = null;
     profileDraft = null; profileDraftUserId = null;
+    resetImportState();
     closeAvatarEditor(); clearAvatarOriginal();
     authNotice = ""; authError = "";
     closeLoginPanel();
@@ -2466,6 +2542,7 @@ function handleSession(session, goAccount) {
     currentUser = null; currentProfile = null; personal = []; listLoadedFor = null;
     pendingGoAccount = false; avatarDraft = null;
     profileDraft = null; profileDraftUserId = null;
+    resetImportState();
     closeAvatarEditor(); clearAvatarOriginal();
     renderAuthUI(); render(false);
     return;
@@ -2474,6 +2551,7 @@ function handleSession(session, goAccount) {
   var sameUser = currentUser && currentUser.id === user.id;
   if (!sameUser) {
     avatarDraft = null; profileDraft = null; profileDraftUserId = null;
+    resetImportState();
     closeAvatarEditor(); clearAvatarOriginal();
   }
   currentUser = user;
@@ -3196,6 +3274,752 @@ function bindProfileDraftInputs() {
   bindFavoriteAnimeEditor();
   bindProfilePreview();
 }
+/* ---------- Importa lista: AniList, MyAnimeList, testo/XML ----------
+   Sta nella colonna destra dell'Account (sotto, su telefono).
+   - AniList: username pubblico via GraphQL (https://graphql.anilist.co),
+     nessuna password; la lista deve essere pubblica.
+   - MyAnimeList: si prova l'endpoint pubblico della lista; MAL di solito
+     blocca le richieste dal browser (CORS), quindi in caso di blocco si
+     spiega il problema e si offre il file XML di export MAL (.xml/.xml.gz).
+   - Testo: file .txt o incolla, un titolo per riga, stato a scelta
+     (default Completato).
+   I titoli si abbinano ai 288 dell'enciclopedia su romaji, inglese,
+   giapponese e sinonimi, normalizzando punteggiatura e stagioni.
+   Prima di salvare c'e sempre un'anteprima: trovati, gia in lista
+   (stato/episodi/voto aggiornati con quelli importati) e non trovati,
+   che restano elencati come report e non vengono salvati. Il salvataggio
+   e un upsert in blocco su user_anime (onConflict user_id,anime_title),
+   quindi niente duplicati; completato con progress 0 = episodi pieni. */
+var importState = null;
+function freshImportState() {
+  return {
+    source: "anilist", anilistUser: "", malUser: "", text: "",
+    textStatus: "completato", busy: false, saving: false,
+    error: "", notice: "", preview: null, lastNotFound: []
+  };
+}
+function resetImportState() { importState = freshImportState(); }
+resetImportState();
+
+function importTitleKey(value) {
+  if (!value) return "";
+  /* NFKC: cifre e punteggiatura a tutta larghezza (２, ：) diventano ASCII,
+     cosi i titoli giapponesi delle stagioni non collassano sulla prima. */
+  var s = normalizeSearch(String(value).replace(/∬/g, " 2 ").normalize("NFKC"));
+  /* Simboli che distinguono stagioni diverse restano come parole:
+     Go-toubun no Hanayome ∬ e la stagione 2, Kakegurui ×× non e Kakegurui,
+     e il "?" di Kaguya-sama distingue la seconda stagione dalla prima. */
+  s = s.replace(/∫+/g, " 2 ").replace(/[×✕]/g, " x ").replace(/[★☆♪]/g, " ");
+  s = s.replace(/([?!])/g, " $1 ");
+  s = s.replace(/[^a-z0-9?!\u3040-\u30ff\u3400-\u9fff]+/g, " ").trim();
+  s = s.replace(/\s+/g, " ");
+  return s;
+}
+function importTitleVariants(value) {
+  var base = importTitleKey(value);
+  if (!base) return [];
+  var out = [base];
+  var add = function (v) { if (v && out.indexOf(v) === -1) out.push(v); };
+  /* Senza ? e ! finali/intermedi: chi scrive "Haikyuu" trova "Haikyuu!!".
+     Se senza punteggiatura due stagioni collidono (Kaguya-sama), quella
+     chiave ambigua viene scartata e vale solo la forma esatta. */
+  add(base.replace(/ [?!]/g, ""));
+  /* Stagioni scritte in modi diversi: "2nd Season" / "Season 2" / "2". */
+  add(base.replace(/(\d+)(st|nd|rd|th) season/g, "$1"));
+  add(base.replace(/season (\d+)/g, "$1"));
+  add(base.replace(/(\d+)(st|nd|rd|th) season/g, "season $1"));
+  add(base.replace(/season (\d+)/g, "$1" + " season"));
+  /* Senza articolo iniziale e senza spazi (Steins;Gate / Steins Gate). */
+  add(base.replace(/^the /, ""));
+  out.slice().forEach(function (v) { add(v.replace(/\s+/g, "")); });
+  return out;
+}
+/* Chiavi "esatte" di un titolo del catalogo: forma normalizzata e
+   stagioni riscritte. Le varianti morbide (senza ?/!, senza spazi)
+   entrano nell'indice solo come chiavi deboli, altrimenti la forma
+   senza "?" di Kaguya-sama stagione 2 ruberebbe la chiave della 1. */
+function importTitleExactKeys(value) {
+  var base = importTitleKey(value);
+  if (!base) return [];
+  var out = [base];
+  var add = function (v) { if (v && out.indexOf(v) === -1) out.push(v); };
+  add(base.replace(/(\d+)(st|nd|rd|th) season/g, "$1"));
+  add(base.replace(/season (\d+)/g, "$1"));
+  add(base.replace(/(\d+)(st|nd|rd|th) season/g, "season $1"));
+  add(base.replace(/season (\d+)/g, "$1" + " season"));
+  return out;
+}
+function importCatalogTitles(cat) {
+  var titles = [cat.title, displayTitle(cat.title), cat.alias];
+  var base = BASE_DATA[cat.title];
+  if (base) titles.push(base[1]);
+  /* Nomi inglesi delle serie principali, come nella ricerca. */
+  if (cat.title.indexOf("Boku no Hero Academia") === 0)
+    titles.push(cat.title.replace("Boku no Hero Academia", "My Hero Academia"));
+  if (cat.title.indexOf("Shingeki no Kyojin") === 0)
+    titles.push(cat.title.replace("Shingeki no Kyojin", "Attack on Titan"));
+  if (cat.title.indexOf("Kimetsu no Yaiba") === 0)
+    titles.push(cat.title.replace("Kimetsu no Yaiba", "Demon Slayer"));
+  return titles.filter(Boolean);
+}
+var importIndex = null;
+function buildImportIndex() {
+  if (importIndex) return importIndex;
+  var map = {}, ambiguous = {};
+  var put = function (key, cat) {
+    if (!key) return;
+    if (map[key] && map[key].cid !== cat.cid) ambiguous[key] = 1;
+    else map[key] = cat;
+  };
+  CATALOG.forEach(function (cat) {
+    importCatalogTitles(cat).forEach(function (t) {
+      importTitleExactKeys(t).forEach(function (key) { put(key, cat); });
+    });
+  });
+  Object.keys(ambiguous).forEach(function (key) { delete map[key]; });
+  /* Chiavi deboli: varianti morbide e titolo giapponese. Entrano solo
+     se la chiave e libera (mai rubando una chiave esatta o ambigua) e
+     vince la prima in catalogo: nei dati base qualche stagione ripete
+     il titolo giapponese della prima (es. My Hero Academia 6). */
+  CATALOG.forEach(function (cat) {
+    var titles = importCatalogTitles(cat);
+    var base = BASE_DATA[cat.title];
+    if (base && base[0]) titles.push(base[0]);
+    titles.forEach(function (t) {
+      importTitleVariants(t).forEach(function (key) {
+        if (key && !map[key] && !ambiguous[key]) map[key] = cat;
+      });
+    });
+  });
+  importIndex = map;
+  return map;
+}
+function matchImportedTitle(candidates) {
+  var index = buildImportIndex();
+  for (var i = 0; i < candidates.length; i++) {
+    var variants = importTitleVariants(candidates[i]);
+    for (var j = 0; j < variants.length; j++) {
+      if (index[variants[j]]) return index[variants[j]];
+    }
+  }
+  return null;
+}
+function importScore(value) {
+  var n = Number(value);
+  if (!isFinite(n) || n <= 0) return null;
+  n = Math.round(n * 2) / 2;
+  return Math.max(0.5, Math.min(10, n));
+}
+/* entries: [{ candidates:[titoli], sourceTitle, status, episodes, score }]
+   Costruisce l'anteprima senza salvare niente. */
+function buildImportPreview(sourceLabel, entries) {
+  var found = [], notFound = [], seenCid = {}, seenTitle = {}, duplicates = 0;
+  entries.forEach(function (entry) {
+    var cat = matchImportedTitle(entry.candidates);
+    if (!cat) {
+      var key = importTitleKey(entry.sourceTitle);
+      if (key && seenTitle[key]) { duplicates++; return; }
+      if (key) seenTitle[key] = 1;
+      notFound.push({ title: entry.sourceTitle, status: entry.status });
+      return;
+    }
+    if (seenCid[cat.cid]) { duplicates++; return; }
+    seenCid[cat.cid] = 1;
+    var episodes = Math.max(0, Math.floor(Number(entry.episodes) || 0));
+    if (entry.status === "completato" && episodes === 0 && cat.total !== null)
+      episodes = cat.total;
+    if (cat.total !== null && episodes > cat.total) episodes = cat.total;
+    var existing = personalByCid(cat.cid);
+    if (!existing) {
+      /* Voce aggiunta a mano con lo stesso titolo: aggiorna quella,
+         senza creare un doppione con il titolo del catalogo. */
+      var catKeys = {};
+      [cat.title, displayTitle(cat.title), cat.alias].forEach(function (t) {
+        importTitleVariants(t).forEach(function (k) { catKeys[k] = 1; });
+      });
+      personal.forEach(function (p) {
+        if (existing || p.cid !== null) return;
+        var hit = importTitleVariants(p.title).some(function (k) { return catKeys[k]; });
+        if (hit) existing = p;
+      });
+    }
+    var score = importScore(entry.score);
+    if (score === null && existing) score = existing.score;
+    found.push({
+      cat: cat, sourceTitle: entry.sourceTitle, status: entry.status,
+      episodes: episodes, score: score,
+      already: !!existing,
+      existingTitle: existing ? existing.title : null
+    });
+  });
+  found.sort(function (a, b) {
+    return displayTitle(a.cat.title).localeCompare(displayTitle(b.cat.title), "it");
+  });
+  return {
+    sourceLabel: sourceLabel, found: found, notFound: notFound,
+    duplicates: duplicates, total: entries.length
+  };
+}
+function setImportPreview(sourceLabel, entries) {
+  importState.preview = buildImportPreview(sourceLabel, entries);
+  importState.error = "";
+  importState.notice = "";
+  importState.busy = false;
+  refreshImportCard();
+  var el = document.getElementById("importPreview");
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+function importFail(message) {
+  importState.busy = false;
+  importState.error = message;
+  importState.notice = "";
+  refreshImportCard();
+}
+
+/* --- AniList --- */
+var ANILIST_STATUS = {
+  CURRENT: "in_corso", REPEATING: "in_corso", PAUSED: "in_corso",
+  COMPLETED: "completato", PLANNING: "da_vedere", DROPPED: "droppato"
+};
+function importFromAniList(username) {
+  var query = "query ($userName: String) { " +
+    "MediaListCollection(userName: $userName, type: ANIME) { " +
+    "lists { name isCustomList entries { status progress " +
+    "score(format: POINT_10_DECIMAL) " +
+    "media { id episodes title { romaji english native } synonyms } } } } }";
+  return fetch("https://graphql.anilist.co", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+    body: JSON.stringify({ query: query, variables: { userName: username } })
+  }).then(function (res) {
+    if (res.status === 429)
+      throw new Error("AniList sta limitando le richieste: aspetta un minuto e riprova.");
+    return res.json().catch(function () { return null; }).then(function (data) {
+      if (!data) throw new Error("Risposta di AniList non leggibile: riprova tra poco.");
+      if (data.errors && data.errors.length) {
+        var msg = data.errors[0].message || "";
+        if (/not found|private/i.test(msg))
+          throw new Error("Username AniList non trovato, oppure la sua lista è privata: " +
+            "controlla lo username e che la lista sia pubblica, poi riprova.");
+        throw new Error("AniList ha risposto: " + msg);
+      }
+      var collection = data.data && data.data.MediaListCollection;
+      if (!collection || !collection.lists)
+        throw new Error("Nessuna lista AniList trovata per questo username.");
+      /* Le liste personalizzate ripetono le stesse voci: prima quelle
+         standard, poi si deduplica per id AniList. */
+      var lists = collection.lists.slice().sort(function (a, b) {
+        return (a.isCustomList ? 1 : 0) - (b.isCustomList ? 1 : 0);
+      });
+      var seen = {}, entries = [];
+      lists.forEach(function (list) {
+        (list.entries || []).forEach(function (e) {
+          if (!e.media || seen[e.media.id]) return;
+          seen[e.media.id] = 1;
+          var t = e.media.title || {};
+          var candidates = [t.romaji, t.english, t.native]
+            .concat(e.media.synonyms || []).filter(Boolean);
+          entries.push({
+            candidates: candidates,
+            sourceTitle: t.english || t.romaji || t.native || "Senza titolo",
+            status: ANILIST_STATUS[e.status] || "da_vedere",
+            episodes: e.progress || 0,
+            score: e.score
+          });
+        });
+      });
+      if (!entries.length)
+        throw new Error("La lista AniList di " + username + " risulta vuota.");
+      return entries;
+    });
+  });
+}
+
+/* --- MyAnimeList: endpoint pubblico (spesso bloccato da CORS) --- */
+var MAL_STATUS = {
+  1: "in_corso", 2: "completato", 3: "in_corso", 4: "droppato", 6: "da_vedere"
+};
+function malPage(username, offset) {
+  var url = "https://myanimelist.net/animelist/" + encodeURIComponent(username) +
+    "/load.json?offset=" + offset + "&status=7";
+  return fetch(url, { headers: { "Accept": "application/json" } })
+    .then(function (res) {
+      if (!res.ok) throw new Error("MAL_HTTP_" + res.status);
+      return res.json();
+    });
+}
+function importFromMAL(username) {
+  var entries = [];
+  var step = function (offset) {
+    return malPage(username, offset).then(function (page) {
+      if (!Array.isArray(page)) throw new Error("MAL_BAD_RESPONSE");
+      page.forEach(function (row) {
+        entries.push({
+          candidates: [row.anime_title, row.anime_title_eng].filter(Boolean),
+          sourceTitle: row.anime_title_eng || row.anime_title || "Senza titolo",
+          status: MAL_STATUS[row.status] || "da_vedere",
+          episodes: row.num_watched_episodes || 0,
+          score: row.score
+        });
+      });
+      if (page.length >= 300 && offset < 3000) return step(offset + 300);
+      return entries;
+    });
+  };
+  return step(0).then(function (all) {
+    if (!all.length)
+      throw new Error("La lista MyAnimeList di " + username + " risulta vuota o privata.");
+    return all;
+  });
+}
+var MAL_BLOCKED_MSG = "MyAnimeList blocca la lettura diretta dal browser " +
+  "(è una protezione del loro sito, non un errore tuo): usa il file XML " +
+  "di export qui sotto, oppure incolla i titoli nella scheda Testo.";
+
+/* --- File XML di export MyAnimeList (.xml o .xml.gz) --- */
+var MAL_XML_STATUS = {
+  "watching": "in_corso", "completed": "completato", "on-hold": "in_corso",
+  "dropped": "droppato", "plan to watch": "da_vedere",
+  "1": "in_corso", "2": "completato", "3": "in_corso",
+  "4": "droppato", "6": "da_vedere"
+};
+function parseMALXml(text) {
+  var doc = new DOMParser().parseFromString(text, "text/xml");
+  if (doc.querySelector("parsererror"))
+    throw new Error("Il file non sembra un XML di MyAnimeList valido.");
+  var nodes = doc.querySelectorAll("anime");
+  if (!nodes.length)
+    throw new Error("Nel file XML non ho trovato nessun anime: è l'export della lista anime di MyAnimeList?");
+  var entries = [];
+  Array.prototype.forEach.call(nodes, function (node) {
+    var get = function (tag) {
+      var el = node.querySelector(tag);
+      return el ? el.textContent.trim() : "";
+    };
+    var title = get("series_title");
+    if (!title) return;
+    var candidates = [title];
+    get("series_synonyms").split(";").forEach(function (s) {
+      if (s.trim()) candidates.push(s.trim());
+    });
+    entries.push({
+      candidates: candidates,
+      sourceTitle: title,
+      status: MAL_XML_STATUS[get("my_status").toLowerCase()] || "da_vedere",
+      episodes: Number(get("my_watched_episodes")) || 0,
+      score: Number(get("my_score")) || 0
+    });
+  });
+  if (!entries.length)
+    throw new Error("Nel file XML non ho trovato nessun anime con un titolo.");
+  return entries;
+}
+function readImportFileText(file) {
+  var isGz = /\.gz$/i.test(file.name) || file.type === "application/gzip";
+  if (!isGz) return file.text();
+  if (typeof DecompressionStream === "undefined")
+    return Promise.reject(new Error(
+      "Questo browser non sa aprire i file .gz: decomprimi il file XML sul computer e carica quello."));
+  return file.arrayBuffer().then(function (buf) {
+    var stream = new Blob([buf]).stream()
+      .pipeThrough(new DecompressionStream("gzip"));
+    return new Response(stream).text();
+  });
+}
+
+/* --- Testo: un titolo per riga --- */
+function parseImportText(text, status) {
+  var entries = [];
+  String(text || "").split(/\r?\n/).forEach(function (line) {
+    var title = line.trim()
+      .replace(/^[-*•·]\s*/, "")
+      .replace(/^\d+[.)]\s*/, "")
+      .trim();
+    if (!title) return;
+    entries.push({
+      candidates: [title], sourceTitle: title,
+      status: status, episodes: 0, score: null
+    });
+  });
+  return entries;
+}
+
+/* --- Salvataggio confermato: upsert in blocco su user_anime --- */
+function confirmImport() {
+  var preview = importState.preview;
+  if (!preview || !preview.found.length || importState.saving) return;
+  if (!sb || !currentUser) {
+    importFail("Devi essere collegato al tuo account per importare la lista.");
+    return;
+  }
+  importState.saving = true;
+  importState.error = "";
+  refreshImportCard();
+  var now = new Date().toISOString();
+  var rows = preview.found.map(function (f) {
+    return {
+      user_id: currentUser.id, anime_title: f.cat.title, status: f.status,
+      episodes_watched: f.episodes, score: f.score, updated_at: now
+    };
+  });
+  /* Voci aggiunte a mano con titolo diverso da quello del catalogo:
+     si rimuove la vecchia riga, così non restano doppioni. */
+  var staleTitles = preview.found
+    .filter(function (f) { return f.existingTitle && f.existingTitle !== f.cat.title; })
+    .map(function (f) { return f.existingTitle; });
+  var chain = Promise.resolve();
+  staleTitles.forEach(function (title) {
+    chain = chain.then(function () {
+      return sb.from("user_anime").delete()
+        .eq("user_id", currentUser.id).eq("anime_title", title);
+    });
+  });
+  for (var i = 0; i < rows.length; i += 100) {
+    (function (chunk) {
+      chain = chain.then(function () {
+        return sb.from("user_anime").upsert(chunk,
+          { onConflict: "user_id,anime_title" }).then(function (res) {
+            if (res.error) throw res.error;
+          });
+      });
+    })(rows.slice(i, i + 100));
+  }
+  chain.then(function () {
+    return loadPersonalFromDb();
+  }).then(function () {
+    var alreadyCount = preview.found.filter(function (f) { return f.already; }).length;
+    importState.saving = false;
+    importState.lastNotFound = preview.notFound;
+    importState.preview = null;
+    importState.notice = "Importazione completata da " + preview.sourceLabel + ": " +
+      preview.found.length + " anime salvati nella tua lista" +
+      (alreadyCount ? " (" + alreadyCount + " erano già presenti e sono stati aggiornati)" : "") +
+      (preview.notFound.length
+        ? ". " + preview.notFound.length + " titoli non sono nell'enciclopedia e non sono stati importati: li trovi qui sotto."
+        : ".");
+    render(false);
+    toast("Lista importata: " + preview.found.length + " anime");
+  }).catch(function (err) {
+    importState.saving = false;
+    importFail("Salvataggio non riuscito: " + friendlyAuthError(err) +
+      " L'anteprima è ancora qui, puoi riprovare.");
+    loadPersonalFromDb().then(function () { render(false); });
+  });
+}
+
+/* --- Interfaccia della card Importa lista --- */
+function importCoverHTML(cat) {
+  if (COVER_FILES[cat.title]) {
+    return '<img src="' + COVER_BASE + COVER_FILES[cat.title] + '" alt="" loading="lazy" ' +
+      'decoding="async" onerror="this.remove()">';
+  }
+  return '<span class="no-cover" aria-hidden="true" style="background-image:linear-gradient(150deg,hsl(' +
+    cat.hue + ' 88% 58%),hsl(' + ((cat.hue + 55) % 360) + ' 88% 48%))">' +
+    esc(initials(displayTitle(cat.title))) + "</span>";
+}
+function importPreviewHTML() {
+  var preview = importState.preview;
+  if (!preview) return "";
+  var alreadyCount = preview.found.filter(function (f) { return f.already; }).length;
+  var html = '<div class="import-preview" id="importPreview">' +
+    "<h3>Anteprima importazione</h3>" +
+    '<p class="hint" style="margin-top:.25rem">Da ' + esc(preview.sourceLabel) +
+    ": controlla e conferma. Finché non confermi, nella tua lista non cambia niente.</p>" +
+    '<div class="import-summary">' +
+    '<span class="ok">' + preview.found.length + " trovati</span>" +
+    (alreadyCount ? "<span>" + alreadyCount + " già in lista (aggiornati)</span>" : "") +
+    (preview.notFound.length
+      ? '<span class="warn">' + preview.notFound.length + " non trovati</span>" : "") +
+    (preview.duplicates ? "<span>" + preview.duplicates + " doppioni ignorati</span>" : "") +
+    "</div>";
+  if (preview.found.length) {
+    html += '<ul class="import-list">' + preview.found.map(function (f) {
+      var meta = STATUS_META[f.status].label + " · " + f.episodes +
+        (f.cat.total !== null ? "/" + f.cat.total : "") + " episodi" +
+        (f.score !== null ? " · voto " + formatScore(f.score) : "");
+      return '<li class="import-item">' + importCoverHTML(f.cat) +
+        '<span class="import-item-body">' +
+        '<span class="import-item-title">' + esc(displayTitle(f.cat.title)) + "</span>" +
+        '<span class="import-item-meta"><span>' + esc(meta) + "</span>" +
+        (f.already ? '<span class="import-already">Già in lista: verrà aggiornata</span>' : "") +
+        "</span></span></li>";
+    }).join("") + "</ul>";
+  } else {
+    html += '<p class="hint" style="margin-top:.75rem">Nessuno di questi titoli è ' +
+      "nell'enciclopedia (288 titoli): non c'è niente da importare.</p>";
+  }
+  if (preview.notFound.length) {
+    html += '<div class="import-notfound"><h4>Non trovati nell\'enciclopedia (' +
+      preview.notFound.length + ")</h4>" +
+      '<p class="hint">Questi titoli non sono tra i 288 dell\'enciclopedia, quindi ' +
+      "non verranno importati. Puoi copiarli per aggiungerli a mano da «La mia lista».</p>" +
+      "<ul>" + preview.notFound.map(function (n) {
+        return "<li>" + esc(n.title) + "</li>";
+      }).join("") + "</ul>" +
+      '<div class="import-actions">' +
+      '<button type="button" class="btn-ghost" id="importCopyNotFound">Copia titoli non trovati</button>' +
+      "</div></div>";
+  }
+  html += '<div class="import-actions">' +
+    (preview.found.length
+      ? '<button type="button" class="btn-grad" id="importConfirm"' +
+        (importState.saving ? " disabled" : "") + ">" +
+        (importState.saving ? "Importazione…" :
+          "Importa " + preview.found.length + " anime") + "</button>"
+      : "") +
+    '<button type="button" class="btn-ghost" id="importCancel"' +
+    (importState.saving ? " disabled" : "") + ">Annulla</button>" +
+    "</div></div>";
+  return html;
+}
+function importCardInnerHTML() {
+  var s = importState;
+  var tab = function (key, label) {
+    return '<button type="button" data-import-tab="' + key + '" aria-pressed="' +
+      String(s.source === key) + '">' + label + "</button>";
+  };
+  var pane = "";
+  if (s.source === "anilist") {
+    pane = '<div class="import-pane">' +
+      "<p>Scrivi il tuo username AniList: leggiamo la tua lista pubblica " +
+      "(stato, episodi e voti). Nessuna password, e prima di salvare vedi l'anteprima.</p>" +
+      '<div><label for="importAnilistUser">Username AniList</label>' +
+      '<input id="importAnilistUser" type="text" autocomplete="off" ' +
+      'placeholder="Es. Dynamo03" value="' + esc(s.anilistUser) + '">' +
+      '<p class="hint">La lista deve essere pubblica su AniList. «In pausa» e ' +
+      "«Rewatching» diventano «In corso».</p></div>" +
+      '<div class="import-row"><button type="button" class="btn-grad" id="importAnilistGo"' +
+      (s.busy ? " disabled" : "") + ">" +
+      (s.busy ? "Cerco su AniList…" : "Cerca su AniList") + "</button></div></div>";
+  } else if (s.source === "mal") {
+    pane = '<div class="import-pane">' +
+      "<p>Scrivi il tuo username MyAnimeList: proviamo a leggere la tua lista " +
+      "pubblica (stato, episodi e voti). Nessuna password.</p>" +
+      '<div><label for="importMalUser">Username MyAnimeList</label>' +
+      '<input id="importMalUser" type="text" autocomplete="off" ' +
+      'placeholder="Il tuo username MAL" value="' + esc(s.malUser) + '"></div>' +
+      '<div class="import-row"><button type="button" class="btn-grad" id="importMalGo"' +
+      (s.busy ? " disabled" : "") + ">" +
+      (s.busy ? "Cerco su MyAnimeList…" : "Cerca su MyAnimeList") + "</button></div>" +
+      '<div class="import-alt"><h3>Oppure carica il file XML di MyAnimeList</h3>' +
+      "<p>Se MyAnimeList blocca la lettura dal browser, esporta la lista dal loro sito " +
+      "(pagina Export del tuo profilo) e carica qui il file scaricato, " +
+      "<strong>.xml</strong> oppure <strong>.xml.gz</strong>: stato, episodi e voti " +
+      "vengono letti dal file, sempre con anteprima prima di salvare.</p>" +
+      '<div class="import-row"><button type="button" class="btn-ghost" id="importXmlPick"' +
+      (s.busy ? " disabled" : "") + ">Scegli file XML MAL</button></div>" +
+      '<input id="importXmlFile" type="file" accept=".xml,.gz,application/xml,text/xml,application/gzip" hidden>' +
+      "</div></div>";
+  } else {
+    var statusOptions = STATUS_ORDER.map(function (key) {
+      return '<option value="' + key + '"' +
+        (s.textStatus === key ? " selected" : "") + ">" +
+        STATUS_META[key].label + "</option>";
+    }).join("");
+    pane = '<div class="import-pane">' +
+      "<p>Un titolo per riga, in inglese, romaji o giapponese: li abbiniamo " +
+      "all'enciclopedia e ti mostriamo l'anteprima prima di salvare.</p>" +
+      '<div><label for="importTextStatus">Stato da assegnare a questi anime</label>' +
+      '<select id="importTextStatus">' + statusOptions + "</select>" +
+      '<p class="hint">Se scegli «Completato», gli episodi risultano tutti visti.</p></div>' +
+      '<div><label for="importText">Titoli, uno per riga</label>' +
+      '<textarea id="importText" rows="8" ' +
+      'placeholder="My Hero Academia&#10;Attack on Titan&#10;Frieren: Beyond Journey\'s End">' +
+      esc(s.text) + "</textarea></div>" +
+      '<div class="import-row">' +
+      '<button type="button" class="btn-grad" id="importTextGo"' +
+      (s.busy ? " disabled" : "") + ">Analizza titoli</button>" +
+      '<button type="button" class="btn-ghost" id="importTxtPick"' +
+      (s.busy ? " disabled" : "") + ">Carica file .txt</button></div>" +
+      '<input id="importTxtFile" type="file" accept=".txt,text/plain" hidden>' +
+      "</div>";
+  }
+  var lastReport = "";
+  if (!s.preview && s.lastNotFound.length) {
+    lastReport = '<div class="import-notfound"><h4>Titoli non importati (' +
+      s.lastNotFound.length + ")</h4>" +
+      '<p class="hint">Non sono tra i 288 dell\'enciclopedia. Copiali per ' +
+      "aggiungerli a mano da «La mia lista», se vuoi.</p><ul>" +
+      s.lastNotFound.map(function (n) {
+        return "<li>" + esc(n.title) + "</li>";
+      }).join("") + "</ul>" +
+      '<div class="import-actions">' +
+      '<button type="button" class="btn-ghost" id="importCopyNotFound">Copia titoli non trovati</button>' +
+      "</div></div>";
+  }
+  return "<h2>" + icon("download", 20) + "Importa la tua lista</h2>" +
+    "<p>Porta in A&amp;M la lista che hai già: da AniList, da MyAnimeList " +
+    "o da un documento di testo. Niente doppioni: chi è già in lista viene aggiornato.</p>" +
+    (s.error ? '<p class="auth-msg err" role="alert">' + esc(s.error) + "</p>" : "") +
+    (s.notice ? '<p class="auth-msg ok" role="status">' + esc(s.notice) + "</p>" : "") +
+    '<div class="import-tabs" role="group" aria-label="Da dove importare la lista">' +
+    tab("anilist", "AniList") + tab("mal", "MyAnimeList") + tab("testo", "Testo") +
+    "</div>" + pane + importPreviewHTML() + lastReport;
+}
+function importCardHTML() {
+  return '<section class="import-card" id="importCard" aria-label="Importa la tua lista">' +
+    importCardInnerHTML() + "</section>";
+}
+function refreshImportCard() {
+  var card = document.getElementById("importCard");
+  if (!card) return;
+  card.innerHTML = importCardInnerHTML();
+  bindImportCard();
+}
+function copyNotFoundTitles() {
+  var list = importState.preview
+    ? importState.preview.notFound : importState.lastNotFound;
+  var text = list.map(function (n) { return n.title; }).join("\n");
+  if (!text) return;
+  var done = function () { toast("Titoli non trovati copiati"); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(function () {
+      toast("Copia non riuscita: seleziona i titoli a mano.", 3600);
+    });
+  } else {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); }
+    catch (e) { toast("Copia non riuscita: seleziona i titoli a mano.", 3600); }
+    ta.remove();
+  }
+}
+function bindImportCard() {
+  var s = importState;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-import-tab]"), function (btn) {
+    btn.addEventListener("click", function () {
+      if (s.busy || s.saving) return;
+      s.source = btn.getAttribute("data-import-tab");
+      s.error = "";
+      refreshImportCard();
+    });
+  });
+  var anilistUser = document.getElementById("importAnilistUser");
+  if (anilistUser) {
+    anilistUser.addEventListener("input", function () { s.anilistUser = anilistUser.value; });
+    anilistUser.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); runAniListImport(); }
+    });
+  }
+  var anilistGo = document.getElementById("importAnilistGo");
+  if (anilistGo) anilistGo.addEventListener("click", runAniListImport);
+  var malUser = document.getElementById("importMalUser");
+  if (malUser) {
+    malUser.addEventListener("input", function () { s.malUser = malUser.value; });
+    malUser.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); runMALImport(); }
+    });
+  }
+  var malGo = document.getElementById("importMalGo");
+  if (malGo) malGo.addEventListener("click", runMALImport);
+  var xmlPick = document.getElementById("importXmlPick");
+  var xmlFile = document.getElementById("importXmlFile");
+  if (xmlPick && xmlFile) xmlPick.addEventListener("click", function () { xmlFile.click(); });
+  if (xmlFile) xmlFile.addEventListener("change", function () {
+    var file = xmlFile.files && xmlFile.files[0];
+    xmlFile.value = "";
+    if (file) runXmlImport(file);
+  });
+  var textStatus = document.getElementById("importTextStatus");
+  if (textStatus) textStatus.addEventListener("change", function () {
+    s.textStatus = textStatus.value;
+  });
+  var text = document.getElementById("importText");
+  if (text) text.addEventListener("input", function () { s.text = text.value; });
+  var textGo = document.getElementById("importTextGo");
+  if (textGo) textGo.addEventListener("click", function () { runTextImport(); });
+  var txtPick = document.getElementById("importTxtPick");
+  var txtFile = document.getElementById("importTxtFile");
+  if (txtPick && txtFile) txtPick.addEventListener("click", function () { txtFile.click(); });
+  if (txtFile) txtFile.addEventListener("change", function () {
+    var file = txtFile.files && txtFile.files[0];
+    txtFile.value = "";
+    if (!file) return;
+    file.text().then(function (content) {
+      s.text = content;
+      runTextImport();
+    }).catch(function () {
+      importFail("Non sono riuscito a leggere il file di testo: riprova o incolla i titoli a mano.");
+    });
+  });
+  var confirm = document.getElementById("importConfirm");
+  if (confirm) confirm.addEventListener("click", confirmImport);
+  var cancel = document.getElementById("importCancel");
+  if (cancel) cancel.addEventListener("click", function () {
+    s.preview = null;
+    s.notice = "Importazione annullata: la tua lista non è cambiata.";
+    refreshImportCard();
+  });
+  var copy = document.getElementById("importCopyNotFound");
+  if (copy) copy.addEventListener("click", copyNotFoundTitles);
+}
+function runAniListImport() {
+  var username = importState.anilistUser.trim().replace(/^@/, "");
+  importState.anilistUser = username;
+  if (!username) {
+    importFail("Scrivi prima il tuo username AniList.");
+    return;
+  }
+  importState.busy = true;
+  importState.error = "";
+  importState.notice = "";
+  importState.preview = null;
+  refreshImportCard();
+  importFromAniList(username).then(function (entries) {
+    setImportPreview("AniList (" + username + ")", entries);
+  }).catch(function (err) {
+    importFail(err && err.message && !/failed to fetch|network/i.test(err.message)
+      ? err.message
+      : "Connessione ad AniList non riuscita: controlla la rete e riprova.");
+  });
+}
+function runMALImport() {
+  var username = importState.malUser.trim().replace(/^@/, "");
+  importState.malUser = username;
+  if (!username) {
+    importFail("Scrivi prima il tuo username MyAnimeList.");
+    return;
+  }
+  importState.busy = true;
+  importState.error = "";
+  importState.notice = "";
+  importState.preview = null;
+  refreshImportCard();
+  importFromMAL(username).then(function (entries) {
+    setImportPreview("MyAnimeList (" + username + ")", entries);
+  }).catch(function (err) {
+    var msg = err && err.message ? err.message : "";
+    if (/risulta vuota o privata/.test(msg)) importFail(msg);
+    else importFail(MAL_BLOCKED_MSG);
+  });
+}
+function runXmlImport(file) {
+  importState.busy = true;
+  importState.error = "";
+  importState.notice = "";
+  importState.preview = null;
+  refreshImportCard();
+  readImportFileText(file).then(function (text) {
+    setImportPreview("file XML MyAnimeList (" + file.name + ")", parseMALXml(text));
+  }).catch(function (err) {
+    importFail(err && err.message
+      ? err.message
+      : "Non sono riuscito a leggere il file XML: riprova.");
+  });
+}
+function runTextImport() {
+  var entries = parseImportText(importState.text, importState.textStatus);
+  if (!entries.length) {
+    importFail("Scrivi o carica almeno un titolo, uno per riga.");
+    return;
+  }
+  setImportPreview("documento di testo", entries);
+}
+
 function accountHTML() {
   if (!isLoggedIn()) {
     return '<div class="section-head" style="padding-bottom:.75rem"><h2>Account</h2></div>' +
@@ -3203,7 +4027,9 @@ function accountHTML() {
       amLogo("empty-account", theme === "dark" ? "light" : "dark") + "</div>" +
       "<h3>Non hai ancora un account collegato</h3>" +
       "<p>Accedi o registrati gratis per salvare la tua lista anime, i tuoi episodi e i tuoi voti, " +
-      "e ritrovarli a ogni accesso. L'enciclopedia resta libera per tutti, senza account.</p>" +
+      "e ritrovarli a ogni accesso. Dopo l'accesso puoi anche importare la tua lista " +
+      "da AniList, MyAnimeList o un documento di testo. " +
+      "L'enciclopedia resta libera per tutti, senza account.</p>" +
       '<div class="account-actions" style="justify-content:center">' +
       '<button type="button" class="btn-grad" data-auth-open="login">Accedi</button>' +
       '<button type="button" class="btn-ghost" data-auth-open="register">Registrati</button>' +
@@ -3229,6 +4055,7 @@ function accountHTML() {
     : "";
   return '<div class="section-head" style="padding-bottom:.75rem"><h2>Il mio account</h2>' +
       '<span class="count">' + personal.length + " anime in lista</span></div>" +
+    '<div class="account-layout">' +
     '<section class="account-card" aria-label="Dati del tuo account">' +
       '<div class="account-head">' + avatarHTML() +
         "<div><h2>" + esc(displayName()) + "</h2>" +
@@ -3293,9 +4120,10 @@ function accountHTML() {
       '<div class="account-actions">' +
       '<button type="button" class="btn-ghost" id="accountResetPassword">Cambia password via email</button>' +
       "</div>" +
-    "</section>";
+    "</section>" + importCardHTML() + "</div>";
 }
 function bindAccount() {
+  bindImportCard();
   Array.prototype.forEach.call(document.querySelectorAll("[data-auth-open]"), function (btn) {
     btn.addEventListener("click", function () { openLogin(btn.getAttribute("data-auth-open")); });
   });
@@ -3486,6 +4314,7 @@ function icon(name, size) {
     monitor: '<path d="M10 7.75a.75.75 0 0 1 1.072-.638l3.5 2a.75.75 0 0 1 0 1.302l-3.5 2A.75.75 0 0 1 10 11.75Z"/><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M12 17v4"/><path d="M8 21h8"/>',
     shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
     layers: '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
     bulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>'
   };
   return '<svg aria-hidden="true" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + paths[name] + "</svg>";
@@ -3668,15 +4497,27 @@ function encyclopediaVisible(items) {
   }).sort(function (a, b) {
     if (encyclopediaSort === "alfabetico_az") return compareByTitle(a, b);
     if (encyclopediaSort === "alfabetico_za") return compareByTitle(b, a);
-    var yearA = metaOf(a.title).year;
-    var yearB = metaOf(b.title).year;
-    /* Anno sconosciuto: sempre in fondo, in entrambi gli ordini per anno. */
-    if (yearA === null && yearB === null) return compareByTitle(a, b);
-    if (yearA === null) return 1;
-    if (yearB === null) return -1;
-    if (yearA !== yearB) {
-      return encyclopediaSort === "piu_recenti" ? yearB - yearA : yearA - yearB;
+    var metaA = metaOf(a.title);
+    var metaB = metaOf(b.title);
+    /* Anno sconosciuto: sempre in fondo, in entrambi gli ordini per data. */
+    if (metaA.year === null && metaB.year === null) return compareByTitle(a, b);
+    if (metaA.year === null) return 1;
+    if (metaB.year === null) return -1;
+    /* Prima l'anno, poi la stagione (Inverno < Primavera < Estate <
+       Autunno): "piu recenti" decrescente (Autunno 2026 prima di
+       Primavera 2026), "meno recenti" crescente, al contrario.
+       Stessa stagione: alfabetico. Stagione sconosciuta: in fondo
+       al suo anno. */
+    var recent = encyclopediaSort === "piu_recenti";
+    if (metaA.year !== metaB.year) {
+      return recent ? metaB.year - metaA.year : metaA.year - metaB.year;
     }
+    var rankA = seasonRank(metaA.season);
+    var rankB = seasonRank(metaB.season);
+    if (rankA === null && rankB === null) return compareByTitle(a, b);
+    if (rankA === null) return 1;
+    if (rankB === null) return -1;
+    if (rankA !== rankB) return recent ? rankB - rankA : rankA - rankB;
     return compareByTitle(a, b);
   });
 }
