@@ -257,8 +257,19 @@ form.auth-form .hint{margin-top:.375rem}
 .import-notfound li{font-size:.875rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere;
   border:1px dashed var(--violet-dashed);background:var(--surface);border-radius:.625rem;padding:.375rem .625rem}
 .import-actions{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.5rem}
-/* ---------- Segnala un anime mancante ---------- */
+/* ---------- Segnala anime mancanti (anche piu' in una volta) ---------- */
 .request-card form.auth-form{margin-top:1rem}
+.request-count{font-weight:800;color:var(--dim)}
+.request-count.over{color:var(--pink)}
+.request-report{margin-top:1rem;border:2px solid var(--violet-border);
+  background:var(--violet-soft);border-radius:1rem;padding:.875rem 1rem}
+.request-report h4{font-family:"Baloo 2",system-ui,sans-serif;font-size:1rem;font-weight:800}
+.request-report p{margin-top:.625rem;font-size:.875rem;font-weight:800}
+.request-report ul{margin-top:.375rem;display:grid;gap:.25rem;list-style:none}
+.request-report li{font-size:.875rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere;
+  border:1px dashed var(--violet-dashed);background:var(--surface);
+  border-radius:.625rem;padding:.375rem .625rem}
+.request-report .request-skip-reason{color:var(--dim);font-weight:700}
 .request-card h3{margin-top:1.5rem;font-family:"Baloo 2",system-ui,sans-serif;
   font-size:1.125rem;font-weight:800}
 .request-list{margin-top:.75rem;display:grid;gap:.5rem}
@@ -977,7 +988,9 @@ form.add .row .btn-grad{flex:1;background-image:linear-gradient(120deg,#7c3aed,#
    Abbinamento ai 289 titoli su romaji/inglese/giapponese/sinonimi,
    anteprima trovati/gia in lista/non trovati e conferma prima
    dell'upsert in blocco su user_anime: niente doppioni.
-   "Segnala un anime mancante" in Account scrive in anime_requests;
+   "Segnala anime mancanti" in Account (fino a 100 titoli in una
+   volta, un titolo per riga, invio in blocco con report
+   inviati/saltati) scrive in anime_requests;
    il pannello admin (badge richieste in attesa in alto e in Account,
    lista completa, segna aggiunto/rifiutato) compare solo se la query
    su anime_requests restituisce anche richieste di altri utenti,
@@ -3871,7 +3884,7 @@ function importPreviewHTML() {
     html += '<div class="import-notfound"><h4>Non trovati nell\'enciclopedia (' +
       preview.notFound.length + ")</h4>" +
       '<p class="hint">Questi titoli non sono tra i 289 dell\'enciclopedia, quindi ' +
-      "non verranno importati. Puoi copiarli, oppure segnalarli con «Segnala un anime mancante» qui sotto.</p>" +
+      "non verranno importati. Puoi copiarli, oppure segnalarli con «Segnala anime mancanti» qui sotto.</p>" +
       "<ul>" + preview.notFound.map(function (n) {
         return "<li>" + esc(n.title) + "</li>";
       }).join("") + "</ul>" +
@@ -3958,7 +3971,7 @@ function importCardInnerHTML() {
     lastReport = '<div class="import-notfound"><h4>Titoli non importati (' +
       s.lastNotFound.length + ")</h4>" +
       '<p class="hint">Non sono tra i 289 dell\'enciclopedia. Copiali, oppure ' +
-      "segnalali con «Segnala un anime mancante» qui sotto.</p><ul>" +
+      "segnalali con «Segnala anime mancanti» qui sotto.</p><ul>" +
       s.lastNotFound.map(function (n) {
         return "<li>" + esc(n.title) + "</li>";
       }).join("") + "</ul>" +
@@ -4139,27 +4152,48 @@ function runTextImport() {
   setImportPreview("documento di testo", entries);
 }
 
-/* ---------- Segnala un anime mancante ----------
-   Card in Account, sotto Importa lista, solo da loggati. La richiesta
-   va nella tabella Supabase anime_requests (user_id + username +
-   titolo obbligatorio + link AniList/MAL e nota facoltativi): la vede
-   Lorenzo dal Table Editor e aggiunge l'anime all'enciclopedia con
-   dati e cover coerenti. Gli utenti NON caricano anime da soli.
-   RLS: ognuno inserisce e legge solo le proprie richieste, che qui
-   sotto restano elencate con il loro stato. */
+/* ---------- Segnala anime mancanti ----------
+   Card in Account, sotto Importa lista, solo da loggati. Si possono
+   segnalare fino a 100 anime in una volta: un titolo per riga nella
+   textarea, invio in blocco (una riga per anime) nella tabella
+   Supabase anime_requests (user_id + username + titolo; link
+   AniList/MAL facoltativo solo con un titolo, nota facoltativa
+   comune a tutti). Titoli gia' in enciclopedia, doppioni nella lista
+   e richieste gia' in attesa vengono saltati e riportati nel report
+   finale (inviati/saltati con motivo), senza bloccare gli altri.
+   Lorenzo vede le richieste dal pannello admin e aggiunge gli anime
+   all'enciclopedia con dati e cover coerenti: gli utenti NON
+   caricano anime da soli. RLS: ognuno inserisce e legge solo le
+   proprie richieste, elencate qui sotto con il loro stato. */
+var REQUEST_MAX_TITLES = 100;
 var requestState = null;
 function freshRequestState() {
   return {
-    title: "", link: "", note: "", busy: false,
-    error: "", notice: "", items: null, loading: false, loadedFor: null
+    titles: "", link: "", note: "", busy: false,
+    error: "", notice: "", report: null,
+    items: null, loading: false, loadedFor: null
   };
 }
 function resetRequestState() {
-  /* Il titolo precompilato dalla ricerca in Enciclopedia sopravvive
-     al login: chi segnala da sloggato lo ritrova pronto in Account. */
-  var keepTitle = requestState ? requestState.title : "";
+  /* I titoli precompilati dalla ricerca in Enciclopedia sopravvivono
+     al login: chi segnala da sloggato li ritrova pronti in Account. */
+  var keepTitles = requestState ? requestState.titles : "";
   requestState = freshRequestState();
-  requestState.title = keepTitle;
+  requestState.titles = keepTitles;
+}
+/* Un titolo per riga: righe vuote ignorate, elenchi puntati/numerati
+   ripuliti come nell'import da testo. */
+function parseRequestTitles(text) {
+  var titles = [];
+  String(text || "").split(/\r?\n/).forEach(function (line) {
+    var title = line.trim()
+      .replace(/^[-*•·]\s*/, "")
+      .replace(/^\d+[.)]\s*/, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (title) titles.push(title);
+  });
+  return titles;
 }
 resetRequestState();
 var REQUEST_STATUS_META = {
@@ -4227,80 +4261,179 @@ function loadMyRequests() {
 }
 function submitAnimeRequest() {
   var s = requestState;
-  var title = s.title.trim().replace(/\s+/g, " ");
+  var titles = parseRequestTitles(s.titles);
   var link = s.link.trim();
   var note = s.note.trim();
-  s.error = ""; s.notice = "";
+  s.error = ""; s.notice = ""; s.report = null;
   if (!isLoggedIn()) {
     s.error = "Accedi prima di segnalare un anime mancante.";
     refreshRequestCard(); return;
   }
-  if (!title) {
-    s.error = "Scrivi il titolo dell'anime che manca.";
+  if (!titles.length) {
+    s.error = "Scrivi almeno un titolo, uno per riga.";
     refreshRequestCard();
-    var input = document.getElementById("requestTitle");
+    var input = document.getElementById("requestTitles");
     if (input) input.focus();
     return;
+  }
+  if (titles.length > REQUEST_MAX_TITLES) {
+    s.error = "Puoi segnalare al massimo " + REQUEST_MAX_TITLES +
+      " anime alla volta: ne hai scritti " + titles.length +
+      ". Togli quelli in più e invia gli altri dopo.";
+    refreshRequestCard(); return;
+  }
+  if (link && titles.length > 1) {
+    s.error = "Il link AniList/MyAnimeList vale per un solo anime: " +
+      "con più titoli lascialo vuoto (la nota invece può restare, " +
+      "vale per tutti).";
+    refreshRequestCard(); return;
   }
   if (!validRequestLink(link)) {
     s.error = "Il link deve essere una pagina AniList (anilist.co) " +
       "o MyAnimeList (myanimelist.net), oppure lascialo vuoto.";
     refreshRequestCard(); return;
   }
-  var alreadyHere = matchImportedTitle([title]);
-  if (alreadyHere) {
-    s.error = "«" + displayTitle(alreadyHere.title) + "» è già " +
-      "nell'enciclopedia: cercalo lì, magari con il titolo inglese.";
-    refreshRequestCard(); return;
-  }
-  var duplicate = (s.items || []).some(function (item) {
-    return requestStatusMeta(item.status).cls === "pending" &&
-      importTitleKey(item.title) === importTitleKey(title);
+  /* Smistamento: da inviare vs saltati (con motivo). Un titolo
+     problematico non blocca gli altri. */
+  var pendingKeys = {};
+  (s.items || []).forEach(function (item) {
+    if (requestStatusMeta(item.status).cls === "pending")
+      pendingKeys[importTitleKey(item.title)] = 1;
   });
-  if (duplicate) {
-    s.error = "Hai già segnalato «" + title + "»: la trovi qui sotto " +
-      "tra le tue richieste, in attesa.";
+  var seen = {}, toSend = [], skipped = [];
+  titles.forEach(function (title) {
+    var key = importTitleKey(title) || title.toLowerCase();
+    if (title.length > 160) {
+      skipped.push({ title: title,
+        reason: "titolo troppo lungo (massimo 160 caratteri)" });
+      return;
+    }
+    if (seen[key]) {
+      skipped.push({ title: title, reason: "doppione nella tua lista" });
+      return;
+    }
+    seen[key] = 1;
+    var alreadyHere = matchImportedTitle([title]);
+    if (alreadyHere) {
+      var here = displayTitle(alreadyHere.title);
+      skipped.push({ title: title, reason: "già in enciclopedia" +
+        (importTitleKey(here) !== key ? " come «" + here + "»" : "") });
+      return;
+    }
+    if (pendingKeys[key]) {
+      skipped.push({ title: title,
+        reason: "già segnalato, in attesa" });
+      return;
+    }
+    toSend.push(title);
+  });
+  if (!toSend.length) {
+    s.report = { sent: [], skipped: skipped };
+    s.error = titles.length === 1
+      ? "Segnalazione non inviata: " + skipped[0].reason + "."
+      : "Nessuna segnalazione inviata: tutti i " + titles.length +
+        " titoli sono stati saltati (motivi nel report qui sotto).";
     refreshRequestCard(); return;
   }
   s.busy = true;
   refreshRequestCard();
-  sb.from("anime_requests").insert({
-    user_id: currentUser.id,
-    username: displayName(),
-    title: title,
-    link: link || null,
-    note: note || null
-  }).select("id,title,link,note,status,created_at").single()
+  var rows = toSend.map(function (title) {
+    return {
+      user_id: currentUser.id,
+      username: displayName(),
+      title: title,
+      link: (titles.length === 1 && link) ? link : null,
+      note: note || null
+    };
+  });
+  sb.from("anime_requests").insert(rows)
+    .select("id,title,link,note,status,created_at")
     .then(function (res) {
       s.busy = false;
       if (res.error) {
-        s.error = "Segnalazione non inviata: " + friendlyRequestError(res.error);
+        s.error = "Segnalazioni non inviate: " +
+          friendlyRequestError(res.error);
         refreshRequestCard(); return;
       }
-      if (!s.items) s.items = [];
-      s.items.unshift(res.data);
+      var inserted = res.data || [];
+      s.items = inserted.concat(s.items || []);
       if (adminState.isAdmin && adminState.items) {
-        var adminCopy = {};
-        for (var k in res.data) adminCopy[k] = res.data[k];
-        adminCopy.user_id = currentUser.id;
-        adminCopy.username = displayName();
-        adminState.items.unshift(adminCopy);
+        var copies = inserted.map(function (row) {
+          var copy = {};
+          for (var k in row) copy[k] = row[k];
+          copy.user_id = currentUser.id;
+          copy.username = displayName();
+          return copy;
+        });
+        adminState.items = copies.concat(adminState.items);
       }
       s.loadedFor = currentUser.id;
-      s.title = ""; s.link = ""; s.note = "";
-      s.notice = "Grazie! Segnalazione ricevuta per «" + title + "». " +
-        "La trovi qui sotto tra le tue richieste: appena viene aggiunta " +
-        "all'enciclopedia, lo stato cambia in «Aggiunto».";
+      var sentTitles = inserted.length
+        ? inserted.map(function (row) { return row.title; })
+        : toSend;
+      s.report = { sent: sentTitles, skipped: skipped };
+      s.titles = ""; s.link = ""; s.note = "";
+      if (sentTitles.length === 1 && !skipped.length) {
+        s.notice = "Grazie! Segnalazione ricevuta per «" +
+          sentTitles[0] + "». La trovi qui sotto tra le tue " +
+          "richieste: appena viene aggiunta all'enciclopedia, " +
+          "lo stato cambia in «Aggiunto».";
+      } else {
+        s.notice = "Grazie! " +
+          (sentTitles.length === 1
+            ? "Inviata 1 segnalazione"
+            : "Inviate " + sentTitles.length + " segnalazioni") +
+          (skipped.length
+            ? ", " + (skipped.length === 1
+                ? "1 titolo saltato"
+                : skipped.length + " titoli saltati") +
+              " (motivi nel report qui sotto)"
+            : "") +
+          ". Le trovi qui sotto tra le tue richieste: appena " +
+          "vengono aggiunte all'enciclopedia, lo stato cambia " +
+          "in «Aggiunto».";
+      }
       refreshRequestCard();
       refreshAdminCard();
       updateAdminBadge();
-      toast("Anime segnalato: grazie!");
+      toast(sentTitles.length === 1
+        ? "Anime segnalato: grazie!"
+        : sentTitles.length + " anime segnalati: grazie!");
     })
     .catch(function (err) {
       s.busy = false;
-      s.error = "Segnalazione non inviata: " + friendlyRequestError(err);
+      s.error = "Segnalazioni non inviate: " + friendlyRequestError(err);
       refreshRequestCard();
     });
+}
+function requestReportHTML(report) {
+  if (!report) return "";
+  var html = '<div class="request-report" role="status">' +
+    "<h4>Report invio</h4>";
+  if (report.sent.length) {
+    html += "<p>Inviate (" + report.sent.length + ")</p><ul>" +
+      report.sent.map(function (title) {
+        return "<li>" + esc(title) + "</li>";
+      }).join("") + "</ul>";
+  }
+  if (report.skipped.length) {
+    html += "<p>Saltate (" + report.skipped.length + ")</p><ul>" +
+      report.skipped.map(function (item) {
+        return "<li>" + esc(item.title) +
+          ' — <span class="request-skip-reason">' +
+          esc(item.reason) + "</span></li>";
+      }).join("") + "</ul>";
+  }
+  return html + "</div>";
+}
+function requestCountText(count) {
+  return count + " di " + REQUEST_MAX_TITLES + " titoli" +
+    (count > REQUEST_MAX_TITLES ? " — troppi, togli quelli in più" : "");
+}
+function requestSubmitLabel(count) {
+  return count > 1
+    ? "Invia " + count + " segnalazioni"
+    : "Invia segnalazione";
 }
 function requestItemHTML(item) {
   var meta = requestStatusMeta(item.status);
@@ -4337,29 +4470,44 @@ function requestCardInnerHTML() {
     mine = '<ul class="request-list">' + s.items.map(requestItemHTML).join("") + "</ul>";
   } else {
     mine = '<p class="request-empty">Non hai ancora segnalato nessun anime. ' +
-      "Quando lo fai, la richiesta compare qui con il suo stato.</p>";
+      "Quando lo fai, le richieste compaiono qui con il loro stato.</p>";
   }
-  return "<h2>" + icon("bulb", 20) + "Segnala un anime mancante</h2>" +
-    "<p>Non trovi un anime nell'enciclopedia? Segnalalo qui: lo aggiungiamo " +
-    "noi con scheda e cover, così resta tutto in ordine e senza doppioni.</p>" +
+  var count = parseRequestTitles(s.titles).length;
+  return "<h2>" + icon("bulb", 20) + "Segnala anime mancanti</h2>" +
+    "<p>Non trovi uno o più anime nell'enciclopedia? Segnalali qui, " +
+    "anche 10 o 100 in una volta: li aggiungiamo noi con scheda e " +
+    "cover, così resta tutto in ordine e senza doppioni.</p>" +
     (s.error ? '<p class="auth-msg err" role="alert">' + esc(s.error) + "</p>" : "") +
     (s.notice ? '<p class="auth-msg ok" role="status">' + esc(s.notice) + "</p>" : "") +
+    requestReportHTML(s.report) +
     '<form class="auth-form" id="requestForm">' +
-      '<div><label for="requestTitle">Titolo dell\'anime *</label>' +
-      '<input id="requestTitle" type="text" maxlength="160" autocomplete="off" ' +
-        'placeholder="Es. Frieren: Beyond Journey\'s End" value="' + esc(s.title) + '">' +
-      '<p class="hint">Inglese, romaji o giapponese: quello che conosci va bene.</p></div>' +
-      '<div><label for="requestLink">Link AniList o MyAnimeList (facoltativo)</label>' +
+      '<div><label for="requestTitles">Titoli degli anime * ' +
+        "(uno per riga, fino a " + REQUEST_MAX_TITLES + ")</label>" +
+      '<textarea id="requestTitles" maxlength="16500" rows="6" ' +
+        'autocomplete="off" spellcheck="false" ' +
+        'placeholder="Es. Naruto&#10;Bleach&#10;' +
+        'Frieren: Beyond Journey\'s End">' +
+        esc(s.titles) + "</textarea>" +
+      '<p class="hint">Inglese, romaji o giapponese: quello che ' +
+        'conosci va bene. <span class="request-count' +
+        (count > REQUEST_MAX_TITLES ? " over" : "") +
+        '" id="requestCount">' + esc(requestCountText(count)) +
+        "</span></p></div>" +
+      '<div><label for="requestLink">Link AniList o MyAnimeList ' +
+        "(facoltativo, solo per un anime)</label>" +
       '<input id="requestLink" type="url" maxlength="500" autocomplete="off" ' +
         'placeholder="https://anilist.co/anime/…" value="' + esc(s.link) + '">' +
-      '<p class="hint">Aiuta a trovare subito l\'anime giusto, stagione compresa.</p></div>' +
-      '<div><label for="requestNote">Nota (facoltativa)</label>' +
+      '<p class="hint">Con un solo titolo aiuta a trovare subito ' +
+        "l'anime giusto, stagione compresa. Con più titoli lascialo vuoto.</p></div>" +
+      '<div><label for="requestNote">Nota comune (facoltativa)</label>' +
       '<textarea id="requestNote" maxlength="500" rows="2" ' +
-        'placeholder="Es. È la seconda stagione, uscita quest\'anno.">' +
-        esc(s.note) + "</textarea></div>" +
+        'placeholder="Es. Sono le stagioni nuove uscite quest\'anno.">' +
+        esc(s.note) + "</textarea>" +
+      '<p class="hint">Con più titoli la nota vale per tutti.</p></div>' +
       '<div><button type="submit" class="btn-grad" id="requestSubmit"' +
         (s.busy ? " disabled" : "") + ">" +
-        (s.busy ? "Invio…" : "Invia segnalazione") + "</button></div>" +
+        (s.busy ? "Invio…" : esc(requestSubmitLabel(count))) +
+        "</button></div>" +
     "</form>" +
     "<h3>Le mie richieste" +
       (s.items && s.items.length ? " (" + s.items.length + ")" : "") + "</h3>" +
@@ -4367,7 +4515,7 @@ function requestCardInnerHTML() {
 }
 function requestCardHTML() {
   return '<section class="import-card request-card" id="requestCard" ' +
-    'aria-label="Segnala un anime mancante">' + requestCardInnerHTML() + "</section>";
+    'aria-label="Segnala anime mancanti">' + requestCardInnerHTML() + "</section>";
 }
 function refreshRequestCard() {
   var card = document.getElementById("requestCard");
@@ -4377,8 +4525,20 @@ function refreshRequestCard() {
 }
 function bindRequestCard() {
   var s = requestState;
-  var title = document.getElementById("requestTitle");
-  if (title) title.addEventListener("input", function () { s.title = title.value; });
+  var titles = document.getElementById("requestTitles");
+  if (titles) titles.addEventListener("input", function () {
+    s.titles = titles.value;
+    /* Contatore e pulsante aggiornati senza ricreare il modulo,
+       così il cursore resta dov'è mentre si scrive o incolla. */
+    var count = parseRequestTitles(s.titles).length;
+    var counter = document.getElementById("requestCount");
+    if (counter) {
+      counter.textContent = requestCountText(count);
+      counter.classList.toggle("over", count > REQUEST_MAX_TITLES);
+    }
+    var submit = document.getElementById("requestSubmit");
+    if (submit && !s.busy) submit.textContent = requestSubmitLabel(count);
+  });
   var link = document.getElementById("requestLink");
   if (link) link.addEventListener("input", function () { s.link = link.value; });
   var note = document.getElementById("requestNote");
@@ -4386,7 +4546,7 @@ function bindRequestCard() {
   var form = document.getElementById("requestForm");
   if (form) form.addEventListener("submit", function (e) {
     e.preventDefault();
-    if (title) s.title = title.value;
+    if (titles) s.titles = titles.value;
     if (link) s.link = link.value;
     if (note) s.note = note.value;
     if (!s.busy) submitAnimeRequest();
@@ -4748,8 +4908,19 @@ function goToAdmin() {
    da loggati si va dritti al modulo in Account, titolo già compilato;
    da sloggati si apre Accedi e il titolo resta pronto per dopo. */
 function goToRequestMissing(prefillTitle) {
-  if (prefillTitle) requestState.title = prefillTitle.trim();
+  if (prefillTitle && prefillTitle.trim()) {
+    var wanted = prefillTitle.trim();
+    var already = parseRequestTitles(requestState.titles).some(
+      function (t) {
+        return importTitleKey(t) === importTitleKey(wanted);
+      });
+    if (!already)
+      requestState.titles = requestState.titles.trim()
+        ? requestState.titles.replace(/\s+$/, "") + "\n" + wanted
+        : wanted;
+  }
   requestState.error = ""; requestState.notice = "";
+  requestState.report = null;
   if (!isLoggedIn()) {
     authError = "";
     authNotice = "Accedi o registrati per segnalare un anime mancante: " +
@@ -4760,7 +4931,7 @@ function goToRequestMissing(prefillTitle) {
   selected = null; view = "utente"; render(true);
   var card = document.getElementById("requestCard");
   if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
-  var input = document.getElementById("requestTitle");
+  var input = document.getElementById("requestTitles");
   if (input) input.focus({ preventScroll: true });
 }
 
