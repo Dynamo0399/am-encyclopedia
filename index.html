@@ -193,6 +193,19 @@ form.auth-form .hint{margin-top:.375rem}
 .account-card h3{margin-top:1.75rem;font-family:"Baloo 2",system-ui,sans-serif;
   font-size:1.125rem;font-weight:800}
 .account-card>p{margin-top:.375rem;font-size:.875rem;line-height:1.625;color:var(--dim)}
+.avatar-drop{margin-top:.375rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;
+  border:2px dashed var(--violet-border);background:var(--bg);border-radius:1rem;padding:1rem}
+.avatar-drop.drag-over{border-color:var(--accent);border-style:solid;
+  background:color-mix(in srgb,var(--accent) 10%,var(--bg))}
+.avatar-drop .avatar{width:5rem;height:5rem;font-size:1.75rem}
+.avatar-drop-body{flex:1 1 14rem;min-width:0}
+.avatar-drop-body p{font-size:.875rem;line-height:1.5;color:var(--dim)}
+.avatar-drop-actions{margin-top:.625rem;display:flex;flex-wrap:wrap;gap:.5rem}
+.avatar-status{margin-top:.5rem;font-size:.875rem;font-weight:700;line-height:1.5}
+.avatar-status.err{color:var(--pink)}
+.avatar-link-alt{margin-top:.75rem}
+.avatar-link-alt summary{cursor:pointer;font-size:.875rem;font-weight:800;color:var(--accent)}
+.avatar-link-alt input{margin-top:.5rem}
 .btn-grad{border-radius:999px;background-image:var(--grad);color:#fff;padding:.625rem 1.25rem;
   font-weight:800;box-shadow:0 4px 6px -1px rgba(124,58,237,.3)}
 .btn-ghost{border:1px solid var(--border);border-radius:999px;padding:.625rem 1.25rem;font-weight:600}
@@ -1798,6 +1811,17 @@ var authForm = { username: "", email: "" };
 var recoveryMode = false;
 var listLoadedFor = null;
 var sessionLoadingFor = null;
+/* Dopo login/registrazione si va alla pagina Account. Il flag sopravvive
+   alla corsa tra la risposta di signIn/signUp e l'evento SIGNED_IN di
+   Supabase: chi arriva primo carica la sessione, l'altro non deve perdere
+   la destinazione. Il ritorno dal link di conferma email (type=signup
+   nell'URL) porta anch'esso all'Account. */
+var pendingGoAccount = false;
+var authReturnWantsAccount = /[#&]type=(signup|magiclink)(&|$)/.test(window.location.hash || "");
+/* Foto profilo scelta da file ma non ancora salvata (null = nessuna
+   modifica, "" = rimossa, altrimenti data URL o link). */
+var avatarDraft = null;
+var avatarBusy = false;
 var VISIBILITY_LABELS = {
   private: "Privato", friends: "Solo amici", public: "Pubblico"
 };
@@ -2156,14 +2180,15 @@ function doRegister(username, email, password) {
     authError = "La password deve avere almeno 6 caratteri."; renderAuthUI(); return;
   }
   if (!sb) { authError = "Servizio account non caricato: ricarica la pagina."; renderAuthUI(); return; }
-  authBusy = true; renderAuthUI();
+  authBusy = true; pendingGoAccount = true; renderAuthUI();
   sb.auth.signUp({
     email: email, password: password,
     options: { data: { username: username }, emailRedirectTo: authRedirectUrl() }
   }).then(function (res) {
     authBusy = false;
-    if (res.error) { authError = friendlyAuthError(res.error); renderAuthUI(); return; }
+    if (res.error) { pendingGoAccount = false; authError = friendlyAuthError(res.error); renderAuthUI(); return; }
     if (res.data.user && res.data.user.identities && res.data.user.identities.length === 0) {
+      pendingGoAccount = false;
       authError = "Questa email è già registrata: prova ad accedere.";
       authMode = "login"; renderAuthUI(); return;
     }
@@ -2175,12 +2200,14 @@ function doRegister(username, email, password) {
     }
     /* Conferma email attiva: il profilo si crea al primo accesso,
        lo username viaggia nei metadati dell'utente. */
+    pendingGoAccount = false;
     authMode = "login";
     authNotice = "Controlla la tua email (" + email + "): ti abbiamo mandato un link di conferma. " +
       "Cliccalo, poi torna qui e accedi con email e password.";
     renderAuthUI();
   }).catch(function (err) {
-    authBusy = false; authError = friendlyAuthError(err); renderAuthUI();
+    authBusy = false; pendingGoAccount = false;
+    authError = friendlyAuthError(err); renderAuthUI();
   });
 }
 function doLogin(email, password) {
@@ -2192,20 +2219,22 @@ function doLogin(email, password) {
     authError = "Scrivi la tua password."; renderAuthUI(); return;
   }
   if (!sb) { authError = "Servizio account non caricato: ricarica la pagina."; renderAuthUI(); return; }
-  authBusy = true; renderAuthUI();
+  authBusy = true; pendingGoAccount = true; renderAuthUI();
   sb.auth.signInWithPassword({ email: email, password: password }).then(function (res) {
     authBusy = false;
-    if (res.error) { authError = friendlyAuthError(res.error); renderAuthUI(); return; }
+    if (res.error) { pendingGoAccount = false; authError = friendlyAuthError(res.error); renderAuthUI(); return; }
     authNotice = "";
     handleSession(res.data.session, true);
   }).catch(function (err) {
-    authBusy = false; authError = friendlyAuthError(err); renderAuthUI();
+    authBusy = false; pendingGoAccount = false;
+    authError = friendlyAuthError(err); renderAuthUI();
   });
 }
 function doLogout() {
   var done = function () {
     currentUser = null; currentProfile = null; personal = [];
     listLoadedFor = null; recoveryMode = false;
+    pendingGoAccount = false; authReturnWantsAccount = false; avatarDraft = null;
     authNotice = ""; authError = "";
     closeLoginPanel();
     selected = null; view = "enciclopedia";
@@ -2312,19 +2341,28 @@ function deleteEntryFromDb(entry) {
     .catch(function () { toast("Rimozione online non riuscita: controlla la connessione.", 3600); });
 }
 function handleSession(session, goAccount) {
+  if (goAccount) pendingGoAccount = true;
   if (!session || !session.user) {
     currentUser = null; currentProfile = null; personal = []; listLoadedFor = null;
+    pendingGoAccount = false; avatarDraft = null;
     renderAuthUI(); render(false);
     return;
   }
   var user = session.user;
   var sameUser = currentUser && currentUser.id === user.id;
+  if (!sameUser) avatarDraft = null;
   currentUser = user;
   if (sameUser && listLoadedFor === user.id) {
     renderAuthUI();
-    if (goAccount) { closeLoginPanel(); goToView("utente"); }
+    if (pendingGoAccount || authReturnWantsAccount) {
+      pendingGoAccount = false; authReturnWantsAccount = false;
+      closeLoginPanel(); goToView("utente");
+    }
     return;
   }
+  /* Caricamento già in corso (es. evento SIGNED_IN arrivato prima della
+     risposta di login/registrazione): pendingGoAccount resta attivo e
+     la destinazione Account viene rispettata a caricamento finito. */
   if (sessionLoadingFor === user.id) return;
   sessionLoadingFor = user.id;
   ensureProfile(user)
@@ -2332,7 +2370,8 @@ function handleSession(session, goAccount) {
     .then(function () {
       sessionLoadingFor = null;
       renderAuthUI();
-      if (goAccount) {
+      if (pendingGoAccount || authReturnWantsAccount) {
+        pendingGoAccount = false; authReturnWantsAccount = false;
         closeLoginPanel();
         selected = null; view = "utente"; render(true);
         toast("Ciao, " + displayName() + "!");
@@ -2340,14 +2379,123 @@ function handleSession(session, goAccount) {
     });
 }
 /* ---------- Sezione utente ---------- */
-function avatarHTML(size) {
-  var url = currentProfile && currentProfile.avatar_url;
+function effectiveAvatarUrl() {
+  if (avatarDraft !== null) return avatarDraft;
+  return (currentProfile && currentProfile.avatar_url) || "";
+}
+function avatarHTML() {
+  var url = effectiveAvatarUrl();
+  var html = '<span class="avatar" data-avatar-box><span aria-hidden="true">' +
+    esc(initials(displayName())) + "</span>";
   if (url) {
-    return '<span class="avatar"><span aria-hidden="true">' + esc(initials(displayName())) +
-      '</span><img src="' + esc(url) + '" alt="Foto profilo di ' + esc(displayName()) +
-      '" onerror="this.remove()"></span>';
+    html += '<img data-avatar-img src="' + esc(url) + '" alt="Foto profilo di ' +
+      esc(displayName()) + '" onerror="this.remove()">';
   }
-  return '<span class="avatar" aria-hidden="true">' + esc(initials(displayName())) + "</span>";
+  return html + "</span>";
+}
+/* Anteprima immediata su tutti gli avatar in pagina (testata + zona di
+   caricamento), senza ridisegnare il modulo e perdere le modifiche. */
+function setAvatarPreview(url) {
+  Array.prototype.forEach.call(document.querySelectorAll("[data-avatar-box]"), function (box) {
+    var img = box.querySelector("[data-avatar-img]");
+    if (!url) { if (img) img.remove(); return; }
+    if (!img) {
+      img = document.createElement("img");
+      img.setAttribute("data-avatar-img", "");
+      img.alt = "Foto profilo di " + displayName();
+      img.onerror = function () { img.remove(); };
+      box.appendChild(img);
+    }
+    img.src = url;
+  });
+  var removeBtn = document.getElementById("avatarRemove");
+  if (removeBtn) removeBtn.hidden = !url;
+}
+function setAvatarStatus(text, isError) {
+  var el = document.getElementById("avatarStatus");
+  if (!el) return;
+  el.textContent = text || "";
+  el.className = "avatar-status" + (isError ? " err" : "");
+  el.hidden = !text;
+}
+/* Salva subito la foto sul profilo (solo colonna avatar_url): chi trascina
+   un'immagine la vede caricata immediatamente, senza dover premere
+   «Salva profilo». Se il profilo non esiste ancora, resta come bozza. */
+function saveAvatarNow(url) {
+  avatarDraft = url;
+  setAvatarPreview(url);
+  if (!currentProfile) {
+    setAvatarStatus(url
+      ? "Foto pronta: scegli uno username e premi «Salva profilo» per salvarla."
+      : "");
+    return;
+  }
+  avatarBusy = true;
+  setAvatarStatus("Caricamento foto…");
+  sb.from("profiles").update({ avatar_url: url || null })
+    .eq("id", currentUser.id).select().single()
+    .then(function (res) {
+      avatarBusy = false;
+      if (res.error) {
+        setAvatarStatus("Foto non salvata: " + friendlyAuthError(res.error), true);
+        return;
+      }
+      currentProfile = res.data;
+      avatarDraft = null;
+      setAvatarPreview(effectiveAvatarUrl());
+      setAvatarStatus(url ? "Foto profilo aggiornata." : "Foto profilo rimossa.");
+      toast(url ? "Foto profilo aggiornata" : "Foto profilo rimossa");
+    })
+    .catch(function (err) {
+      avatarBusy = false;
+      setAvatarStatus("Foto non salvata: " + friendlyAuthError(err), true);
+    });
+}
+/* Ridimensiona e ritaglia quadrata a max 256x256, JPEG compresso: il
+   risultato (data URL, poche decine di KB) sta in profiles.avatar_url,
+   senza bisogno di un bucket Storage. */
+function processAvatarFile(file) {
+  if (!file) return;
+  var okType = /^image\/(jpeg|png|webp)$/i.test(file.type || "") ||
+    /\.(jpe?g|png|webp)$/i.test(file.name || "");
+  if (!okType) {
+    setAvatarStatus("Formato non supportato: usa un'immagine JPG, PNG o WebP.", true);
+    return;
+  }
+  if (file.size > 15 * 1024 * 1024) {
+    setAvatarStatus("Immagine troppo grande: massimo 15 MB.", true);
+    return;
+  }
+  setAvatarStatus("Preparo l'immagine…");
+  var objectUrl = URL.createObjectURL(file);
+  var img = new Image();
+  img.onload = function () {
+    URL.revokeObjectURL(objectUrl);
+    try {
+      var size = 256;
+      var side = Math.min(img.naturalWidth, img.naturalHeight);
+      if (!side) throw new Error("dimensioni non valide");
+      var canvas = document.createElement("canvas");
+      canvas.width = size; canvas.height = size;
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, size, size);
+      ctx.drawImage(img,
+        (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side,
+        0, 0, size, size);
+      var dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+      var linkInput = document.getElementById("profileAvatar");
+      if (linkInput) linkInput.value = "";
+      saveAvatarNow(dataUrl);
+    } catch (err) {
+      setAvatarStatus("Non sono riuscito a leggere questa immagine: prova con un altro file JPG o PNG.", true);
+    }
+  };
+  img.onerror = function () {
+    URL.revokeObjectURL(objectUrl);
+    setAvatarStatus("Non sono riuscito a leggere questa immagine: prova con un altro file JPG o PNG.", true);
+  };
+  img.src = objectUrl;
 }
 function accountHTML() {
   if (!isLoggedIn()) {
@@ -2369,6 +2517,9 @@ function accountHTML() {
       (profile.profile_visibility === key ? " selected" : "") + ">" +
       VISIBILITY_LABELS[key] + "</option>";
   }).join("");
+  var savedAvatar = profile.avatar_url || "";
+  var avatarLinkValue = /^https?:\/\//i.test(savedAvatar) ? savedAvatar : "";
+  if (avatarDraft !== null && /^https?:\/\//i.test(avatarDraft)) avatarLinkValue = avatarDraft;
   var recovery = recoveryMode
     ? "<h3>Imposta una nuova password</h3>" +
       "<p>Hai aperto il link ricevuto via email: scegli qui la nuova password del tuo account.</p>" +
@@ -2403,10 +2554,28 @@ function accountHTML() {
         '<div><label for="profileEmail">Email</label>' +
         '<input id="profileEmail" type="email" value="' + esc(currentUser.email || "") +
         '" disabled><p class="hint">L\'email dell\'account non si cambia da qui.</p></div>' +
-        '<div><label for="profileAvatar">Foto profilo (link a un\'immagine)</label>' +
-        '<input id="profileAvatar" type="url" inputmode="url" placeholder="https://…/mia-foto.jpg" value="' +
-        esc(profile.avatar_url || "") + '">' +
-        '<p class="hint">Per ora incolla il link di un\'immagine online; lascialo vuoto per le tue iniziali.</p></div>' +
+        '<div><span id="avatarLabel" style="font-size:.875rem;font-weight:700;display:block">Foto profilo</span>' +
+        '<div class="avatar-drop" id="avatarDrop" role="group" aria-labelledby="avatarLabel">' +
+          avatarHTML() +
+          '<div class="avatar-drop-body">' +
+            '<p>Trascina qui un\'immagine JPG, PNG o WebP dal tuo computer, ' +
+            'oppure scegli il file: viene ritagliata e salvata subito.</p>' +
+            '<div class="avatar-drop-actions">' +
+              '<button type="button" class="btn-grad" id="avatarPick">Cambia immagine</button>' +
+              '<button type="button" class="btn-ghost" id="avatarRemove"' +
+                (effectiveAvatarUrl() ? "" : " hidden") + '>Rimuovi foto</button>' +
+            "</div>" +
+            '<p class="avatar-status" id="avatarStatus" role="status" hidden></p>' +
+          "</div>" +
+          '<input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden>' +
+        "</div>" +
+        '<details class="avatar-link-alt"' + (avatarLinkValue ? " open" : "") + ">" +
+          "<summary>Oppure usa il link di un\'immagine online</summary>" +
+          '<label for="profileAvatar" class="hint" style="display:block">Link foto profilo</label>' +
+          '<input id="profileAvatar" type="url" inputmode="url" placeholder="https://…/mia-foto.jpg" value="' +
+          esc(avatarLinkValue) + '">' +
+          '<p class="hint">Incolla il link e premi «Salva profilo». Senza foto restano le tue iniziali.</p>' +
+        "</details></div>" +
         '<div><label for="profileVisibility">Chi può vedere il tuo profilo e la tua lista</label>' +
         '<select id="profileVisibility">' + visibilityOptions + "</select>" +
         '<p class="hint">Privato: solo tu. Solo amici: gli amici che aggiungerai (funzione in arrivo). ' +
@@ -2452,19 +2621,73 @@ function bindAccount() {
       toast("Password aggiornata");
     }).catch(function (err) { authError = friendlyAuthError(err); render(false); });
   });
+  var avatarPick = document.getElementById("avatarPick");
+  var avatarFile = document.getElementById("avatarFile");
+  var avatarDrop = document.getElementById("avatarDrop");
+  if (avatarPick && avatarFile) avatarPick.addEventListener("click", function () {
+    avatarFile.click();
+  });
+  if (avatarFile) avatarFile.addEventListener("change", function () {
+    if (avatarFile.files && avatarFile.files[0]) processAvatarFile(avatarFile.files[0]);
+    avatarFile.value = "";
+  });
+  if (avatarDrop) {
+    ["dragenter", "dragover"].forEach(function (name) {
+      avatarDrop.addEventListener(name, function (e) {
+        e.preventDefault(); e.stopPropagation();
+        avatarDrop.classList.add("drag-over");
+      });
+    });
+    ["dragleave", "drop"].forEach(function (name) {
+      avatarDrop.addEventListener(name, function (e) {
+        e.preventDefault(); e.stopPropagation();
+        avatarDrop.classList.remove("drag-over");
+      });
+    });
+    avatarDrop.addEventListener("drop", function (e) {
+      var files = e.dataTransfer && e.dataTransfer.files;
+      if (files && files[0]) processAvatarFile(files[0]);
+      else setAvatarStatus("Trascina un file immagine JPG, PNG o WebP.", true);
+    });
+  }
+  var avatarRemove = document.getElementById("avatarRemove");
+  if (avatarRemove) avatarRemove.addEventListener("click", function () {
+    var linkInput = document.getElementById("profileAvatar");
+    if (linkInput) linkInput.value = "";
+    saveAvatarNow("");
+  });
+  var avatarLink = document.getElementById("profileAvatar");
+  if (avatarLink) avatarLink.addEventListener("change", function () {
+    avatarDraft = avatarLink.value.trim();
+    setAvatarPreview(avatarDraft);
+  });
   var form = document.getElementById("profileForm");
   if (form) form.addEventListener("submit", function (e) {
     e.preventDefault();
     var username = document.getElementById("profileUsername").value.trim();
-    var avatar = document.getElementById("profileAvatar").value.trim();
+    var linkAvatar = document.getElementById("profileAvatar").value.trim();
+    var existingAvatar = (currentProfile && currentProfile.avatar_url) || "";
+    var avatar;
+    if (avatarDraft !== null && avatarDraft.indexOf("data:") === 0) avatar = avatarDraft;
+    else if (linkAvatar) avatar = linkAvatar;
+    else if (avatarDraft === "") avatar = "";
+    else if (existingAvatar.indexOf("data:") === 0) avatar = existingAvatar;
+    else avatar = "";
     var visibility = document.getElementById("profileVisibility").value;
     authError = ""; authNotice = "";
     if (!validUsername(username)) {
       authError = "Username non valido: da 3 a 24 caratteri, solo lettere, numeri, punto, trattino e underscore.";
       render(false); return;
     }
-    if (avatar && !/^https?:\/\//i.test(avatar)) {
-      authError = "La foto profilo deve essere un link che inizia con https:// (oppure lasciala vuota).";
+    if (avatar && !/^https?:\/\//i.test(avatar) &&
+        !/^data:image\/(jpeg|png|webp);base64,/i.test(avatar)) {
+      authError = "La foto profilo deve essere un'immagine caricata dal computer " +
+        "oppure un link che inizia con https:// (oppure lasciala vuota).";
+      render(false); return;
+    }
+    if (avatar.length > 300000) {
+      authError = "La foto profilo è troppo pesante: caricane una dal computer, " +
+        "la ridimensioniamo noi.";
       render(false); return;
     }
     authBusy = true; render(false);
@@ -2479,6 +2702,7 @@ function bindAccount() {
       authBusy = false;
       if (res.error) { authError = friendlyAuthError(res.error); render(false); return; }
       currentProfile = res.data;
+      avatarDraft = null;
       authNotice = "Profilo salvato.";
       sb.auth.updateUser({ data: { username: username } }).catch(function () {});
       renderAuthUI(); render(false);
@@ -2488,7 +2712,19 @@ function bindAccount() {
     });
   });
 }
+var dropGuardInstalled = false;
+function installDropGuard() {
+  if (dropGuardInstalled) return;
+  dropGuardInstalled = true;
+  ["dragover", "drop"].forEach(function (name) {
+    document.addEventListener(name, function (e) {
+      if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], "Files") !== -1)
+        e.preventDefault();
+    });
+  });
+}
 function initAuth() {
+  installDropGuard();
   renderAuthUI();
   if (!sb) {
     authError = "Servizio account non caricato: controlla la connessione e ricarica la pagina.";
@@ -2504,16 +2740,18 @@ function initAuth() {
         selected = null; view = "utente"; render(true);
         toast("Imposta la tua nuova password qui sotto.", 4200);
       } else if (event === "SIGNED_IN" && session) {
-        handleSession(session, false);
+        /* pendingGoAccount è attivo solo per login/registrazione appena
+           fatti da questa pagina (o ritorno da conferma email). */
+        handleSession(session, pendingGoAccount || authReturnWantsAccount);
       } else if (event === "SIGNED_OUT") {
         if (currentUser) handleSession(null, false);
       } else if (event === "INITIAL_SESSION") {
-        handleSession(session, false);
+        handleSession(session, authReturnWantsAccount);
       }
     }, 0);
   });
   sb.auth.getSession().then(function (res) {
-    handleSession(res.data.session, false);
+    handleSession(res.data.session, authReturnWantsAccount);
   }).catch(function () {});
 }
 
