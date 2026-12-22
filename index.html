@@ -338,6 +338,18 @@ form.auth-form .hint{margin-top:.375rem}
 .btn-admin-added{background:var(--mint);color:#0b2e21}
 .btn-admin-rejected{border-color:var(--pink);color:var(--pink);background:transparent}
 .btn-admin-reopen{border-color:var(--violet-border);color:var(--text);background:var(--surface)}
+.admin-toolbar-actions .btn-admin-added{border:2px solid transparent;border-radius:999px;
+  padding:.4375rem 1rem;font-family:"Baloo 2",system-ui,sans-serif;
+  font-size:.9375rem;font-weight:800}
+.admin-toolbar-actions button:disabled{opacity:.55}
+.admin-confirm{margin-top:.875rem;border:2px solid var(--mint);
+  background:color-mix(in srgb,var(--mint) 10%,transparent);
+  border-radius:1rem;padding:.875rem 1rem}
+.admin-confirm p{font-size:.9375rem;font-weight:700;line-height:1.55}
+.admin-confirm .admin-confirm-actions{margin-top:.75rem;display:flex;flex-wrap:wrap;gap:.5rem}
+.admin-confirm .admin-confirm-actions button{border-radius:999px;padding:.4375rem 1rem;
+  font-weight:800;font-size:.9375rem;border:2px solid transparent}
+.admin-confirm .admin-confirm-actions button:disabled{opacity:.55}
 /* Pulsante in Enciclopedia: ben visibile sotto la ricerca */
 .missing-cta{margin:-.5rem 0 1.25rem;display:flex;flex-wrap:wrap;align-items:center;
   justify-content:space-between;gap:.75rem;border:2px dashed var(--violet-dashed);
@@ -4953,7 +4965,8 @@ var adminState = null;
 function freshAdminState() {
   return {
     items: null, isAdmin: false, loading: false, loadedFor: null,
-    filter: "pending", busyId: null, error: "", notice: ""
+    filter: "pending", busyId: null, bulkBusy: false, confirmMarkAll: false,
+    error: "", notice: ""
   };
 }
 function resetAdminState() {
@@ -5055,7 +5068,7 @@ function adminItemHTML(item) {
   var date = formatAdminDate(item);
   var who = item.username || "utente senza username";
   if (currentUser && item.user_id === currentUser.id) who += " (tu)";
-  var busy = adminState.busyId === item.id;
+  var busy = adminState.busyId === item.id || adminState.bulkBusy;
   var actions = "";
   if (isPendingRequest(item)) {
     actions =
@@ -5151,13 +5164,32 @@ function adminCardHTML() {
         filters + "</div>" +
       '<div class="admin-toolbar-actions">' +
         (pending > 0
-          ? '<button type="button" class="btn-ghost" id="adminCopyPending">' +
+          ? '<button type="button" class="btn-admin-added" id="adminMarkAllAdded"' +
+            (adminState.bulkBusy || adminState.busyId !== null ? " disabled" : "") + ">" +
+            (adminState.bulkBusy
+              ? "Segno tutti…"
+              : "Segna tutti come aggiunti (" + pending + ")") + "</button>" +
+            '<button type="button" class="btn-ghost" id="adminCopyPending"' +
+            (adminState.bulkBusy ? " disabled" : "") + ">" +
             "Copia titoli in attesa</button>"
           : "") +
         '<button type="button" class="btn-grad" id="adminRefresh"' +
-          (adminState.loading ? " disabled" : "") + ">" +
+          (adminState.loading || adminState.bulkBusy ? " disabled" : "") + ">" +
           (adminState.loading ? "Aggiorno…" : "Aggiorna") + "</button>" +
       "</div></div>" +
+    (adminState.confirmMarkAll && pending > 0 && !adminState.bulkBusy
+      ? '<div class="admin-confirm" role="alertdialog" ' +
+        'aria-label="Conferma: segna tutti come aggiunti">' +
+        "<p>Segnare come <strong>aggiunte</strong> tutte le <strong>" + pending +
+        (pending === 1 ? " richiesta in attesa" : " richieste in attesa") +
+        "</strong>? Chi le ha chieste vedrà lo stato «Aggiunta» nelle sue " +
+        "richieste. Se serve, puoi riaprirle una a una dal filtro Aggiunte.</p>" +
+        '<div class="admin-confirm-actions">' +
+        '<button type="button" class="btn-admin-added" id="adminMarkAllConfirm">' +
+        "Sì, segna tutti come aggiunti</button>" +
+        '<button type="button" class="btn-admin-reopen" id="adminMarkAllCancel">' +
+        "Annulla</button></div></div>"
+      : "") +
     (shown.length
       ? '<ul class="admin-list">' + shown.map(adminItemHTML).join("") + "</ul>"
       : '<p class="request-empty">' + emptyText + "</p>") +
@@ -5193,9 +5225,26 @@ function bindAdminCard() {
   });
   var copy = document.getElementById("adminCopyPending");
   if (copy) copy.addEventListener("click", copyPendingRequests);
+  var markAll = document.getElementById("adminMarkAllAdded");
+  if (markAll) markAll.addEventListener("click", function () {
+    adminState.error = ""; adminState.notice = "";
+    adminState.confirmMarkAll = true;
+    refreshAdminCard();
+    var confirmBtn = document.getElementById("adminMarkAllConfirm");
+    if (confirmBtn) confirmBtn.focus();
+  });
+  var markAllCancel = document.getElementById("adminMarkAllCancel");
+  if (markAllCancel) markAllCancel.addEventListener("click", function () {
+    adminState.confirmMarkAll = false;
+    refreshAdminCard();
+  });
+  var markAllConfirm = document.getElementById("adminMarkAllConfirm");
+  if (markAllConfirm) markAllConfirm.addEventListener("click",
+    markAllAdminRequestsAdded);
 }
 function updateAdminRequest(id, status) {
-  if (!sb || !isAdminUser() || adminState.busyId !== null) return;
+  if (!sb || !isAdminUser() || adminState.busyId !== null ||
+      adminState.bulkBusy) return;
   var item = null;
   (adminState.items || []).forEach(function (i) {
     if (String(i.id) === String(id)) item = i;
@@ -5238,6 +5287,65 @@ function updateAdminRequest(id, status) {
       adminState.busyId = null;
       adminState.error = "Stato non aggiornato per «" + item.title + "»: " +
         friendlyRequestError(err);
+      refreshAdminCard();
+    });
+}
+/* Segna in blocco come aggiunte tutte le richieste in attesa
+   (dopo conferma nel pannello): un solo update su Supabase con
+   gli id in attesa, consentito dalla policy admin di update. */
+function markAllAdminRequestsAdded() {
+  if (!sb || !isAdminUser() || adminState.bulkBusy ||
+      adminState.busyId !== null) return;
+  var pendingItems = (adminState.items || []).filter(isPendingRequest);
+  if (!pendingItems.length) { adminState.confirmMarkAll = false; return; }
+  var ids = pendingItems.map(function (item) { return item.id; });
+  adminState.bulkBusy = true;
+  adminState.confirmMarkAll = false;
+  adminState.error = ""; adminState.notice = "";
+  refreshAdminCard();
+  sb.from("anime_requests")
+    .update({ status: "added" })
+    .in("id", ids)
+    .select("id,user_id,username,title,link,note,status,created_at")
+    .then(function (res) {
+      adminState.bulkBusy = false;
+      if (res.error) {
+        adminState.error = "Non sono riuscito a segnare le richieste " +
+          "come aggiunte: " + friendlyRequestError(res.error) +
+          " Controlla che la policy admin di update sia attiva su Supabase.";
+        refreshAdminCard();
+        return;
+      }
+      var updated = res.data || [];
+      var updatedById = {};
+      updated.forEach(function (row) { updatedById[String(row.id)] = row; });
+      adminState.items = (adminState.items || []).map(function (item) {
+        return updatedById[String(item.id)] || item;
+      });
+      /* Se tra le richieste c'erano anche le tue, aggiorna
+         "Le mie richieste". */
+      (requestState.items || []).forEach(function (mine) {
+        var row = updatedById[String(mine.id)];
+        if (row) mine.status = row.status;
+      });
+      if (updated.length < ids.length) {
+        adminState.error = "Segnate come aggiunte " + updated.length +
+          " richieste su " + ids.length + ": le altre sono ancora in " +
+          "attesa, riprova o segnale una a una.";
+      } else {
+        adminState.notice = updated.length === 1
+          ? "1 richiesta segnata come aggiunta."
+          : updated.length + " richieste segnate come aggiunte.";
+      }
+      refreshAdminCard();
+      refreshRequestCard();
+      updateAdminBadge();
+      toast(adminState.notice || adminState.error);
+    })
+    .catch(function (err) {
+      adminState.bulkBusy = false;
+      adminState.error = "Non sono riuscito a segnare le richieste " +
+        "come aggiunte: " + friendlyRequestError(err);
       refreshAdminCard();
     });
 }
