@@ -200,10 +200,10 @@ form.auth-form .hint{margin-top:.375rem}
 .account-card>p{margin-top:.375rem;font-size:.875rem;line-height:1.625;color:var(--dim)}
 /* ---------- Account: layout a due colonne + Importa lista ---------- */
 .account-layout{display:grid;gap:1.25rem;align-items:start}
+.account-side{display:grid;gap:1.25rem;align-items:start;min-width:0}
 @media(min-width:1024px){
   .account-layout{grid-template-columns:minmax(0,48rem) minmax(21rem,1fr)}
   .account-layout .account-card{max-width:none}
-  .import-card{position:sticky;top:6rem;max-height:calc(100vh - 7.5rem);overflow-y:auto}
 }
 .import-card{border:2px solid var(--violet-border);background:var(--surface);
   border-radius:var(--radius);padding:1.25rem;box-shadow:0 4px 6px -1px rgba(0,0,0,.12)}
@@ -257,6 +257,38 @@ form.auth-form .hint{margin-top:.375rem}
 .import-notfound li{font-size:.875rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere;
   border:1px dashed var(--violet-dashed);background:var(--surface);border-radius:.625rem;padding:.375rem .625rem}
 .import-actions{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.5rem}
+/* ---------- Segnala un anime mancante ---------- */
+.request-card form.auth-form{margin-top:1rem}
+.request-card h3{margin-top:1.5rem;font-family:"Baloo 2",system-ui,sans-serif;
+  font-size:1.125rem;font-weight:800}
+.request-list{margin-top:.75rem;display:grid;gap:.5rem}
+.request-item{border:2px solid var(--violet-border);background:var(--bg);
+  border-radius:1rem;padding:.75rem .875rem}
+.request-item-head{display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem}
+.request-item-title{font-weight:800;font-size:1rem;line-height:1.35;overflow-wrap:anywhere}
+.request-status{flex-shrink:0;border-radius:999px;border:2px solid;padding:.125rem .625rem;
+  font-size:.75rem;font-weight:800;white-space:nowrap}
+.request-status.pending{color:var(--amber);border-color:var(--amber);
+  background:color-mix(in srgb,var(--amber) 12%,transparent)}
+.request-status.added{color:var(--mint);border-color:var(--mint);
+  background:color-mix(in srgb,var(--mint) 12%,transparent)}
+.request-status.reviewing{color:var(--sky);border-color:var(--sky);
+  background:color-mix(in srgb,var(--sky) 12%,transparent)}
+.request-status.rejected{color:var(--pink);border-color:var(--pink);
+  background:color-mix(in srgb,var(--pink) 10%,transparent)}
+.request-item-meta{margin-top:.375rem;font-size:.8125rem;font-weight:700;color:var(--dim)}
+.request-item-meta a{color:var(--accent);overflow-wrap:anywhere}
+.request-item-note{margin-top:.375rem;font-size:.875rem;line-height:1.55;overflow-wrap:anywhere}
+.request-empty{margin-top:.75rem;border:2px dashed var(--violet-dashed);background:var(--violet-soft);
+  border-radius:1rem;padding:1rem;font-size:.875rem;line-height:1.6;color:var(--dim)}
+/* Pulsante in Enciclopedia: ben visibile sotto la ricerca */
+.missing-cta{margin:-.5rem 0 1.25rem;display:flex;flex-wrap:wrap;align-items:center;
+  justify-content:space-between;gap:.75rem;border:2px dashed var(--violet-dashed);
+  background:var(--violet-soft);border-radius:var(--radius);padding:.875rem 1rem}
+.missing-cta p{font-size:.9375rem;font-weight:700;line-height:1.5}
+.missing-cta p span{display:block;font-size:.8125rem;font-weight:600;color:var(--dim)}
+.msg-box .cta-row{margin-top:1rem;display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem}
+.btn-grad svg{vertical-align:-3px;margin-right:.25rem}
 .avatar-drop{margin-top:.375rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;
   border:2px dashed var(--violet-border);background:var(--bg);border-radius:1rem;padding:1rem}
 .avatar-drop.drag-over{border-color:var(--accent);border-style:solid;
@@ -2429,7 +2461,7 @@ function doLogout() {
     listLoadedFor = null; recoveryMode = false;
     pendingGoAccount = false; authReturnWantsAccount = false; avatarDraft = null;
     profileDraft = null; profileDraftUserId = null;
-    resetImportState();
+    resetImportState(); resetRequestState();
     closeAvatarEditor(); clearAvatarOriginal();
     authNotice = ""; authError = "";
     closeLoginPanel();
@@ -2542,7 +2574,7 @@ function handleSession(session, goAccount) {
     currentUser = null; currentProfile = null; personal = []; listLoadedFor = null;
     pendingGoAccount = false; avatarDraft = null;
     profileDraft = null; profileDraftUserId = null;
-    resetImportState();
+    resetImportState(); resetRequestState();
     closeAvatarEditor(); clearAvatarOriginal();
     renderAuthUI(); render(false);
     return;
@@ -2551,7 +2583,7 @@ function handleSession(session, goAccount) {
   var sameUser = currentUser && currentUser.id === user.id;
   if (!sameUser) {
     avatarDraft = null; profileDraft = null; profileDraftUserId = null;
-    resetImportState();
+    resetImportState(); resetRequestState();
     closeAvatarEditor(); clearAvatarOriginal();
   }
   currentUser = user;
@@ -3752,7 +3784,7 @@ function importPreviewHTML() {
     html += '<div class="import-notfound"><h4>Non trovati nell\'enciclopedia (' +
       preview.notFound.length + ")</h4>" +
       '<p class="hint">Questi titoli non sono tra i 288 dell\'enciclopedia, quindi ' +
-      "non verranno importati. Puoi copiarli per aggiungerli a mano da «La mia lista».</p>" +
+      "non verranno importati. Puoi copiarli, oppure segnalarli con «Segnala un anime mancante» qui sotto.</p>" +
       "<ul>" + preview.notFound.map(function (n) {
         return "<li>" + esc(n.title) + "</li>";
       }).join("") + "</ul>" +
@@ -3838,8 +3870,8 @@ function importCardInnerHTML() {
   if (!s.preview && s.lastNotFound.length) {
     lastReport = '<div class="import-notfound"><h4>Titoli non importati (' +
       s.lastNotFound.length + ")</h4>" +
-      '<p class="hint">Non sono tra i 288 dell\'enciclopedia. Copiali per ' +
-      "aggiungerli a mano da «La mia lista», se vuoi.</p><ul>" +
+      '<p class="hint">Non sono tra i 288 dell\'enciclopedia. Copiali, oppure ' +
+      "segnalali con «Segnala un anime mancante» qui sotto.</p><ul>" +
       s.lastNotFound.map(function (n) {
         return "<li>" + esc(n.title) + "</li>";
       }).join("") + "</ul>" +
@@ -4020,6 +4052,271 @@ function runTextImport() {
   setImportPreview("documento di testo", entries);
 }
 
+/* ---------- Segnala un anime mancante ----------
+   Card in Account, sotto Importa lista, solo da loggati. La richiesta
+   va nella tabella Supabase anime_requests (user_id + username +
+   titolo obbligatorio + link AniList/MAL e nota facoltativi): la vede
+   Lorenzo dal Table Editor e aggiunge l'anime all'enciclopedia con
+   dati e cover coerenti. Gli utenti NON caricano anime da soli.
+   RLS: ognuno inserisce e legge solo le proprie richieste, che qui
+   sotto restano elencate con il loro stato. */
+var requestState = null;
+function freshRequestState() {
+  return {
+    title: "", link: "", note: "", busy: false,
+    error: "", notice: "", items: null, loading: false, loadedFor: null
+  };
+}
+function resetRequestState() {
+  /* Il titolo precompilato dalla ricerca in Enciclopedia sopravvive
+     al login: chi segnala da sloggato lo ritrova pronto in Account. */
+  var keepTitle = requestState ? requestState.title : "";
+  requestState = freshRequestState();
+  requestState.title = keepTitle;
+}
+resetRequestState();
+var REQUEST_STATUS_META = {
+  pending: { label: "In attesa", cls: "pending" },
+  reviewing: { label: "In valutazione", cls: "reviewing" },
+  in_progress: { label: "In valutazione", cls: "reviewing" },
+  added: { label: "Aggiunto", cls: "added" },
+  done: { label: "Aggiunto", cls: "added" },
+  completed: { label: "Aggiunto", cls: "added" },
+  rejected: { label: "Non aggiunto", cls: "rejected" }
+};
+function requestStatusMeta(status) {
+  return REQUEST_STATUS_META[status] ||
+    { label: status || "In attesa", cls: "pending" };
+}
+function friendlyRequestError(error) {
+  var msg = (error && error.message) ? error.message : String(error || "");
+  if (/anime_requests|schema cache|relation|does not exist/i.test(msg))
+    return "La tabella delle richieste non risulta attiva sul database: " +
+      "segnalalo a chi gestisce A&M Encyclopedia e riprova più tardi.";
+  if (/row-level security|permission denied|violates/i.test(msg))
+    return "Invio non autorizzato: esci, accedi di nuovo e riprova.";
+  return friendlyAuthError(error);
+}
+function validRequestLink(link) {
+  if (!link) return true;
+  var url;
+  try { url = new URL(link); } catch (e) { return false; }
+  if (url.protocol !== "https:" && url.protocol !== "http:") return false;
+  return /(^|\.)anilist\.co$/i.test(url.hostname) ||
+    /(^|\.)myanimelist\.net$/i.test(url.hostname);
+}
+function loadMyRequests() {
+  if (!sb || !currentUser || requestState.loading) return;
+  if (requestState.loadedFor === currentUser.id && requestState.items) return;
+  requestState.loading = true;
+  var userId = currentUser.id;
+  sb.from("anime_requests")
+    .select("id,title,link,note,status,created_at")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .then(function (res) {
+      requestState.loading = false;
+      if (!currentUser || currentUser.id !== userId) return;
+      if (res.error) {
+        requestState.items = [];
+        requestState.loadedFor = userId;
+        requestState.error = "Non sono riuscito a caricare le tue richieste: " +
+          friendlyRequestError(res.error);
+      } else {
+        requestState.items = res.data || [];
+        requestState.loadedFor = userId;
+      }
+      refreshRequestCard();
+    })
+    .catch(function (err) {
+      requestState.loading = false;
+      if (!currentUser || currentUser.id !== userId) return;
+      requestState.items = [];
+      requestState.loadedFor = userId;
+      requestState.error = "Non sono riuscito a caricare le tue richieste: " +
+        friendlyRequestError(err);
+      refreshRequestCard();
+    });
+}
+function submitAnimeRequest() {
+  var s = requestState;
+  var title = s.title.trim().replace(/\s+/g, " ");
+  var link = s.link.trim();
+  var note = s.note.trim();
+  s.error = ""; s.notice = "";
+  if (!isLoggedIn()) {
+    s.error = "Accedi prima di segnalare un anime mancante.";
+    refreshRequestCard(); return;
+  }
+  if (!title) {
+    s.error = "Scrivi il titolo dell'anime che manca.";
+    refreshRequestCard();
+    var input = document.getElementById("requestTitle");
+    if (input) input.focus();
+    return;
+  }
+  if (!validRequestLink(link)) {
+    s.error = "Il link deve essere una pagina AniList (anilist.co) " +
+      "o MyAnimeList (myanimelist.net), oppure lascialo vuoto.";
+    refreshRequestCard(); return;
+  }
+  var alreadyHere = matchImportedTitle([title]);
+  if (alreadyHere) {
+    s.error = "«" + displayTitle(alreadyHere.title) + "» è già " +
+      "nell'enciclopedia: cercalo lì, magari con il titolo inglese.";
+    refreshRequestCard(); return;
+  }
+  var duplicate = (s.items || []).some(function (item) {
+    return requestStatusMeta(item.status).cls === "pending" &&
+      importTitleKey(item.title) === importTitleKey(title);
+  });
+  if (duplicate) {
+    s.error = "Hai già segnalato «" + title + "»: la trovi qui sotto " +
+      "tra le tue richieste, in attesa.";
+    refreshRequestCard(); return;
+  }
+  s.busy = true;
+  refreshRequestCard();
+  sb.from("anime_requests").insert({
+    user_id: currentUser.id,
+    username: displayName(),
+    title: title,
+    link: link || null,
+    note: note || null
+  }).select("id,title,link,note,status,created_at").single()
+    .then(function (res) {
+      s.busy = false;
+      if (res.error) {
+        s.error = "Segnalazione non inviata: " + friendlyRequestError(res.error);
+        refreshRequestCard(); return;
+      }
+      if (!s.items) s.items = [];
+      s.items.unshift(res.data);
+      s.loadedFor = currentUser.id;
+      s.title = ""; s.link = ""; s.note = "";
+      s.notice = "Grazie! Segnalazione ricevuta per «" + title + "». " +
+        "La trovi qui sotto tra le tue richieste: appena viene aggiunta " +
+        "all'enciclopedia, lo stato cambia in «Aggiunto».";
+      refreshRequestCard();
+      toast("Anime segnalato: grazie!");
+    })
+    .catch(function (err) {
+      s.busy = false;
+      s.error = "Segnalazione non inviata: " + friendlyRequestError(err);
+      refreshRequestCard();
+    });
+}
+function requestItemHTML(item) {
+  var meta = requestStatusMeta(item.status);
+  var date = "";
+  if (item.created_at) {
+    var d = new Date(item.created_at);
+    if (!isNaN(d.getTime()))
+      date = d.toLocaleDateString("it-IT",
+        { day: "numeric", month: "long", year: "numeric" });
+  }
+  return '<li class="request-item">' +
+    '<div class="request-item-head">' +
+      '<span class="request-item-title">' + esc(item.title) + "</span>" +
+      '<span class="request-status ' + meta.cls + '">' + esc(meta.label) + "</span>" +
+    "</div>" +
+    (date || item.link
+      ? '<p class="request-item-meta">' +
+        (date ? "Segnalato il " + esc(date) : "") +
+        (date && item.link ? " · " : "") +
+        (item.link && validRequestLink(item.link)
+          ? '<a href="' + esc(item.link) + '" target="_blank" rel="noopener noreferrer">Scheda AniList/MAL</a>'
+          : "") +
+        "</p>"
+      : "") +
+    (item.note ? '<p class="request-item-note">' + esc(item.note) + "</p>" : "") +
+    "</li>";
+}
+function requestCardInnerHTML() {
+  var s = requestState;
+  var mine = "";
+  if (s.loading && !s.items) {
+    mine = '<p class="request-empty">Carico le tue richieste…</p>';
+  } else if (s.items && s.items.length) {
+    mine = '<ul class="request-list">' + s.items.map(requestItemHTML).join("") + "</ul>";
+  } else {
+    mine = '<p class="request-empty">Non hai ancora segnalato nessun anime. ' +
+      "Quando lo fai, la richiesta compare qui con il suo stato.</p>";
+  }
+  return "<h2>" + icon("bulb", 20) + "Segnala un anime mancante</h2>" +
+    "<p>Non trovi un anime nell'enciclopedia? Segnalalo qui: lo aggiungiamo " +
+    "noi con scheda e cover, così resta tutto in ordine e senza doppioni.</p>" +
+    (s.error ? '<p class="auth-msg err" role="alert">' + esc(s.error) + "</p>" : "") +
+    (s.notice ? '<p class="auth-msg ok" role="status">' + esc(s.notice) + "</p>" : "") +
+    '<form class="auth-form" id="requestForm">' +
+      '<div><label for="requestTitle">Titolo dell\'anime *</label>' +
+      '<input id="requestTitle" type="text" maxlength="160" autocomplete="off" ' +
+        'placeholder="Es. Frieren: Beyond Journey\'s End" value="' + esc(s.title) + '">' +
+      '<p class="hint">Inglese, romaji o giapponese: quello che conosci va bene.</p></div>' +
+      '<div><label for="requestLink">Link AniList o MyAnimeList (facoltativo)</label>' +
+      '<input id="requestLink" type="url" maxlength="500" autocomplete="off" ' +
+        'placeholder="https://anilist.co/anime/…" value="' + esc(s.link) + '">' +
+      '<p class="hint">Aiuta a trovare subito l\'anime giusto, stagione compresa.</p></div>' +
+      '<div><label for="requestNote">Nota (facoltativa)</label>' +
+      '<textarea id="requestNote" maxlength="500" rows="2" ' +
+        'placeholder="Es. È la seconda stagione, uscita quest\'anno.">' +
+        esc(s.note) + "</textarea></div>" +
+      '<div><button type="submit" class="btn-grad" id="requestSubmit"' +
+        (s.busy ? " disabled" : "") + ">" +
+        (s.busy ? "Invio…" : "Invia segnalazione") + "</button></div>" +
+    "</form>" +
+    "<h3>Le mie richieste" +
+      (s.items && s.items.length ? " (" + s.items.length + ")" : "") + "</h3>" +
+    mine;
+}
+function requestCardHTML() {
+  return '<section class="import-card request-card" id="requestCard" ' +
+    'aria-label="Segnala un anime mancante">' + requestCardInnerHTML() + "</section>";
+}
+function refreshRequestCard() {
+  var card = document.getElementById("requestCard");
+  if (!card) return;
+  card.innerHTML = requestCardInnerHTML();
+  bindRequestCard();
+}
+function bindRequestCard() {
+  var s = requestState;
+  var title = document.getElementById("requestTitle");
+  if (title) title.addEventListener("input", function () { s.title = title.value; });
+  var link = document.getElementById("requestLink");
+  if (link) link.addEventListener("input", function () { s.link = link.value; });
+  var note = document.getElementById("requestNote");
+  if (note) note.addEventListener("input", function () { s.note = note.value; });
+  var form = document.getElementById("requestForm");
+  if (form) form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (title) s.title = title.value;
+    if (link) s.link = link.value;
+    if (note) s.note = note.value;
+    if (!s.busy) submitAnimeRequest();
+  });
+  loadMyRequests();
+}
+/* Dal pulsante in Enciclopedia (anche ricerca senza risultati):
+   da loggati si va dritti al modulo in Account, titolo già compilato;
+   da sloggati si apre Accedi e il titolo resta pronto per dopo. */
+function goToRequestMissing(prefillTitle) {
+  if (prefillTitle) requestState.title = prefillTitle.trim();
+  requestState.error = ""; requestState.notice = "";
+  if (!isLoggedIn()) {
+    authError = "";
+    authNotice = "Accedi o registrati per segnalare un anime mancante: " +
+      "il titolo resta pronto nel modulo in Account.";
+    openLogin("login");
+    return;
+  }
+  selected = null; view = "utente"; render(true);
+  var card = document.getElementById("requestCard");
+  if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+  var input = document.getElementById("requestTitle");
+  if (input) input.focus({ preventScroll: true });
+}
+
 function accountHTML() {
   if (!isLoggedIn()) {
     return '<div class="section-head" style="padding-bottom:.75rem"><h2>Account</h2></div>' +
@@ -4028,7 +4325,7 @@ function accountHTML() {
       "<h3>Non hai ancora un account collegato</h3>" +
       "<p>Accedi o registrati gratis per salvare la tua lista anime, i tuoi episodi e i tuoi voti, " +
       "e ritrovarli a ogni accesso. Dopo l'accesso puoi anche importare la tua lista " +
-      "da AniList, MyAnimeList o un documento di testo. " +
+      "da AniList, MyAnimeList o un documento di testo, e segnalare gli anime mancanti. " +
       "L'enciclopedia resta libera per tutti, senza account.</p>" +
       '<div class="account-actions" style="justify-content:center">' +
       '<button type="button" class="btn-grad" data-auth-open="login">Accedi</button>' +
@@ -4120,10 +4417,12 @@ function accountHTML() {
       '<div class="account-actions">' +
       '<button type="button" class="btn-ghost" id="accountResetPassword">Cambia password via email</button>' +
       "</div>" +
-    "</section>" + importCardHTML() + "</div>";
+    "</section>" + '<div class="account-side">' + importCardHTML() +
+      requestCardHTML() + "</div></div>";
 }
 function bindAccount() {
   bindImportCard();
+  bindRequestCard();
   Array.prototype.forEach.call(document.querySelectorAll("[data-auth-open]"), function (btn) {
     btn.addEventListener("click", function () { openLogin(btn.getAttribute("data-auth-open")); });
   });
@@ -4568,7 +4867,11 @@ function renderEncResults() {
       (normalizeSearch(searchQuery)
         ? "Nessun titolo contiene «" + esc(searchQuery.trim()) + "» con questi filtri. Prova con un'altra parola o azzera tutto."
         : "Nessun anime con questi filtri. Prova a cambiarli o azzera tutto.") +
-      '</p><button type="button" class="btn-grad cta" data-reset-filters>Azzera ricerca e filtri</button></div>';
+      '</p><div class="cta-row">' +
+      '<button type="button" class="btn-grad" data-request-missing>' +
+      icon("bulb", 16) + " Non lo trovi? Segnalalo</button>" +
+      '<button type="button" class="btn-ghost" data-reset-filters>Azzera ricerca e filtri</button>' +
+      "</div></div>";
   } else {
     html = '<ul class="grid">' + visible.map(encCardHTML).join("") + "</ul>";
     if (encyclopediaFiltered()) {
@@ -4582,6 +4885,9 @@ function renderEncResults() {
   });
   Array.prototype.forEach.call(box.querySelectorAll("[data-reset-filters]"), function (btn) {
     btn.addEventListener("click", resetEncFilters);
+  });
+  Array.prototype.forEach.call(box.querySelectorAll("[data-request-missing]"), function (btn) {
+    btn.addEventListener("click", function () { goToRequestMissing(searchQuery); });
   });
 }
 function resetEncFilters() {
@@ -4642,6 +4948,10 @@ function encyclopediaHTML() {
         ((encyclopediaFiltered() || encyclopediaSort !== "alfabetico_az") ? "" : " hidden") + ">" +
         icon("x", 15) + "Azzera ricerca e filtri</button>" +
     "</div>" +
+    '<div class="missing-cta"><p>Non lo trovi?' +
+      "<span>Segnala l'anime che manca: lo aggiungiamo noi all'enciclopedia.</span></p>" +
+      '<button type="button" class="btn-grad" id="missingCtaBtn">' +
+      icon("bulb", 16) + " Segnalalo</button></div>" +
     '<div id="encResults"></div>';
 }
 function bindEncyclopedia() {
@@ -4680,6 +4990,9 @@ function bindEncyclopedia() {
     renderEncResults();
   });
   document.getElementById("encReset").addEventListener("click", resetEncFilters);
+  document.getElementById("missingCtaBtn").addEventListener("click", function () {
+    goToRequestMissing(searchQuery);
+  });
   renderEncResults();
 }
 
