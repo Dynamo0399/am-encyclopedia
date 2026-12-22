@@ -114,10 +114,14 @@ header.hero::before{content:"";position:absolute;inset:0;
 .hero-spark{position:absolute;pointer-events:none}
 .hero-spark.a{left:1.5rem;top:1.5rem;width:1rem;height:1rem;color:#fed7aa}
 .hero-spark.b{right:1.75rem;bottom:2rem;width:.875rem;height:.875rem;color:#ddd6fe;animation-delay:.8s}
-.accedi{display:flex;align-items:center;gap:.375rem;
+.accedi{display:flex;align-items:center;justify-content:center;text-align:center;gap:.375rem;
   border-radius:999px;background-image:var(--grad);color:#fff;padding:.5rem 1rem;
   font-family:"Baloo 2",system-ui,sans-serif;font-size:1rem;font-weight:800;
   box-shadow:0 10px 15px -3px rgba(124,58,237,.35)}
+.accedi svg{flex-shrink:0}
+/* Da loggato il bottone mostra solo lo username centrato, senza icona.
+   display:none in CSS: l'attributo hidden su un SVG non lo nasconde. */
+.accedi.is-logged svg{display:none}
 .theme-toggle{display:flex;align-items:center;gap:.375rem;
   border:2px solid var(--violet-border);border-radius:999px;background:var(--surface);
   color:var(--text);padding:.5rem 1rem;
@@ -158,7 +162,7 @@ header.hero::before{content:"";position:absolute;inset:0;
 .login-panel h2 svg{color:var(--accent-2)}
 .login-panel p{margin-top:.375rem;font-size:.875rem;line-height:1.625;color:var(--dim)}
 .login-panel .row{margin-top:.875rem;display:flex;flex-wrap:wrap;gap:.5rem}
-@media(min-width:1024px){.login-panel{max-width:48rem;padding:1.5rem}}
+@media(min-width:1024px){.login-panel{max-width:48rem;margin-left:auto;padding:1.5rem}}
 .auth-tabs{margin-top:1rem;display:flex;gap:.375rem;border:2px solid var(--violet-border);
   background:var(--bg);border-radius:999px;padding:.375rem}
 .auth-tabs button{flex:1;border-radius:999px;padding:.5rem .75rem;
@@ -744,6 +748,13 @@ form.add .row .btn-grad{flex:1;background-image:linear-gradient(120deg,#7c3aed,#
     </button>
     <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="Passa al tema scuro"></button>
   </div>
+
+  <!-- Pannello Accedi / saluto "Ciao, username": si apre sotto il bottone
+       in alto, sopra il banner. -->
+  <section class="login-panel" id="loginPanel" aria-label="Accedi" hidden>
+    <div id="loginPanelInner"></div>
+  </section>
+
   <header class="hero">
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" class="hero-spark a kawaii-twinkle"><path d="M12 1c.9 6.2 2.6 8.9 9 11-6.4 2.1-8.1 4.8-9 11-.9-6.2-2.6-8.9-9-11 6.4-2.1 8.1-4.8 9-11Z"/></svg>
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" class="hero-spark b kawaii-twinkle"><path d="M12 1c.9 6.2 2.6 8.9 9 11-6.4 2.1-8.1 4.8-9 11-.9-6.2-2.6-8.9-9-11 6.4-2.1 8.1-4.8 9-11Z"/></svg>
@@ -759,10 +770,6 @@ form.add .row .btn-grad{flex:1;background-image:linear-gradient(120deg,#7c3aed,#
     </div>
     <svg aria-hidden="true" viewBox="0 0 400 22" preserveAspectRatio="none" class="hero-wave"><path d="M0 22V12c33-9 67-9 100 0s67 9 100 0 67-9 100 0 67 9 100 0v10Z" fill="currentColor"/></svg>
   </header>
-
-  <section class="login-panel" id="loginPanel" aria-label="Accedi" hidden>
-    <div id="loginPanelInner"></div>
-  </section>
 
   <nav class="mainnav" aria-label="Navigazione principale">
     <button type="button" id="navEnc" aria-pressed="true">
@@ -1901,10 +1908,19 @@ var authReturnWantsAccount = /[#&]type=(signup|magiclink)(&|$)/.test(window.loca
    modifica, "" = rimossa, altrimenti data URL). */
 var avatarDraft = null;
 var avatarBusy = false;
-/* Editor di ritaglio aperto: { img, objectUrl, zoom, cx, cy } dove cx/cy
-   sono le frazioni dell'immagine al centro dell'inquadratura (0..1),
-   così trascinare a destra/sinistra sposta la parte inquadrata. */
+/* Editor di ritaglio aperto: { img, objectUrl, zoom, cx, cy,
+   fromOriginal } dove cx/cy sono le frazioni dell'immagine al centro
+   dell'inquadratura (0..1), così trascinare a destra/sinistra sposta
+   la parte inquadrata. */
 var avatarCrop = null;
+/* File originale dell'ultima foto salvata in questa sessione:
+   { img, objectUrl, zoom, cx, cy } con l'inquadratura applicata.
+   «Inquadra diversamente» riparte da qui, cioè dall'immagine intera
+   a piena risoluzione, mai dal ritaglio già salvato (altrimenti ogni
+   zoom si sommerebbe al precedente e la qualità calerebbe a ogni
+   salvataggio). Vive solo in memoria: dopo un ricaricamento della
+   pagina non c'è più e per re-inquadrare va riselezionato il file. */
+var avatarOriginal = null;
 /* Bozza del profilo personale (bio e anime preferiti): vive
    fuori dal DOM cosi ricerca e ri-render non perdono le scelte non
    ancora salvate. Si riallinea al profilo salvato a login e salvataggio. */
@@ -2141,8 +2157,11 @@ function authMsgHTML() {
   return html;
 }
 function loginPanelHTML() {
-  var head = '<h2><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>' +
-    (isLoggedIn() ? "Ciao, " + esc(displayName()) + "!" : "Accedi") + "</h2>";
+  /* Freccia solo accanto ad "Accedi" da sloggato: accanto a
+     "Ciao, username" da loggato non ci va. */
+  var head = "<h2>" + (isLoggedIn()
+    ? "Ciao, " + esc(displayName()) + "!"
+    : '<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>Accedi') + "</h2>";
   if (isLoggedIn()) {
     return head +
       "<p>Sei collegato come <strong>" + esc(currentUser.email || "") +
@@ -2201,11 +2220,14 @@ function openLogin(mode) {
 }
 function renderAuthUI() {
   var logged = isLoggedIn();
-  /* Dopo il login nel bottone in alto compare solo lo username,
-     senza l'icona con la freccia del bottone Accedi. */
+  /* Bottone in alto: da sloggato icona freccia + "Accedi"; dopo il login
+     solo lo username centrato, senza icona. L'icona si nasconde con la
+     classe is-logged (display:none in CSS) e style.display: l'attributo
+     hidden su un SVG non funziona. */
   document.getElementById("accediLabel").textContent =
     logged ? displayName() : "Accedi";
-  document.getElementById("accediIcon").hidden = logged;
+  document.getElementById("accediBtn").classList.toggle("is-logged", logged);
+  document.getElementById("accediIcon").style.display = logged ? "none" : "";
   document.getElementById("accediBtn").setAttribute("aria-label",
     logged ? "Account di " + displayName() : "Accedi");
   document.getElementById("footerNote").textContent = isLoggedIn()
@@ -2332,7 +2354,7 @@ function doLogout() {
     listLoadedFor = null; recoveryMode = false;
     pendingGoAccount = false; authReturnWantsAccount = false; avatarDraft = null;
     profileDraft = null; profileDraftUserId = null;
-    closeAvatarEditor();
+    closeAvatarEditor(); clearAvatarOriginal();
     authNotice = ""; authError = "";
     closeLoginPanel();
     selected = null; view = "enciclopedia";
@@ -2443,7 +2465,8 @@ function handleSession(session, goAccount) {
   if (!session || !session.user) {
     currentUser = null; currentProfile = null; personal = []; listLoadedFor = null;
     pendingGoAccount = false; avatarDraft = null;
-    profileDraft = null; profileDraftUserId = null; closeAvatarEditor();
+    profileDraft = null; profileDraftUserId = null;
+    closeAvatarEditor(); clearAvatarOriginal();
     renderAuthUI(); render(false);
     return;
   }
@@ -2451,7 +2474,7 @@ function handleSession(session, goAccount) {
   var sameUser = currentUser && currentUser.id === user.id;
   if (!sameUser) {
     avatarDraft = null; profileDraft = null; profileDraftUserId = null;
-    closeAvatarEditor();
+    closeAvatarEditor(); clearAvatarOriginal();
   }
   currentUser = user;
   if (sameUser && listLoadedFor === user.id) {
@@ -2512,6 +2535,20 @@ function setAvatarPreview(url) {
   });
   var removeBtn = document.getElementById("avatarRemove");
   if (removeBtn) removeBtn.hidden = !url;
+  /* «Inquadra diversamente» segue la foto: compare appena se ne salva
+     una (anche la prima, senza ricaricare) e sparisce rimuovendola. */
+  var reframeBtn = document.getElementById("avatarReframe");
+  var canReframe = !!url && url.indexOf("data:") === 0;
+  if (!reframeBtn && canReframe && removeBtn) {
+    reframeBtn = document.createElement("button");
+    reframeBtn.type = "button";
+    reframeBtn.className = "btn-ghost";
+    reframeBtn.id = "avatarReframe";
+    reframeBtn.textContent = "Inquadra diversamente";
+    reframeBtn.addEventListener("click", reframeSavedAvatar);
+    removeBtn.parentNode.insertBefore(reframeBtn, removeBtn);
+  }
+  if (reframeBtn) reframeBtn.hidden = !canReframe;
 }
 function setAvatarStatus(text, isError) {
   var el = document.getElementById("avatarStatus");
@@ -2556,9 +2593,23 @@ function saveAvatarNow(url) {
 /* ---------- Editor di ritaglio foto profilo ----------
    Dopo la scelta (click o trascinamento) l'utente inquadra la parte che
    vuole: trascina la foto dentro il cerchio (es. la parte destra), zoom
-   con slider, rotella o pinch. «Salva foto» ritaglia quadrata a 256x256,
-   JPEG compresso: il data URL (poche decine di KB) sta in
-   profiles.avatar_url, senza bisogno di un bucket Storage. */
+   con slider, rotella o pinch. «Salva foto» ritaglia quadrata a 512x512
+   (o alla risoluzione del ritaglio, se l'originale è più piccolo: mai
+   ingrandire oltre i pixel veri) in WebP qualità 0.92, JPEG 0.92 se il
+   browser non supporta WebP: il data URL sta in profiles.avatar_url,
+   senza bisogno di un bucket Storage. Non è il file originale intatto
+   (quello può pesare MB e non starebbe nella colonna), ma a 512px resta
+   nitido anche su schermi retina, dove l'avatar si vede a ~80px.
+   Il file originale resta in memoria (avatarOriginal) per tutta la
+   sessione: «Inquadra diversamente» riparte sempre da lui, con
+   l'inquadratura precedente già applicata ma allargabile fino
+   all'immagine intera, così gli zoom non si sommano mai e la foto non
+   viene ricompressa sopra una versione già compressa. */
+function clearAvatarOriginal() {
+  if (avatarOriginal && avatarOriginal.objectUrl)
+    URL.revokeObjectURL(avatarOriginal.objectUrl);
+  avatarOriginal = null;
+}
 function clampCropCenter() {
   if (!avatarCrop) return;
   var img = avatarCrop.img;
@@ -2595,7 +2646,12 @@ function mountAvatarEditor() {
     '<div class="avatar-editor" role="group" aria-label="Inquadra la foto profilo">' +
       '<p class="avatar-editor-hint">Trascina la foto per inquadrare la parte che vuoi ' +
       '(anche la parte destra o sinistra), usa lo zoom per avvicinarti. ' +
-      'Il cerchio è quello che si vedrà come foto profilo.</p>' +
+      'Il cerchio è quello che si vedrà come foto profilo.' +
+      (avatarCrop.fromOriginal
+        ? ' Stai ripartendo dal file originale: puoi allargare lo zoom ' +
+          'fino all\'immagine intera.'
+        : "") +
+      "</p>" +
       '<div class="avatar-crop" id="avatarCrop" tabindex="0" ' +
       'aria-label="Anteprima ritaglio: trascina per spostare l\'inquadratura, ' +
       'frecce per muoverla, più e meno per lo zoom">' +
@@ -2698,16 +2754,31 @@ function mountAvatarEditor() {
     window.addEventListener("resize", layoutAvatarCrop);
   }
 }
-function openAvatarEditor(img, objectUrl) {
-  if (avatarCrop && avatarCrop.objectUrl) URL.revokeObjectURL(avatarCrop.objectUrl);
-  avatarCrop = { img: img, objectUrl: objectUrl || "", zoom: 1, cx: 0.5, cy: 0.5 };
+/* opts: { zoom, cx, cy, fromOriginal }. fromOriginal = la sorgente è il
+   file originale tenuto in memoria: il suo object URL non va revocato
+   chiudendo l'editor, serve per i prossimi re-inquadramenti. */
+function openAvatarEditor(img, objectUrl, opts) {
+  opts = opts || {};
+  if (avatarCrop && !avatarCrop.fromOriginal && avatarCrop.objectUrl)
+    URL.revokeObjectURL(avatarCrop.objectUrl);
+  avatarCrop = {
+    img: img, objectUrl: objectUrl || "",
+    zoom: opts.zoom || 1,
+    cx: typeof opts.cx === "number" ? opts.cx : 0.5,
+    cy: typeof opts.cy === "number" ? opts.cy : 0.5,
+    fromOriginal: !!opts.fromOriginal
+  };
   setAvatarStatus("");
   mountAvatarEditor();
   var editor = document.querySelector(".avatar-editor");
   if (editor) editor.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 function closeAvatarEditor() {
-  if (avatarCrop && avatarCrop.objectUrl) URL.revokeObjectURL(avatarCrop.objectUrl);
+  /* Revoca solo il file appena scelto e non salvato: l'originale in
+     memoria (fromOriginal, o appena promosso al salvataggio) resta. */
+  if (avatarCrop && !avatarCrop.fromOriginal && avatarCrop.objectUrl &&
+      (!avatarOriginal || avatarOriginal.objectUrl !== avatarCrop.objectUrl))
+    URL.revokeObjectURL(avatarCrop.objectUrl);
   avatarCrop = null;
   var mount = document.getElementById("avatarEditorMount");
   if (mount) mount.innerHTML = "";
@@ -2717,8 +2788,10 @@ function saveCroppedAvatar() {
   try {
     clampCropCenter();
     var img = avatarCrop.img;
-    var size = 256;
     var side = Math.min(img.naturalWidth, img.naturalHeight) / avatarCrop.zoom;
+    /* 512x512 al massimo, mai oltre i pixel veri del ritaglio:
+       ingrandire un ritaglio piccolo aggiungerebbe solo peso. */
+    var size = Math.max(1, Math.min(512, Math.round(side)));
     var sx = Math.min(img.naturalWidth - side,
       Math.max(0, avatarCrop.cx * img.naturalWidth - side / 2));
     var sy = Math.min(img.naturalHeight - side,
@@ -2728,8 +2801,23 @@ function saveCroppedAvatar() {
     var ctx = canvas.getContext("2d");
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, size, size);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
-    var dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+    var dataUrl = canvas.toDataURL("image/webp", 0.92);
+    if (dataUrl.indexOf("data:image/webp") !== 0)
+      dataUrl = canvas.toDataURL("image/jpeg", 0.92);
+    /* Il file sorgente diventa l'originale di sessione, con questa
+       inquadratura: il prossimo «Inquadra diversamente» riparte da lui
+       a piena risoluzione, non dal ritaglio appena salvato. */
+    var previousOriginal = avatarOriginal;
+    avatarOriginal = {
+      img: img, objectUrl: avatarCrop.objectUrl,
+      zoom: avatarCrop.zoom, cx: avatarCrop.cx, cy: avatarCrop.cy
+    };
+    if (previousOriginal && previousOriginal.objectUrl &&
+        previousOriginal.objectUrl !== avatarOriginal.objectUrl)
+      URL.revokeObjectURL(previousOriginal.objectUrl);
     closeAvatarEditor();
     saveAvatarNow(dataUrl);
   } catch (err) {
@@ -2765,17 +2853,27 @@ function processAvatarFile(file) {
   };
   img.src = objectUrl;
 }
-/* Re-inquadra la foto già salvata (solo se è un'immagine caricata dal
-   computer, quindi ritagliabile senza problemi di permessi). */
+/* Re-inquadra ripartendo dal file originale tenuto in memoria, con
+   l'inquadratura precedente già applicata ma allargabile fino
+   all'immagine intera. Mai dal ritaglio salvato: zoomarci sopra
+   sommerebbe gli zoom e ricomprimerebbe una foto già compressa.
+   Se l'originale non è più in memoria (pagina ricaricata, nuova
+   sessione) si chiede di riselezionare il file. */
 function reframeSavedAvatar() {
-  var url = effectiveAvatarUrl();
-  if (!url || url.indexOf("data:") !== 0) return;
-  var img = new Image();
-  img.onload = function () { openAvatarEditor(img, ""); };
-  img.onerror = function () {
-    setAvatarStatus("Non sono riuscito a riaprire la foto attuale: caricane una nuova.", true);
-  };
-  img.src = url;
+  if (avatarOriginal) {
+    openAvatarEditor(avatarOriginal.img, avatarOriginal.objectUrl, {
+      zoom: avatarOriginal.zoom, cx: avatarOriginal.cx, cy: avatarOriginal.cy,
+      fromOriginal: true
+    });
+    return;
+  }
+  setAvatarStatus(
+    "Per inquadrare diversamente serve il file originale, che dopo il " +
+    "ricaricamento della pagina non è più in memoria: premi «Cambia " +
+    "immagine» e riseleziona la foto, così lo zoom riparte " +
+    "dall'immagine intera e non dal ritaglio già salvato.", true);
+  var pick = document.getElementById("avatarPick");
+  if (pick) pick.focus({ preventScroll: true });
 }
 /* ---------- Profilo personale: bio e anime preferiti ----------
    Da 1 a 3 anime preferiti scelti dall'enciclopedia (ricerca su titolo
@@ -3259,6 +3357,7 @@ function bindAccount() {
   var avatarRemove = document.getElementById("avatarRemove");
   if (avatarRemove) avatarRemove.addEventListener("click", function () {
     closeAvatarEditor();
+    clearAvatarOriginal();
     saveAvatarNow("");
   });
   var avatarReframe = document.getElementById("avatarReframe");
