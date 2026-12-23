@@ -484,6 +484,13 @@ nav.mainnav button[aria-pressed="true"]{background-image:var(--grad);color:#fff;
   .section-head h2{font-size:1.875rem}
   .section-sub{max-width:48rem;font-size:1rem}
 }
+/* Enciclopedia: titolo e descrizione centrati, lontani dai rami sakura
+   ai lati (che prima coprivano l'inizio delle righe a sinistra). */
+.section-head.enc-head{justify-content:center;text-align:center}
+.section-sub.enc-sub{margin-left:auto;margin-right:auto;padding-bottom:.25rem;text-align:center}
+.enc-count{padding-bottom:.75rem;text-align:center}
+.enc-count[hidden]{display:none}
+.enc-count .count{font-size:.875rem;font-weight:700;color:var(--dim)}
 
 /* ---------- Toolbar enciclopedia ---------- */
 .toolbar{margin-bottom:1.25rem;border:2px solid var(--violet-border);background:var(--surface);
@@ -6178,7 +6185,12 @@ function renderEncResults() {
   var items = encyclopediaItems();
   var visible = encyclopediaVisible(items);
   var countEl = document.getElementById("encCount");
+  var countWrap = document.getElementById("encCountWrap");
+  /* Il conteggio ha senso solo con ricerca/filtri attivi ("3 di 374"):
+     a riposo sarebbe sempre "374 di 374", quindi resta nascosto.
+     Il solo ordinamento non lo mostra: non cambia quanti anime vedi. */
   if (countEl) countEl.textContent = visible.length + " di " + items.length + " anime";
+  if (countWrap) countWrap.hidden = !encyclopediaFiltered();
   var resetBtn = document.getElementById("encReset");
   if (resetBtn) resetBtn.hidden = !(encyclopediaFiltered() || encyclopediaSort !== "alfabetico_az");
   var box = document.getElementById("encResults");
@@ -6242,11 +6254,13 @@ function encyclopediaHTML() {
     return '<option value="' + sort.key + '"' + (encyclopediaSort === sort.key ? " selected" : "") + ">" +
       sort.label + "</option>";
   }).join("");
-  return '<div class="section-head"><h2>Enciclopedia</h2>' +
-      '<span class="count" id="encCount"></span></div>' +
-    '<p class="section-sub">Esplora ' + CATALOG.length + ' titoli: cerca un anime, filtra per genere, anno, stato o tipo, oppure apri una scheda per trama, personaggi e curiosità.' +
+  return '<div class="section-head enc-head"><h2>Enciclopedia</h2></div>' +
+    '<p class="section-sub enc-sub">Esplora ' + CATALOG.length + ' titoli: cerca un anime, filtra per genere, anno, stato o tipo, oppure apri una scheda per trama, personaggi e curiosità.' +
       (isLoggedIn() ? " Dalla scheda puoi aggiungerlo alla tua lista salvata."
                     : " Senza account esplori tutto; accedi per salvare la tua lista.") + "</p>" +
+    '<p class="enc-count" id="encCountWrap" aria-live="polite"' +
+      (encyclopediaFiltered() ? "" : " hidden") +
+      '><span class="count" id="encCount"></span></p>' +
     '<div class="toolbar-sentinel" id="encToolbarSentinel" aria-hidden="true"></div>' +
     '<div class="toolbar">' +
       '<div class="search-wrap"><span class="search-ico">' + icon("search", 19) + "</span>" +
