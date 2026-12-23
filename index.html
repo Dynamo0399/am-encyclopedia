@@ -1000,7 +1000,9 @@ main{position:relative;z-index:1}
 
 /* Petali sakura che cadono: overlay fisso sottile, solo PC.
    Danno il senso di vivo chiesto da Lorenzo; pointer-events:none,
-   piccoli e semitrasparenti per non disturbare la lettura. */
+   piccoli e semitrasparenti. Cadono SOLO nelle fasce laterali dei
+   rami (contenitori larghi quanto .sakura-wrap, overflow:hidden):
+   mai al centro sopra scritte e card, per non disturbare la lettura. */
 .sakura-petals{display:none}
 @keyframes sakuraPetalFall{
   0%{transform:translate3d(0,-6vh,0) rotate(0deg);opacity:0}
@@ -1012,10 +1014,21 @@ main{position:relative;z-index:1}
 }
 @media(min-width:1100px){
   .sakura-petals{display:block;position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+  /* Fasce laterali identiche ai rami: i petali sono ritagliati qui
+     dentro (overflow:hidden), la deriva non puo portarli al centro. */
+  .sakura-petals-side{position:absolute;top:0;bottom:0;width:clamp(130px,11vw,215px);overflow:hidden}
+  .sakura-petals-side.left{left:0}
+  .sakura-petals-side.right{right:0}
   .sakura-petal{position:absolute;top:-4vh;left:var(--x);width:var(--s);height:calc(var(--s)*1.25);
     background:radial-gradient(circle at 35% 30%,#fff1f2 0,#fbcfe8 45%,#f472b6 100%);
     border-radius:90% 4% 90% 4%;opacity:0;will-change:transform,opacity;
     animation:sakuraPetalFall var(--d) linear var(--delay) infinite}
+}
+@media(min-width:1100px) and (max-width:1439px){
+  .sakura-petals-side{width:clamp(100px,9.5vw,150px)}
+}
+@media(min-width:1900px){
+  .sakura-petals-side{width:255px}
 }
 @media(prefers-reduced-motion:reduce){
   .sakura-petals{display:none!important}
@@ -1063,7 +1076,7 @@ main{position:relative;z-index:1}
 </svg>
 <div class="sakura-wrap left" aria-hidden="true"><svg class="sakura-side left" aria-hidden="true" focusable="false"><defs><pattern id="sakuraPatternLeft" width="220" height="1000" patternUnits="userSpaceOnUse" patternTransform="scale(0.977)"><use href="#sakuraTile"/></pattern></defs><rect width="100%" height="100%" fill="url(#sakuraPatternLeft)"/></svg></div>
 <div class="sakura-wrap right" aria-hidden="true"><svg class="sakura-side right" aria-hidden="true" focusable="false"><defs><pattern id="sakuraPatternRight" width="220" height="1000" patternUnits="userSpaceOnUse" patternTransform="scale(0.977)"><use href="#sakuraTile"/></pattern></defs><rect width="100%" height="100%" fill="url(#sakuraPatternRight)"/></svg></div>
-<div class="sakura-petals" aria-hidden="true"><span class="sakura-petal" style="--x:2%;--s:14px;--d:16s;--delay:-2s;--drift:46px;--o:0.6"></span><span class="sakura-petal" style="--x:5%;--s:11px;--d:21s;--delay:-11s;--drift:-38px;--o:0.5"></span><span class="sakura-petal" style="--x:8%;--s:16px;--d:18s;--delay:-6s;--drift:55px;--o:0.65"></span><span class="sakura-petal" style="--x:11%;--s:10px;--d:24s;--delay:-17s;--drift:34px;--o:0.45"></span><span class="sakura-petal" style="--x:14%;--s:13px;--d:19s;--delay:-3s;--drift:-48px;--o:0.55"></span><span class="sakura-petal" style="--x:18%;--s:9px;--d:26s;--delay:-20s;--drift:30px;--o:0.4"></span><span class="sakura-petal" style="--x:24%;--s:10px;--d:23s;--delay:-9s;--drift:-34px;--o:0.38"></span><span class="sakura-petal" style="--x:33%;--s:9px;--d:27s;--delay:-14s;--drift:28px;--o:0.32"></span><span class="sakura-petal" style="--x:46%;--s:10px;--d:25s;--delay:-5s;--drift:-30px;--o:0.3"></span><span class="sakura-petal" style="--x:58%;--s:9px;--d:28s;--delay:-19s;--drift:32px;--o:0.3"></span><span class="sakura-petal" style="--x:68%;--s:10px;--d:24s;--delay:-8s;--drift:-36px;--o:0.34"></span><span class="sakura-petal" style="--x:76%;--s:9px;--d:26s;--delay:-16s;--drift:30px;--o:0.38"></span><span class="sakura-petal" style="--x:83%;--s:12px;--d:20s;--delay:-4s;--drift:-50px;--o:0.5"></span><span class="sakura-petal" style="--x:87%;--s:15px;--d:17s;--delay:-12s;--drift:44px;--o:0.6"></span><span class="sakura-petal" style="--x:90%;--s:10px;--d:22s;--delay:-7s;--drift:-40px;--o:0.48"></span><span class="sakura-petal" style="--x:93%;--s:16px;--d:18s;--delay:-15s;--drift:52px;--o:0.62"></span><span class="sakura-petal" style="--x:96%;--s:12px;--d:21s;--delay:-1s;--drift:-44px;--o:0.55"></span><span class="sakura-petal" style="--x:98%;--s:10px;--d:19s;--delay:-10s;--drift:36px;--o:0.5"></span></div>
+<div class="sakura-petals" aria-hidden="true"><div class="sakura-petals-side left"><span class="sakura-petal" style="--x:6%;--s:14px;--d:16s;--delay:-2s;--drift:34px;--o:0.6"></span><span class="sakura-petal" style="--x:18%;--s:11px;--d:21s;--delay:-11s;--drift:-24px;--o:0.5"></span><span class="sakura-petal" style="--x:30%;--s:16px;--d:18s;--delay:-6s;--drift:28px;--o:0.65"></span><span class="sakura-petal" style="--x:42%;--s:10px;--d:24s;--delay:-17s;--drift:-20px;--o:0.45"></span><span class="sakura-petal" style="--x:54%;--s:13px;--d:19s;--delay:-3s;--drift:24px;--o:0.55"></span><span class="sakura-petal" style="--x:64%;--s:9px;--d:26s;--delay:-20s;--drift:-18px;--o:0.42"></span><span class="sakura-petal" style="--x:74%;--s:12px;--d:20s;--delay:-8s;--drift:20px;--o:0.5"></span><span class="sakura-petal" style="--x:84%;--s:10px;--d:23s;--delay:-14s;--drift:-22px;--o:0.44"></span><span class="sakura-petal" style="--x:92%;--s:13px;--d:17s;--delay:-5s;--drift:16px;--o:0.52"></span></div><div class="sakura-petals-side right"><span class="sakura-petal" style="--x:4%;--s:12px;--d:20s;--delay:-4s;--drift:-26px;--o:0.5"></span><span class="sakura-petal" style="--x:14%;--s:15px;--d:17s;--delay:-12s;--drift:24px;--o:0.6"></span><span class="sakura-petal" style="--x:26%;--s:10px;--d:22s;--delay:-7s;--drift:-20px;--o:0.48"></span><span class="sakura-petal" style="--x:38%;--s:16px;--d:18s;--delay:-15s;--drift:26px;--o:0.62"></span><span class="sakura-petal" style="--x:50%;--s:12px;--d:21s;--delay:-1s;--drift:-22px;--o:0.55"></span><span class="sakura-petal" style="--x:60%;--s:10px;--d:19s;--delay:-10s;--drift:18px;--o:0.5"></span><span class="sakura-petal" style="--x:70%;--s:14px;--d:16s;--delay:-6s;--drift:-24px;--o:0.58"></span><span class="sakura-petal" style="--x:80%;--s:11px;--d:24s;--delay:-16s;--drift:20px;--o:0.46"></span><span class="sakura-petal" style="--x:90%;--s:13px;--d:18s;--delay:-3s;--drift:-16px;--o:0.54"></span></div></div>
 <div class="toast" id="toast" hidden><p role="status" id="toastText"></p></div>
 <main>
   <div class="top-actions">
