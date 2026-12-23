@@ -76,7 +76,8 @@ body{margin:0;min-height:100vh;background-color:var(--bg);color:var(--text);
   background-size:26px 26px;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
 button,select,input,textarea{font:inherit;color:inherit}
-button{cursor:pointer;min-height:2rem;background:none;border:0;padding:0}
+button{cursor:pointer;min-height:2rem;background:none;border:0;padding:0;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:active{transform:scale(.97)}
 button:disabled{cursor:default}
 button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -137,10 +138,9 @@ header.hero::before{content:"";position:absolute;inset:0;
 .hero-sub .line:last-child{background-image:linear-gradient(90deg,rgba(253,186,116,.8),transparent)}
 .hero-sub span.word{font-family:"Baloo 2",system-ui,sans-serif;font-size:1rem;font-weight:800;
   text-transform:uppercase;color:#fed7aa;letter-spacing:.38em;text-indent:.38em}
-.hero-desc{margin:1rem auto 0;max-width:36rem;display:flex;align-items:flex-start;justify-content:center;
-  gap:.5rem;font-family:"Baloo 2","Nunito",system-ui,sans-serif;font-size:1.4rem;font-weight:700;
+.hero-desc{margin:1rem auto 0;max-width:36rem;text-align:center;
+  font-family:"Baloo 2","Nunito",system-ui,sans-serif;font-size:1.4rem;font-weight:700;
   line-height:1.375;color:#f5f3ff}
-.hero-desc svg{flex-shrink:0;margin-top:.25rem;color:#fed7aa}
 .hero-wave{position:absolute;left:0;right:0;bottom:0;width:100%;height:1rem;color:var(--bg)}
 @media(min-width:640px){.hero-logo{margin-top:.5rem}.hero-desc{font-size:1.5rem}}
 @media(min-width:1024px){
@@ -151,7 +151,7 @@ header.hero::before{content:"";position:absolute;inset:0;
   .hero-logo-block{width:23rem;flex-shrink:0}
   .hero-logo{margin:0;max-width:none}
   .hero-sub{margin:0;max-width:none}
-  .hero-desc{margin:0;max-width:42rem;justify-content:flex-start;font-size:1.85rem;line-height:1.25}
+  .hero-desc{margin:0;max-width:42rem;text-align:left;font-size:1.85rem;line-height:1.25}
 }
 
 /* ---------- Pannello Accedi + navigazione ---------- */
@@ -387,13 +387,13 @@ form.auth-form .hint{margin-top:.375rem}
 .fav-head{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
 .fav-head .fav-count{font-size:.8125rem;font-weight:800;color:var(--violet-soft-text);
   background:var(--violet-soft);border-radius:999px;padding:.125rem .625rem}
-.fav-selected{display:grid;grid-template-columns:repeat(3,1fr);gap:.625rem;margin-top:.625rem}
+.fav-selected{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.625rem;margin-top:.625rem}
 .fav-slot{position:relative;border:2px dashed var(--violet-dashed);background:var(--bg);
   border-radius:1rem;padding:.625rem;text-align:center;min-height:7.5rem;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem}
 .fav-slot .fav-rank{font-family:"Baloo 2",system-ui,sans-serif;font-size:1.375rem;font-weight:800;color:var(--dim)}
 .fav-slot .fav-empty{font-size:.75rem;font-weight:700;color:var(--dim)}
-.fav-card{position:relative;border:2px solid var(--violet-border);background:var(--bg);
+.fav-card{position:relative;min-width:0;border:2px solid var(--violet-border);background:var(--bg);
   border-radius:1rem;padding:.5rem;text-align:center}
 .fav-card .fav-rank-badge{position:absolute;top:.375rem;left:.375rem;z-index:2;width:1.625rem;height:1.625rem;
   border-radius:999px;background-image:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;
@@ -404,13 +404,24 @@ form.auth-form .hint{margin-top:.375rem}
 .fav-card-title{margin-top:.5rem;font-size:.8125rem;font-weight:800;line-height:1.3;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.1em}
 .fav-card-actions{margin-top:.375rem;display:flex;justify-content:center;gap:.25rem}
-.fav-card-actions button{width:2rem;height:2rem;min-height:2rem;border-radius:999px;border:1px solid var(--border);
-  background:var(--surface);font-weight:800;font-size:.875rem;line-height:1;display:flex;align-items:center;justify-content:center}
+/* Area touch piena (44px) ma flessibile: su telefono le tre azioni
+   restano dentro la card stretta invece di sbordare su quella vicina. */
+.fav-card-actions button{flex:1 1 0;min-width:0;max-width:2.75rem;height:2.75rem;min-height:2.75rem;
+  border-radius:999px;border:1px solid var(--border);
+  background:var(--surface);font-weight:800;font-size:1rem;line-height:1;display:flex;align-items:center;justify-content:center}
 .fav-card-actions button:disabled{opacity:.35}
 .fav-card-actions .fav-remove{color:var(--pink)}
+.fav-remove-label{display:none}
+@media(max-width:639px){
+  /* Su telefono tre pulsanti in fila sarebbero larghi ~25px: frecce in
+     riga e «Togli» a tutta larghezza sotto, tutti alti 44px. */
+  .fav-card-actions{flex-wrap:wrap}
+  .fav-card-actions .fav-remove{flex:1 1 100%;max-width:none;font-size:.875rem}
+  .fav-remove-label{display:inline;margin-left:.3125rem}
+}
 .fav-results{margin-top:.5rem;display:grid;gap:.375rem}
 .fav-results-label{font-size:.8125rem;font-weight:800;color:var(--dim);margin-top:.625rem}
-.fav-result{display:flex;align-items:center;gap:.75rem;width:100%;text-align:left;
+.fav-result{display:flex;align-items:center;gap:.75rem;width:100%;min-height:4.25rem;text-align:left;
   border:2px solid var(--violet-border);background:var(--bg);border-radius:1rem;padding:.5rem .625rem}
 .fav-result:hover{border-color:var(--accent)}
 .fav-result:disabled{opacity:.55}
@@ -434,7 +445,7 @@ form.auth-form .hint{margin-top:.375rem}
   border:2px solid var(--violet-border);background:var(--surface);padding:.1875rem .75rem;
   font-size:.8125rem;font-weight:800}
 .profile-preview h4{margin-top:1.125rem;font-family:"Baloo 2",system-ui,sans-serif;font-size:1rem;font-weight:800}
-.preview-favs{display:grid;grid-template-columns:repeat(3,1fr);gap:.625rem;margin-top:.5rem;max-width:26rem}
+.preview-favs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.625rem;margin-top:.5rem;max-width:26rem}
 .preview-fav{display:block;text-align:center;border-radius:1rem;padding:.375rem;width:100%}
 .preview-fav:hover{background:var(--surface)}
 .preview-fav .fav-card-title{font-size:.75rem}
@@ -929,10 +940,7 @@ form.add .row .btn-grad{flex:1;background-image:linear-gradient(120deg,#7c3aed,#
         <h1 class="hero-logo" aria-label="A&amp;M Encyclopedia" id="heroLogo"></h1>
         <div class="hero-sub" aria-hidden="true"><span class="line"></span><span class="word">Encyclopedia</span><span class="line"></span></div>
       </div>
-      <p class="hero-desc">
-        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></svg>
-        <span>Anime &amp; Manga: esplora l'enciclopedia, cerca un titolo e apri la sua scheda con trama e personaggi. La tua lista personale è a un tocco.</span>
-      </p>
+      <p class="hero-desc">Anime &amp; Manga: esplora l'enciclopedia, cerca un titolo e apri la sua scheda con trama e personaggi. La tua lista personale è a un tocco.</p>
     </div>
     <svg aria-hidden="true" viewBox="0 0 400 22" preserveAspectRatio="none" class="hero-wave"><path d="M0 22V12c33-9 67-9 100 0s67 9 100 0 67-9 100 0 67 9 100 0v10Z" fill="currentColor"/></svg>
   </header>
@@ -2374,6 +2382,12 @@ var avatarOriginal = null;
    ancora salvate. Si riallinea al profilo salvato a login e salvataggio. */
 var profileDraft = null;
 var profileDraftUserId = null;
+/* Oggetto profilo da cui la bozza e stata ricavata: finche il profilo
+   salvato non cambia, la bozza resta LA STESSA. Ricrearla a ogni
+   sincronizzazione faceva modificare ai pulsanti preferiti (frecce, x)
+   una copia gia scartata: il tocco sembrava non fare nulla e, con 3
+   preferiti salvati, non si poteva ne toglierne ne aggiungerne. */
+var profileDraftSource = null;
 var VISIBILITY_LABELS = {
   private: "Privato", friends: "Solo amici", public: "Pubblico"
 };
@@ -3525,17 +3539,25 @@ function profileDraftFromProfile() {
   };
 }
 function syncProfileDraft() {
-  if (!currentUser) { profileDraft = null; profileDraftUserId = null; return null; }
+  if (!currentUser) {
+    profileDraft = null; profileDraftUserId = null; profileDraftSource = null;
+    return null;
+  }
   if (!profileDraft || profileDraftUserId !== currentUser.id) {
     profileDraft = profileDraftFromProfile();
     profileDraftUserId = currentUser.id;
-  } else if (!profileDraft.dirty && currentProfile) {
-    /* Nessuna modifica in corso: riallinea ai dati salvati (es. profilo
-       appena caricato, o foto salvata che ha restituito la riga intera),
-       conservando solo la ricerca in corso. */
+    profileDraftSource = currentProfile;
+  } else if (!profileDraft.dirty && currentProfile &&
+      profileDraftSource !== currentProfile) {
+    /* Nessuna modifica in corso e profilo salvato cambiato (es. appena
+       caricato, o foto salvata che ha restituito la riga intera):
+       riallinea ai dati salvati, conservando solo la ricerca in corso.
+       Se il profilo e lo stesso, la bozza non si tocca: i gestori dei
+       pulsanti devono modificare sempre l'oggetto corrente. */
     var search = profileDraft.favSearch;
     profileDraft = profileDraftFromProfile();
     profileDraft.favSearch = search;
+    profileDraftSource = currentProfile;
   }
   return profileDraft;
 }
@@ -3577,7 +3599,8 @@ function favoriteAnimeSelectedHTML(draft) {
             ' aria-label="Sposta ' + esc(displayTitle(title)) + ' a destra">→</button>'
           : "") +
         '<button type="button" class="fav-remove" data-fav-remove="' + i +
-          '" aria-label="Togli ' + esc(displayTitle(title)) + ' dai preferiti">×</button>' +
+          '" aria-label="Togli ' + esc(displayTitle(title)) +
+          ' dai preferiti">×<span class="fav-remove-label"> Togli</span></button>' +
         "</div></div>";
     }
   }
@@ -3718,16 +3741,23 @@ function refreshFavoriteAnimeEditor(focusSearch) {
   if (!wrap || !draft) return;
   wrap.innerHTML = favoriteAnimeEditorHTML(draft);
   bindFavoriteAnimeEditor();
-  if (focusSearch && draft.favoriteAnime.length < FAVORITES_MAX) {
+  /* Su telefono niente ri-focus dopo l'aggiunta: riaprirebbe la
+     tastiera coprendo i preferiti appena scelti. */
+  var coarse = window.matchMedia &&
+    window.matchMedia("(pointer: coarse)").matches;
+  if (focusSearch && !coarse && draft.favoriteAnime.length < FAVORITES_MAX) {
     var search = document.getElementById("favAnimeSearch");
     if (search) search.focus({ preventScroll: true });
   }
 }
 function bindFavoriteAnimeResults() {
-  var draft = syncProfileDraft();
-  if (!draft) return;
+  if (!syncProfileDraft()) return;
   Array.prototype.forEach.call(document.querySelectorAll("[data-fav-add]"), function (btn) {
     btn.addEventListener("click", function () {
+      /* Bozza letta al momento del tocco, mai quella catturata al bind:
+         se nel frattempo e stata riallineata, si modifica quella vera. */
+      var draft = syncProfileDraft();
+      if (!draft) return;
       var title = btn.getAttribute("data-fav-add");
       if (draft.favoriteAnime.indexOf(title) !== -1 ||
           draft.favoriteAnime.length >= FAVORITES_MAX) return;
@@ -3741,10 +3771,11 @@ function bindFavoriteAnimeResults() {
   });
 }
 function bindFavoriteAnimeEditor() {
-  var draft = syncProfileDraft();
-  if (!draft) return;
+  if (!syncProfileDraft()) return;
   var search = document.getElementById("favAnimeSearch");
   if (search) search.addEventListener("input", function () {
+    var draft = syncProfileDraft();
+    if (!draft) return;
     draft.favSearch = search.value;
     var results = document.getElementById("favAnimeResults");
     if (results) {
@@ -3754,6 +3785,8 @@ function bindFavoriteAnimeEditor() {
   });
   Array.prototype.forEach.call(document.querySelectorAll("[data-fav-remove]"), function (btn) {
     btn.addEventListener("click", function () {
+      var draft = syncProfileDraft();
+      if (!draft) return;
       draft.favoriteAnime.splice(Number(btn.getAttribute("data-fav-remove")), 1);
       draft.dirty = true;
       refreshFavoriteAnimeEditor(false);
@@ -3762,6 +3795,8 @@ function bindFavoriteAnimeEditor() {
   });
   Array.prototype.forEach.call(document.querySelectorAll("[data-fav-move]"), function (btn) {
     btn.addEventListener("click", function () {
+      var draft = syncProfileDraft();
+      if (!draft) return;
       var from = Number(btn.getAttribute("data-fav-index"));
       var to = from + Number(btn.getAttribute("data-fav-move"));
       if (to < 0 || to >= draft.favoriteAnime.length) return;
@@ -3775,16 +3810,19 @@ function bindFavoriteAnimeEditor() {
   bindFavoriteAnimeResults();
 }
 function bindProfileDraftInputs() {
-  var draft = syncProfileDraft();
-  if (!draft) return;
+  if (!syncProfileDraft()) return;
   var username = document.getElementById("profileUsername");
   if (username) username.addEventListener("input", function () {
+    var draft = syncProfileDraft();
+    if (!draft) return;
     draft.username = username.value;
     draft.dirty = true;
     refreshProfilePreview();
   });
   var bio = document.getElementById("profileBio");
   if (bio) bio.addEventListener("input", function () {
+    var draft = syncProfileDraft();
+    if (!draft) return;
     draft.bio = bio.value.slice(0, BIO_MAX);
     draft.dirty = true;
     var count = document.getElementById("bioCount");
@@ -3793,6 +3831,8 @@ function bindProfileDraftInputs() {
   });
   var visibility = document.getElementById("profileVisibility");
   if (visibility) visibility.addEventListener("change", function () {
+    var draft = syncProfileDraft();
+    if (!draft) return;
     draft.visibility = visibility.value;
     draft.dirty = true;
     refreshProfilePreview();
@@ -5653,6 +5693,7 @@ function bindAccount() {
       avatarDraft = null;
       profileDraft = profileDraftFromProfile();
       profileDraftUserId = currentUser.id;
+      profileDraftSource = currentProfile;
       authNotice = "Profilo salvato.";
       sb.auth.updateUser({ data: { username: username } }).catch(function () {});
       renderAuthUI(); render(false);
