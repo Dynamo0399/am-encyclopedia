@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual" />
 <meta name="color-scheme" content="light dark" />
 <meta name="description" content="A&amp;M Encyclopedia — Anime &amp; Manga: esplora l'enciclopedia, cerca un titolo e crea la tua lista personale salvata sul tuo account." />
 <link rel="icon" href="data:," />
@@ -70,7 +70,7 @@ html{-webkit-text-size-adjust:100%}
 /* Su PC il layout è al 90%, come nello screenshot di riferimento di Lorenzo:
    a zoom 100% le card erano enormi e le cover si sgranavano. Telefono invariato. */
 @media(min-width:1024px){html{font-size:90%}}
-body{margin:0;min-height:100vh;background-color:var(--bg);color:var(--text);
+body{margin:0;min-height:100vh;min-height:100svh;background-color:var(--bg);color:var(--text);
   font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
   background-image:radial-gradient(color-mix(in srgb,var(--accent) 7%,transparent) 1.6px,transparent 1.7px);
   background-size:26px 26px;
@@ -492,13 +492,18 @@ nav.mainnav button[aria-pressed="true"]{background-image:var(--grad);color:#fff;
 .toolbar .search-ico{position:absolute;left:1rem;top:50%;transform:translateY(-50%);
   color:var(--dim);pointer-events:none}
 .toolbar input[type="search"]{width:100%;border-radius:999px;border:2px solid var(--violet-border);
-  background:var(--bg);padding:.75rem 2.75rem;font-size:1rem;font-weight:600;color:var(--text);
-  outline:none}
+  background:var(--bg);padding:.75rem 3.5rem .75rem 2.75rem;font-size:16px;font-weight:600;color:var(--text);
+  outline:none;-webkit-appearance:none;appearance:none}
+.toolbar input[type="search"]::-webkit-search-cancel-button,
+.toolbar input[type="search"]::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
 .toolbar input[type="search"]::placeholder{font-weight:600;color:var(--dim)}
 .toolbar input[type="search"]:focus{border-color:var(--accent)}
-.search-clear{position:absolute;right:.75rem;top:50%;transform:translateY(-50%);
-  display:flex;align-items:center;border-radius:999px;background:var(--surface-alt);
-  padding:.375rem;color:var(--dim);min-height:0}
+.search-clear{position:absolute;right:.25rem;top:50%;transform:translateY(-50%);z-index:2;
+  display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;min-height:44px;
+  border-radius:999px;background:var(--surface-alt);padding:0;color:var(--dim);
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.search-clear:active{background:var(--violet-soft);color:var(--violet-soft-text)}
+.search-clear[hidden]{display:none}
 .selects{margin-top:1rem;display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
 .selects label{font-size:.875rem;font-weight:600}
 .selects select{margin-top:.375rem;width:100%;border-radius:.75rem;border:2px solid var(--violet-border);
@@ -537,7 +542,12 @@ nav.mainnav button[aria-pressed="true"]{background-image:var(--grad);color:#fff;
 .toolbar.is-stuck .selects label{display:none}
 .toolbar.is-stuck .selects select{margin-top:0;padding:.4rem .5rem;font-size:.875rem}
 .toolbar.is-stuck .toolbar-reset{margin-top:.5rem;padding:.3rem .8rem;font-size:.8rem}
+#encResults,.toolbar{overflow-anchor:none}
+.toolbar:focus-within{transition:none}
 @media(max-width:1023px){
+  li.card{content-visibility:auto;contain-intrinsic-size:auto 7.5rem}
+  .toolbar input[type="search"],.toolbar .selects select,
+  .toolbar.is-stuck .selects select{font-size:16px}
   .toolbar.is-stuck .selects{display:flex;overflow-x:auto;padding-bottom:.25rem;
     scrollbar-width:thin;-webkit-overflow-scrolling:touch}
   .toolbar.is-stuck .selects>div{flex:0 0 8.25rem}
@@ -965,8 +975,8 @@ main{position:relative;z-index:1}
 .sakura-side{display:none}
 /* Oscillazione solo orizzontale e minima: il ramo e lungo tutta la
    pagina, una rotazione sposterebbe troppo la parte bassa. */
-@keyframes sakuraSwayL{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
-@keyframes sakuraSwayR{0%,100%{transform:scaleX(-1) translateX(0)}50%{transform:scaleX(-1) translateX(6px)}}
+@keyframes sakuraSwayL{0%,100%{transform:translateX(-4px)}50%{transform:translateX(7px)}}
+@keyframes sakuraSwayR{0%,100%{transform:scaleX(-1) translateX(-4px)}50%{transform:scaleX(-1) translateX(7px)}}
 @media(min-width:1100px){
   /* Assoluto a tutta lunghezza pagina: top+bottom ancorati al body,
      altezza automatica = altezza del documento. NON fixed: scorre
@@ -976,16 +986,40 @@ main{position:relative;z-index:1}
   .sakura-wrap.left{left:0}
   .sakura-wrap.right{right:0;left:auto}
   .sakura-side{display:block;width:100%;height:100%}
-  .sakura-side.left{animation:sakuraSwayL 9s ease-in-out infinite}
+  .sakura-side.left{animation:sakuraSwayL 8s ease-in-out infinite}
   /* Specchio in loco: origine al centro orizzontale, cosi il ramo
      destro resta dentro lo schermo (bug corretto il 23 dic). */
-  .sakura-side.right{transform-origin:50% 0;animation:sakuraSwayR 10.5s ease-in-out infinite}
+  .sakura-side.right{transform-origin:50% 0;animation:sakuraSwayR 9.5s ease-in-out infinite}
 }
 @media(min-width:1100px) and (max-width:1439px){
   .sakura-wrap{width:clamp(100px,9.5vw,150px);opacity:.6}
 }
 @media(min-width:1900px){
   .sakura-wrap{width:255px}
+}
+
+/* Petali sakura che cadono: overlay fisso sottile, solo PC.
+   Danno il senso di vivo chiesto da Lorenzo; pointer-events:none,
+   piccoli e semitrasparenti per non disturbare la lettura. */
+.sakura-petals{display:none}
+@keyframes sakuraPetalFall{
+  0%{transform:translate3d(0,-6vh,0) rotate(0deg);opacity:0}
+  8%{opacity:var(--o,.55)}
+  25%{transform:translate3d(var(--drift,40px),24vh,0) rotate(95deg)}
+  50%{transform:translate3d(calc(var(--drift,40px)*-.6),52vh,0) rotate(185deg)}
+  75%{transform:translate3d(var(--drift,40px),80vh,0) rotate(275deg);opacity:var(--o,.55)}
+  100%{transform:translate3d(calc(var(--drift,40px)*-.3),108vh,0) rotate(350deg);opacity:0}
+}
+@media(min-width:1100px){
+  .sakura-petals{display:block;position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+  .sakura-petal{position:absolute;top:-4vh;left:var(--x);width:var(--s);height:calc(var(--s)*1.25);
+    background:radial-gradient(circle at 35% 30%,#fff1f2 0,#fbcfe8 45%,#f472b6 100%);
+    border-radius:90% 4% 90% 4%;opacity:0;will-change:transform,opacity;
+    animation:sakuraPetalFall var(--d) linear var(--delay) infinite}
+}
+@media(prefers-reduced-motion:reduce){
+  .sakura-petals{display:none!important}
+  .sakura-petal{animation:none}
 }
 @media(prefers-reduced-motion:reduce){
   .sakura-side{animation:none}
@@ -1029,6 +1063,7 @@ main{position:relative;z-index:1}
 </svg>
 <div class="sakura-wrap left" aria-hidden="true"><svg class="sakura-side left" aria-hidden="true" focusable="false"><defs><pattern id="sakuraPatternLeft" width="220" height="1000" patternUnits="userSpaceOnUse" patternTransform="scale(0.977)"><use href="#sakuraTile"/></pattern></defs><rect width="100%" height="100%" fill="url(#sakuraPatternLeft)"/></svg></div>
 <div class="sakura-wrap right" aria-hidden="true"><svg class="sakura-side right" aria-hidden="true" focusable="false"><defs><pattern id="sakuraPatternRight" width="220" height="1000" patternUnits="userSpaceOnUse" patternTransform="scale(0.977)"><use href="#sakuraTile"/></pattern></defs><rect width="100%" height="100%" fill="url(#sakuraPatternRight)"/></svg></div>
+<div class="sakura-petals" aria-hidden="true"><span class="sakura-petal" style="--x:2%;--s:14px;--d:16s;--delay:-2s;--drift:46px;--o:0.6"></span><span class="sakura-petal" style="--x:5%;--s:11px;--d:21s;--delay:-11s;--drift:-38px;--o:0.5"></span><span class="sakura-petal" style="--x:8%;--s:16px;--d:18s;--delay:-6s;--drift:55px;--o:0.65"></span><span class="sakura-petal" style="--x:11%;--s:10px;--d:24s;--delay:-17s;--drift:34px;--o:0.45"></span><span class="sakura-petal" style="--x:14%;--s:13px;--d:19s;--delay:-3s;--drift:-48px;--o:0.55"></span><span class="sakura-petal" style="--x:18%;--s:9px;--d:26s;--delay:-20s;--drift:30px;--o:0.4"></span><span class="sakura-petal" style="--x:24%;--s:10px;--d:23s;--delay:-9s;--drift:-34px;--o:0.38"></span><span class="sakura-petal" style="--x:33%;--s:9px;--d:27s;--delay:-14s;--drift:28px;--o:0.32"></span><span class="sakura-petal" style="--x:46%;--s:10px;--d:25s;--delay:-5s;--drift:-30px;--o:0.3"></span><span class="sakura-petal" style="--x:58%;--s:9px;--d:28s;--delay:-19s;--drift:32px;--o:0.3"></span><span class="sakura-petal" style="--x:68%;--s:10px;--d:24s;--delay:-8s;--drift:-36px;--o:0.34"></span><span class="sakura-petal" style="--x:76%;--s:9px;--d:26s;--delay:-16s;--drift:30px;--o:0.38"></span><span class="sakura-petal" style="--x:83%;--s:12px;--d:20s;--delay:-4s;--drift:-50px;--o:0.5"></span><span class="sakura-petal" style="--x:87%;--s:15px;--d:17s;--delay:-12s;--drift:44px;--o:0.6"></span><span class="sakura-petal" style="--x:90%;--s:10px;--d:22s;--delay:-7s;--drift:-40px;--o:0.48"></span><span class="sakura-petal" style="--x:93%;--s:16px;--d:18s;--delay:-15s;--drift:52px;--o:0.62"></span><span class="sakura-petal" style="--x:96%;--s:12px;--d:21s;--delay:-1s;--drift:-44px;--o:0.55"></span><span class="sakura-petal" style="--x:98%;--s:10px;--d:19s;--delay:-10s;--drift:36px;--o:0.5"></span></div>
 <div class="toast" id="toast" hidden><p role="status" id="toastText"></p></div>
 <main>
   <div class="top-actions">
@@ -6202,7 +6237,9 @@ function encyclopediaHTML() {
     '<div class="toolbar-sentinel" id="encToolbarSentinel" aria-hidden="true"></div>' +
     '<div class="toolbar">' +
       '<div class="search-wrap"><span class="search-ico">' + icon("search", 19) + "</span>" +
-        '<input type="search" id="encSearch" aria-label="Cerca un anime nell\'enciclopedia" ' +
+        '<input type="search" id="encSearch" inputmode="search" enterkeyhint="search" ' +
+          'autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" ' +
+          'aria-label="Cerca un anime nell\'enciclopedia" ' +
           'placeholder="Cerca un anime… es. My Hero" value="' + esc(searchQuery) + '">' +
         '<button type="button" class="search-clear" id="encClear" aria-label="Azzera ricerca"' +
           (searchQuery ? "" : " hidden") + ">" + icon("x", 15) + "</button>" +
@@ -6248,6 +6285,11 @@ function bindEncyclopedia() {
     var updateStuck = function () {
       ticking = false;
       if (!document.body.contains(toolbar)) return;
+      /* Mentre si scrive nella ricerca (tastiera aperta) non compattare/
+         espandere la toolbar: il cambio di altezza faceva saltare lo
+         schermo. Lo stato si riallinea appena si esce dal campo. */
+      var ae = document.activeElement;
+      if (ae && ae.id === "encSearch") return;
       var stickyTop = parseFloat(window.getComputedStyle(toolbar).top) || 0;
       toolbar.classList.toggle("is-stuck",
         sentinel.getBoundingClientRect().top <= stickyTop + 1);
@@ -6261,17 +6303,63 @@ function bindEncyclopedia() {
   }
   var search = document.getElementById("encSearch");
   var clear = document.getElementById("encClear");
+  /* Ricerca con debounce: prima ogni tasto ricostruiva subito fino a
+     374 card (innerHTML), bloccando il telefono, facendo saltare lo
+     schermo con la tastiera aperta e ritardando anche il tocco sulla X.
+     Ora la X compare subito, i risultati si aggiornano dopo 140ms di
+     pausa; il re-render tocca solo #encResults, quindi focus e cursore
+     nel campo non si perdono mai. */
+  var searchTimer = null;
+  var cancelPendingSearch = function () {
+    if (searchTimer !== null) { clearTimeout(searchTimer); searchTimer = null; }
+  };
+  var scheduleSearchRender = function () {
+    cancelPendingSearch();
+    searchTimer = setTimeout(function () {
+      searchTimer = null;
+      if (document.body.contains(search)) renderEncResults();
+    }, 140);
+  };
   search.addEventListener("input", function () {
     searchQuery = search.value;
     clear.hidden = !searchQuery;
-    renderEncResults();
+    scheduleSearchRender();
   });
-  clear.addEventListener("click", function () {
+  search.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); cancelPendingSearch(); renderEncResults(); search.blur(); }
+  });
+  search.addEventListener("blur", function (e) {
+    /* Usciti dal campo: aggiorna i risultati in sospeso, ma NON se il
+       tocco sta andando su una card: sostituire #encResults tra
+       pointerdown e click farebbe perdere il click sulla scheda.
+       La compattezza della toolbar si riallinea con un attimo di
+       ritardo, per non spostare cio che e sotto il dito. */
+    var rt = e.relatedTarget;
+    var toResults = rt && rt.closest && rt.closest("#encResults");
+    cancelPendingSearch();
+    if (!toResults) renderEncResults();
+    if (encToolbarScrollHandler) setTimeout(encToolbarScrollHandler, 350);
+  });
+  /* X immediata: si azzera al pointerdown, senza aspettare click/blur.
+     preventDefault evita che il campo perda focus (tastiera che si
+     chiude e schermo che salta); il click successivo viene ignorato. */
+  var clearHandledAt = 0;
+  var doClearSearch = function () {
+    cancelPendingSearch();
     searchQuery = "";
     search.value = "";
     clear.hidden = true;
     renderEncResults();
-    search.focus();
+    search.focus({ preventScroll: true });
+  };
+  clear.addEventListener("pointerdown", function (e) {
+    e.preventDefault();
+    clearHandledAt = Date.now();
+    doClearSearch();
+  });
+  clear.addEventListener("click", function () {
+    if (Date.now() - clearHandledAt < 700) return;
+    doClearSearch();
   });
   document.getElementById("genreFilter").addEventListener("change", function () {
     genreFilter = this.value;
