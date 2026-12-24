@@ -751,9 +751,11 @@ li.list-card .card-open{height:auto;padding:0;padding-top:.25rem}
 .stat:nth-child(2) .lab{color:var(--stat2-lab)}
 .stat:nth-child(3) .lab{color:var(--stat3-lab)}
 .filters{display:flex;flex-wrap:wrap;gap:.5rem;padding-bottom:1.25rem}
-/* Ricerca in La mia lista: stessa toolbar dell'Enciclopedia (classe
-   .toolbar riusata: stesso aspetto, stessa barra sticky che si
-   compatta scorrendo), qui con la sola riga di ricerca. */
+/* Ricerca, filtri e ordinamento in La mia lista: stessa toolbar
+   dell'Enciclopedia (classe .toolbar riusata: stesso aspetto, stessa
+   barra sticky che si compatta scorrendo mostrando solo ricerca +
+   pulsante Filtri). I cinque menu usano la stessa griglia .selects:
+   Generi, Anno, Stato personale, Tipo e Ordina per. */
 .list-search-toolbar{margin-bottom:1rem}
 .list-count{padding-bottom:.75rem;text-align:center}
 .list-count[hidden]{display:none}
@@ -3140,9 +3142,17 @@ var personal = [];
 var nextId = 1;
 var view = "enciclopedia";
 var selected = null; /* { cid: numero|null, pid: numero|null, from: "enciclopedia"|"lista" } */
-var filter = "in_corso";
+/* Vista iniziale di "La mia lista": Tutti gli anime, non solo In corso. */
+var filter = "tutti";
 var searchQuery = "";
 var listSearchQuery = "";
+var listGenreFilter = "";
+var listYearFilter = "";
+var listTypeFilter = "";
+/* Ordinamento iniziale della lista personale: alfabetico A-Z, come
+   nell'Enciclopedia. Le opzioni personali (voto, episodi visti)
+   stanno in LIST_SORTS. */
+var listSort = "alfabetico_az";
 var genreFilter = "";
 var yearFilter = "";
 var pubStatusFilter = "";
@@ -3268,6 +3278,18 @@ var ENCYCLOPEDIA_SORTS = [
   { key: "alfabetico_az", label: "Alfabetico A-Z" },
   { key: "meno_recenti", label: "Meno recenti" },
   { key: "alfabetico_za", label: "Alfabetico Z-A" }
+];
+/* Ordinamenti di "La mia lista": gli stessi dell'Enciclopedia, piu
+   quelli personali su voto ed episodi visti. */
+var LIST_SORTS = [
+  { key: "alfabetico_az", label: "Alfabetico A-Z" },
+  { key: "alfabetico_za", label: "Alfabetico Z-A" },
+  { key: "piu_recenti", label: "Più recenti" },
+  { key: "meno_recenti", label: "Meno recenti" },
+  { key: "voto_alto", label: "Voto più alto" },
+  { key: "voto_basso", label: "Voto più basso" },
+  { key: "episodi_visti_alto", label: "Più episodi visti" },
+  { key: "episodi_visti_basso", label: "Meno episodi visti" }
 ];
 /* Titolo principale mostrato ovunque (card enciclopedia, lista, scheda):
    quello inglese quando esiste, perche la community fuori dal Giappone
@@ -7539,23 +7561,94 @@ function bindEncyclopedia() {
    italiani/comuni tramite searchText), combinata col filtro per
    stato scelto nelle chip. Gli anime aggiunti a mano si cercano col
    titolo scritto dall'utente. */
-function listEntryAlias(entry) {
+function listEntryCatalog(entry) {
   var cat = entry.cid !== null ? CATALOG[entry.cid - 1] : null;
-  if (cat && cat.title === entry.title) return cat.alias;
-  cat = catalogByTitle(entry.title);
+  if (cat && cat.title === entry.title) return cat;
+  return catalogByTitle(entry.title);
+}
+function listEntryAlias(entry) {
+  var cat = listEntryCatalog(entry);
   return cat ? cat.alias : null;
 }
 function listStatusEntries() {
   return filter === "tutti" ? personal
     : personal.filter(function (p) { return p.status === filter; });
 }
+function listFiltered() {
+  return normalizeSearch(listSearchQuery) !== "" || filter !== "tutti" ||
+    listGenreFilter !== "" || listYearFilter !== "" || listTypeFilter !== "";
+}
+function listActiveFilterCount() {
+  return [listGenreFilter, listYearFilter, listTypeFilter].filter(Boolean).length +
+    (filter !== "tutti" ? 1 : 0) +
+    (listSort !== "alfabetico_az" ? 1 : 0);
+}
+function compareListByDate(a, b, recent) {
+  var metaA = metaOf(a.title);
+  var metaB = metaOf(b.title);
+  if (metaA.year === null && metaB.year === null) return compareByTitle(a, b);
+  if (metaA.year === null) return 1;
+  if (metaB.year === null) return -1;
+  if (metaA.year !== metaB.year) {
+    return recent ? metaB.year - metaA.year : metaA.year - metaB.year;
+  }
+  var rankA = seasonRank(metaA.season);
+  var rankB = seasonRank(metaB.season);
+  if (rankA === null && rankB === null) return compareByTitle(a, b);
+  if (rankA === null) return 1;
+  if (rankB === null) return -1;
+  if (rankA !== rankB) return recent ? rankB - rankA : rankA - rankB;
+  return compareByTitle(a, b);
+}
 function listVisibleEntries() {
   var q = normalizeSearch(listSearchQuery);
-  var entries = listStatusEntries();
-  if (!q) return entries;
-  return entries.filter(function (entry) {
-    return normalizeSearch(searchText(entry.title, listEntryAlias(entry))).indexOf(q) !== -1;
+  /* Ricerca, stato personale (chip e menu Stato sono lo stesso filtro),
+     genere, anno, tipo e ordinamento lavorano insieme, come in
+     Enciclopedia. Gli anime aggiunti a mano senza dati in catalogo
+     restano visibili senza filtri su genere/anno/tipo e vanno in fondo
+     negli ordinamenti per data. */
+  return personal.filter(function (entry) {
+    if (filter !== "tutti" && entry.status !== filter) return false;
+    if (q && normalizeSearch(searchText(entry.title, listEntryAlias(entry))).indexOf(q) === -1) return false;
+    if (listGenreFilter && genresOf(entry.title).indexOf(listGenreFilter) === -1) return false;
+    if (listYearFilter && metaOf(entry.title).year !== Number(listYearFilter)) return false;
+    if (listTypeFilter) {
+      var cat = listEntryCatalog(entry);
+      if (!cat || cat.type !== listTypeFilter) return false;
+    }
+    return true;
+  }).sort(function (a, b) {
+    if (listSort === "alfabetico_za") return compareByTitle(b, a);
+    if (listSort === "piu_recenti") return compareListByDate(a, b, true);
+    if (listSort === "meno_recenti") return compareListByDate(a, b, false);
+    if (listSort === "voto_alto" || listSort === "voto_basso") {
+      /* Senza voto sempre in fondo, in entrambi gli ordini. */
+      if (a.score === null && b.score === null) return compareByTitle(a, b);
+      if (a.score === null) return 1;
+      if (b.score === null) return -1;
+      if (a.score !== b.score) {
+        return listSort === "voto_alto" ? b.score - a.score : a.score - b.score;
+      }
+      return compareByTitle(a, b);
+    }
+    if (listSort === "episodi_visti_alto" || listSort === "episodi_visti_basso") {
+      if (a.episodes !== b.episodes) {
+        return listSort === "episodi_visti_alto"
+          ? b.episodes - a.episodes : a.episodes - b.episodes;
+      }
+      return compareByTitle(a, b);
+    }
+    return compareByTitle(a, b);
   });
+}
+function resetListFilters() {
+  listSearchQuery = "";
+  filter = "tutti";
+  listGenreFilter = "";
+  listYearFilter = "";
+  listTypeFilter = "";
+  listSort = "alfabetico_az";
+  render(false);
 }
 function listResultsHTML() {
   if (personal.length === 0) {
@@ -7566,13 +7659,14 @@ function listResultsHTML() {
   }
   var visible = listVisibleEntries();
   if (visible.length === 0) {
-    if (normalizeSearch(listSearchQuery)) {
+    if (listFiltered()) {
       return '<div class="msg-box"><h3>Nessun anime trovato nella tua lista</h3><p>' +
-        "Nessun titolo contiene «" + esc(listSearchQuery.trim()) + "»" +
-        (filter === "tutti" ? "" : " tra gli anime «" + STATUS_META[filter].label.toLowerCase() + "»") +
-        ". Prova con un'altra parola, cambia stato o azzera la ricerca.</p>" +
-        '<div class="cta-row"><button type="button" class="btn-ghost" data-clear-list-search>' +
-        "Azzera ricerca</button></div></div>";
+        (normalizeSearch(listSearchQuery)
+          ? "Nessun titolo contiene «" + esc(listSearchQuery.trim()) + "» con questi filtri. "
+          : "Nessun anime con questi filtri. ") +
+        "Prova a cambiarli o azzera tutto.</p>" +
+        '<div class="cta-row"><button type="button" class="btn-ghost" data-reset-list-filters>' +
+        "Azzera ricerca e filtri</button></div></div>";
     }
     return '<p class="msg-box" style="color:var(--dim)">Nessun anime «' +
       (filter === "tutti" ? "in lista" : STATUS_META[filter].label.toLowerCase()) +
@@ -7592,7 +7686,11 @@ function listResultsHTML() {
           '<span class="scheda-link">' + icon("book", 12) + "Scheda" + icon("chevron", 12) + "</span>" +
         "</span></span></button>" +
       '<div class="ep-zone">' + episodeControlHTML(entry, "card") + "</div></li>";
-  }).join("") + "</ul>";
+  }).join("") + "</ul>" +
+    (listFiltered()
+      ? '<button type="button" class="reset-btn" data-reset-list-filters>' + icon("x", 15) +
+        "Azzera ricerca e filtri</button>"
+      : "");
 }
 /* Aggiorna solo risultati e conteggio, senza ricostruire la pagina:
    focus e cursore restano nel campo di ricerca, come in Enciclopedia.
@@ -7600,21 +7698,47 @@ function listResultsHTML() {
 function renderListResults() {
   var box = document.getElementById("listResults");
   if (!box) return;
-  var searching = normalizeSearch(listSearchQuery) !== "";
+  /* Come in Enciclopedia: il conteggio compare solo con ricerca o
+     filtri attivi e il solo ordinamento non lo mostra. Qui il totale
+     e tutta la lista personale, perche anche lo stato e un filtro. */
+  var filtered = listFiltered();
   var countWrap = document.getElementById("listCountWrap");
   var countEl = document.getElementById("listCount");
-  if (countWrap) countWrap.hidden = !searching;
-  if (countEl && searching) {
+  if (countWrap) countWrap.hidden = !filtered;
+  if (countEl && filtered) {
     countEl.textContent = listVisibleEntries().length + " di " +
-      listStatusEntries().length + " anime" +
-      (filter === "tutti" ? " in lista" : " «" + STATUS_META[filter].label.toLowerCase() + "»");
+      personal.length + " anime in lista";
   }
+  var resetBtn = document.getElementById("listReset");
+  if (resetBtn) resetBtn.hidden = !(filtered || listSort !== "alfabetico_az");
+  var activeFilters = listActiveFilterCount();
+  var filterCount = document.getElementById("listFilterCount");
+  if (filterCount) {
+    filterCount.textContent = activeFilters;
+    filterCount.hidden = activeFilters === 0;
+  }
+  var filterToggle = document.getElementById("listFilterToggle");
+  if (filterToggle) {
+    filterToggle.setAttribute("aria-label", activeFilters
+      ? "Mostra o nascondi i filtri, " + activeFilters + " attivi"
+      : "Mostra o nascondi i filtri");
+  }
+  /* Chip di stato e menu Stato sono lo stesso filtro: si tengono
+     sempre allineati, qualunque dei due venga toccato. */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-filter]"), function (btn) {
+    btn.setAttribute("aria-pressed", String(btn.getAttribute("data-filter") === filter));
+  });
+  var statusSelect = document.getElementById("listStatusFilter");
+  if (statusSelect && statusSelect.value !== filter) statusSelect.value = filter;
   box.innerHTML = listResultsHTML();
   bindListResults(box);
 }
 function bindListResults(root) {
   Array.prototype.forEach.call(root.querySelectorAll("[data-open]"), function (btn) {
     btn.addEventListener("click", function () { openItem(btn.getAttribute("data-open"), "lista"); });
+  });
+  Array.prototype.forEach.call(root.querySelectorAll("[data-reset-list-filters]"), function (btn) {
+    btn.addEventListener("click", resetListFilters);
   });
   Array.prototype.forEach.call(root.querySelectorAll("[data-clear-list-search]"), function (btn) {
     btn.addEventListener("click", function () {
@@ -7644,12 +7768,38 @@ function listHTML() {
       '<button type="button" class="btn-ghost" id="emptyGoEnc">Esplora l\'enciclopedia</button>' +
       "</div></div>";
   }
-  var inCorso = personal.filter(function (p) { return p.status === "in_corso"; }).length;
+  /* Anime visti: ogni voce completata della lista conta come un anime,
+     quindi ogni stagione e ogni film valgono come un singolo anime,
+     esattamente come sono voci separate nell'Enciclopedia. */
+  var animeVisti = personal.filter(function (p) { return p.status === "completato"; }).length;
   var totalEp = personal.reduce(function (s, p) { return s + p.episodes; }, 0);
   var scored = personal.filter(function (p) { return p.score !== null; });
   var avg = scored.length
     ? formatScore(Math.round(scored.reduce(function (s, p) { return s + p.score; }, 0) / scored.length * 2) / 2)
     : "—";
+  var listGenreOptions = '<option value=""' + (listGenreFilter === "" ? " selected" : "") + ">Tutti i generi</option>" +
+    ALL_GENRES.map(function (genre) {
+      return '<option value="' + esc(genre) + '"' + (listGenreFilter === genre ? " selected" : "") + ">" +
+        esc(genre) + "</option>";
+    }).join("");
+  var listYearOptions = '<option value=""' + (listYearFilter === "" ? " selected" : "") + ">Tutti gli anni</option>" +
+    ENCYCLOPEDIA_YEARS.map(function (year) {
+      return '<option value="' + year + '"' + (listYearFilter === String(year) ? " selected" : "") + ">" +
+        year + "</option>";
+    }).join("");
+  var listStatusOptions = FILTERS.map(function (f) {
+    return '<option value="' + f.key + '"' + (filter === f.key ? " selected" : "") + ">" +
+      f.label + "</option>";
+  }).join("");
+  var listTypeOptions = '<option value=""' + (listTypeFilter === "" ? " selected" : "") + ">Tutti i tipi</option>" +
+    ["TV", "Movie", "ONA", "OVA", "Special", "TV Short"].map(function (tp) {
+      return '<option value="' + tp + '"' + (listTypeFilter === tp ? " selected" : "") + ">" +
+        TYPE_LABELS[tp] + "</option>";
+    }).join("");
+  var listSortOptions = LIST_SORTS.map(function (sort) {
+    return '<option value="' + sort.key + '"' + (listSort === sort.key ? " selected" : "") + ">" +
+      sort.label + "</option>";
+  }).join("");
   var chips = FILTERS.map(function (f) {
     var count = f.key === "tutti" ? personal.length
       : personal.filter(function (p) { return p.status === f.key; }).length;
@@ -7661,8 +7811,8 @@ function listHTML() {
       '<span class="count">' + personal.length + " in lista</span></div>" +
     '<div class="list-top">' +
       '<section class="summary" aria-label="Riepilogo">' +
-        '<div class="stat"><span class="ico">' + icon("tv", 20) + '</span><div class="num">' + inCorso +
-          '</div><div class="lab">In corso</div></div>' +
+        '<div class="stat"><span class="ico">' + icon("tv", 20) + '</span><div class="num">' + animeVisti +
+          '</div><div class="lab">Anime visti</div></div>' +
         '<div class="stat"><span class="ico">' + icon("clapper", 20) + '</span><div class="num">' + totalEp +
           '</div><div class="lab">Episodi visti</div></div>' +
         '<div class="stat"><span class="ico">' + STAR(20) + '</span><div class="num">' + avg +
@@ -7672,10 +7822,13 @@ function listHTML() {
     "</div>";
 
   if (personal.length > 0) {
-    /* Barra di ricerca identica a quella dell'Enciclopedia: stessa
-       toolbar, stessa X grande, resta agganciata in alto scorrendo
-       (sentinel + .is-stuck in bindList) e si compatta. Lavora insieme
-       ai filtri per stato qui sopra. */
+    /* Toolbar identica a quella dell'Enciclopedia: ricerca, Generi,
+       Anno, Stato, Tipo e Ordina per, con Azzera. Resta agganciata in
+       alto scorrendo (sentinel + .is-stuck in bindList) e da agganciata
+       mostra solo la ricerca e il pulsante Filtri, che espande i menu
+       solo quando serve. Il menu Stato e le chip qui sopra sono lo
+       stesso filtro personale (Da vedere, In corso, Completato,
+       Droppato, Tutti), sempre allineati. */
     html += '<div class="toolbar-sentinel" id="listToolbarSentinel" aria-hidden="true"></div>' +
       '<div class="toolbar list-search-toolbar">' +
         '<div class="toolbar-search-row">' +
@@ -7687,10 +7840,31 @@ function listHTML() {
             '<button type="button" class="search-clear" id="listClear" aria-label="Azzera ricerca"' +
               (listSearchQuery ? "" : " hidden") + ">" + icon("x", 15) + "</button>" +
           "</div>" +
+          '<button type="button" class="toolbar-filter-toggle" id="listFilterToggle" ' +
+            'aria-expanded="false" aria-controls="listFilterPanel" aria-label="Mostra o nascondi i filtri">' +
+            icon("sliders", 17) + "<span>Filtri</span>" +
+            '<span class="filter-count" id="listFilterCount"' +
+              (listActiveFilterCount() ? "" : " hidden") + ">" +
+              listActiveFilterCount() + "</span></button>" +
         "</div>" +
+        '<div class="selects" id="listFilterPanel">' +
+          '<div><label for="listGenreFilter">Generi</label>' +
+            '<select id="listGenreFilter" aria-label="Filtra la tua lista per genere">' + listGenreOptions + "</select></div>" +
+          '<div><label for="listYearFilter">Anno</label>' +
+            '<select id="listYearFilter" aria-label="Filtra la tua lista per anno">' + listYearOptions + "</select></div>" +
+          '<div><label for="listStatusFilter">Stato</label>' +
+            '<select id="listStatusFilter" aria-label="Filtra la tua lista per stato">' + listStatusOptions + "</select></div>" +
+          '<div><label for="listTypeFilter">Tipo</label>' +
+            '<select id="listTypeFilter" aria-label="Filtra la tua lista per tipo">' + listTypeOptions + "</select></div>" +
+          '<div><label for="listSort">Ordina per</label>' +
+            '<select id="listSort" aria-label="Ordina gli anime della tua lista">' + listSortOptions + "</select></div>" +
+        "</div>" +
+        '<button type="button" class="toolbar-reset" id="listReset"' +
+          ((listFiltered() || listSort !== "alfabetico_az") ? "" : " hidden") + ">" +
+          icon("x", 15) + "Azzera ricerca e filtri</button>" +
       "</div>" +
       '<p class="list-count" id="listCountWrap" aria-live="polite"' +
-        (normalizeSearch(listSearchQuery) ? "" : " hidden") +
+        (listFiltered() ? "" : " hidden") +
         '><span class="count" id="listCount"></span></p>';
   }
   html += '<div id="listResults">' + listResultsHTML() + "</div>";
@@ -7724,7 +7898,7 @@ function bindList() {
   Array.prototype.forEach.call(document.querySelectorAll("[data-filter]"), function (btn) {
     btn.addEventListener("click", function () {
       filter = btn.getAttribute("data-filter");
-      render(false);
+      renderListResults();
     });
   });
   /* Barra sticky identica all'Enciclopedia: sentinel sopra la
@@ -7747,8 +7921,18 @@ function bindList() {
       var ae = document.activeElement;
       if (ae && ae.id === "listSearch") return;
       var stickyTop = parseFloat(window.getComputedStyle(toolbar).top) || 0;
-      toolbar.classList.toggle("is-stuck",
-        sentinel.getBoundingClientRect().top <= stickyTop + 1);
+      var stuck = sentinel.getBoundingClientRect().top <= stickyTop + 1;
+      toolbar.classList.toggle("is-stuck", stuck);
+      if (!stuck) {
+        toolbar.classList.remove("filters-open");
+        var toggle = document.getElementById("listFilterToggle");
+        if (toggle) toggle.setAttribute("aria-expanded", "false");
+      } else if (ae && toolbar.contains(ae) &&
+          ae.closest && ae.closest(".selects,.toolbar-reset")) {
+        toolbar.classList.add("filters-open");
+        var openToggle = document.getElementById("listFilterToggle");
+        if (openToggle) openToggle.setAttribute("aria-expanded", "true");
+      }
     };
     listToolbarScrollHandler = function () {
       if (!ticking) { ticking = true; window.requestAnimationFrame(updateStuck); }
@@ -7809,6 +7993,40 @@ function bindList() {
       doClearSearch();
     });
   }
+  var listFilterToggle = document.getElementById("listFilterToggle");
+  if (listFilterToggle && toolbar) {
+    listFilterToggle.addEventListener("click", function () {
+      var open = toolbar.classList.toggle("filters-open");
+      listFilterToggle.setAttribute("aria-expanded", String(open));
+    });
+  }
+  var listGenreSelect = document.getElementById("listGenreFilter");
+  if (listGenreSelect) listGenreSelect.addEventListener("change", function () {
+    listGenreFilter = this.value;
+    renderListResults();
+  });
+  var listYearSelect = document.getElementById("listYearFilter");
+  if (listYearSelect) listYearSelect.addEventListener("change", function () {
+    listYearFilter = this.value;
+    renderListResults();
+  });
+  var listStatusSelect = document.getElementById("listStatusFilter");
+  if (listStatusSelect) listStatusSelect.addEventListener("change", function () {
+    filter = this.value;
+    renderListResults();
+  });
+  var listTypeSelect = document.getElementById("listTypeFilter");
+  if (listTypeSelect) listTypeSelect.addEventListener("change", function () {
+    listTypeFilter = this.value;
+    renderListResults();
+  });
+  var listSortSelect = document.getElementById("listSort");
+  if (listSortSelect) listSortSelect.addEventListener("change", function () {
+    listSort = this.value;
+    renderListResults();
+  });
+  var listReset = document.getElementById("listReset");
+  if (listReset) listReset.addEventListener("click", resetListFilters);
   renderListResults();
   var showBtn = document.getElementById("showAddBtn");
   if (showBtn) showBtn.addEventListener("click", function () {
@@ -8178,6 +8396,9 @@ function openItem(key, from) {
 function goToView(next) {
   confirmRemove = false;
   selected = null;
+  /* Entrando in "La mia lista" si parte sempre da Tutti gli anime:
+     lo stato In corso si sceglie solo se lo vuole l'utente. */
+  if (next === "lista") filter = "tutti";
   view = next;
   render(true);
 }
