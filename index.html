@@ -7,6 +7,61 @@
 <meta name="description" content="A&amp;M Encyclopedia — Anime &amp; Manga: esplora l'enciclopedia, cerca un titolo e crea la tua lista personale salvata sul tuo account." />
 <link rel="icon" href="data:," />
 <title>A&amp;M Encyclopedia</title>
+<meta name="am-version" content="1.0.0" />
+<meta http-equiv="Cache-Control" content="no-cache" />
+<script>
+/* Controllo versione A&M (versione semantica, es. 1.0.0): a ogni nuova build
+   va alzato il numero nel meta am-version qui sopra (unico punto da cambiare):
+   patch 1.0.1 per piccole correzioni, minor 1.1.0 per nuove funzioni,
+   major 2.0.0 per grandi cambiamenti. La pagina chiede al server
+   solo l'inizio del file, senza usare la cache, e se trova una versione
+   diversa ricarica una sola volta con ?v=<versione>. La sessione Supabase
+   vive in localStorage e non viene toccata, quindi il login resta attivo. */
+(function(){
+  var meta=document.querySelector('meta[name="am-version"]');
+  var current=meta?meta.getAttribute('content'):'';
+  if(!current||!/^https?:$/.test(location.protocol))return;
+  /* Se siamo arrivati con ?v= uguale alla versione attuale, ripulisci l'URL */
+  try{
+    var u=new URL(location.href);
+    if(u.searchParams.get('v')===current){
+      u.searchParams.delete('v');
+      history.replaceState(null,'',u.pathname+(u.search?u.search:'')+u.hash);
+    }
+  }catch(e){}
+  var lastCheck=0, checking=false;
+  function busy(){
+    var a=document.activeElement;
+    return a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable);
+  }
+  function check(){
+    var now=Date.now();
+    if(checking||document.hidden||now-lastCheck<60000)return;
+    lastCheck=now; checking=true;
+    fetch(location.pathname+'?am-check='+now,{
+      cache:'no-store',
+      headers:{'Range':'bytes=0-4095'}
+    }).then(function(r){return r.ok?r.text():'';}).then(function(t){
+      var m=t.match(/<meta name="am-version" content="([^"]+)"/);
+      if(!m||m[1]===current)return;
+      var target=m[1], guard='am-reloaded-'+target;
+      try{ if(sessionStorage.getItem(guard))return; }catch(e){}
+      var attempt=function(){
+        if(busy()){ setTimeout(attempt,30000); return; }
+        try{ sessionStorage.setItem(guard,'1'); }catch(e){}
+        var url=new URL(location.href);
+        url.searchParams.set('v',target);
+        location.replace(url.pathname+url.search+url.hash);
+      };
+      attempt();
+    }).catch(function(){}).then(function(){checking=false;});
+  }
+  setTimeout(check,1500);
+  setInterval(check,600000);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden)check(); });
+  window.addEventListener('focus',check);
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&display=swap" rel="stylesheet">
