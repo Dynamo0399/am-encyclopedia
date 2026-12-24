@@ -292,6 +292,35 @@ form.auth-form .hint{margin-top:.375rem}
 .request-item-note{margin-top:.375rem;font-size:.875rem;line-height:1.55;overflow-wrap:anywhere}
 .request-empty{margin-top:.75rem;border:2px dashed var(--violet-dashed);background:var(--violet-soft);
   border-radius:1rem;padding:1rem;font-size:.875rem;line-height:1.6;color:var(--dim)}
+.request-add{margin-top:.75rem;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.request-add-btn{min-height:2.75rem}
+.request-add-note{margin-top:.75rem;font-size:.875rem;font-weight:700;line-height:1.55;color:var(--dim)}
+.request-in-list{margin-top:.75rem;display:inline-flex;align-items:center;gap:.4375rem;
+  border:2px solid var(--mint);border-radius:999px;padding:.4375rem .75rem;
+  color:var(--mint);background:color-mix(in srgb,var(--mint) 12%,transparent);
+  font-size:.875rem;font-weight:800}
+.request-add-choice{margin-top:.75rem;display:flex;flex-wrap:wrap;align-items:flex-end;gap:.625rem}
+.request-add-choice label{display:grid;gap:.3125rem;font-size:.8125rem;font-weight:800;color:var(--dim)}
+.request-add-choice select{min-height:2.75rem;border:2px solid var(--violet-border);
+  border-radius:.75rem;background:var(--surface);color:var(--text);
+  padding:.5rem .75rem;font:inherit;font-weight:700}
+.request-add-choice .btn-grad,.request-add-choice .btn-ghost{min-height:2.75rem}
+.request-bulk-add{margin:.75rem 0 1rem;border:2px dashed var(--violet-dashed);
+  background:var(--violet-soft);border-radius:1rem;padding:1rem}
+.request-bulk-add p{margin:0 0 .75rem;font-size:.875rem;line-height:1.6;color:var(--dim)}
+.request-bulk-add-controls{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.625rem}
+.request-bulk-add-controls label{display:grid;gap:.3125rem;font-size:.8125rem;
+  font-weight:800;color:var(--dim)}
+.request-bulk-add-controls select{min-height:2.75rem;border:2px solid var(--violet-border);
+  border-radius:.75rem;background:var(--surface);color:var(--text);
+  padding:.5rem .75rem;font:inherit;font-weight:700}
+.request-bulk-add-controls .btn-grad{min-height:2.75rem}
+@media(max-width:639px){.request-add-btn{width:100%}
+  .request-add-choice label{flex:1 1 100%}.request-add-choice select{width:100%}
+  .request-add-choice .btn-grad{flex:1}
+  .request-bulk-add-controls label{flex:1 1 100%}
+  .request-bulk-add-controls select{width:100%}
+  .request-bulk-add-controls .btn-grad{flex:1}}
 /* ---------- Pannello admin richieste (solo account admin) ---------- */
 .admin-top-btn{display:flex;align-items:center;gap:.375rem;border:2px solid var(--amber);
   border-radius:999px;background:color-mix(in srgb,var(--amber) 14%,var(--surface));
@@ -350,8 +379,9 @@ form.auth-form .hint{margin-top:.375rem}
 .admin-confirm .admin-confirm-actions button{border-radius:999px;padding:.4375rem 1rem;
   font-weight:800;font-size:.9375rem;border:2px solid transparent}
 .admin-confirm .admin-confirm-actions button:disabled{opacity:.55}
-/* Pulsante in Enciclopedia: ben visibile sotto la ricerca */
-.missing-cta{margin:-.5rem 0 1.25rem;display:flex;flex-wrap:wrap;align-items:center;
+/* Banner "Non lo trovi? Segnalalo": solo quando ricerca/filtri
+   danno 0 risultati (stato vuoto), mai se l'anime e stato trovato. */
+.missing-cta{margin:1rem 0 0;display:flex;flex-wrap:wrap;align-items:center;
   justify-content:space-between;gap:.75rem;border:2px dashed var(--violet-dashed);
   background:var(--violet-soft);border-radius:var(--radius);padding:.875rem 1rem}
 .missing-cta p{font-size:.9375rem;font-weight:700;line-height:1.5}
@@ -495,7 +525,17 @@ nav.mainnav button[aria-pressed="true"]{background-image:var(--grad);color:#fff;
 /* ---------- Toolbar enciclopedia ---------- */
 .toolbar{margin-bottom:1.25rem;border:2px solid var(--violet-border);background:var(--surface);
   border-radius:var(--radius);padding:1rem;box-shadow:0 4px 6px -1px rgba(0,0,0,.12)}
-.toolbar .search-wrap{position:relative}
+.toolbar-search-row{display:flex;align-items:stretch;gap:.5rem}
+.toolbar .search-wrap{position:relative;flex:1 1 auto;min-width:0}
+.toolbar-filter-toggle{display:none;flex:0 0 auto;align-items:center;justify-content:center;gap:.375rem;
+  min-width:44px;min-height:44px;border:2px solid var(--violet-border);background:var(--bg);
+  border-radius:999px;padding:.5rem .875rem;font-family:"Baloo 2",system-ui,sans-serif;
+  font-size:.875rem;font-weight:800;color:var(--text);touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent}
+.toolbar-filter-toggle .filter-count{display:inline-flex;align-items:center;justify-content:center;
+  min-width:1.25rem;height:1.25rem;padding:0 .3rem;border-radius:999px;background-image:var(--grad);
+  color:#fff;font-size:.75rem;line-height:1}
+.toolbar-filter-toggle .filter-count[hidden]{display:none}
 .toolbar .search-ico{position:absolute;left:1rem;top:50%;transform:translateY(-50%);
   color:var(--dim);pointer-events:none}
 .toolbar input[type="search"]{width:100%;border-radius:999px;border:2px solid var(--violet-border);
@@ -527,15 +567,14 @@ nav.mainnav button[aria-pressed="true"]{background-image:var(--grad);color:#fff;
 }
 
 /* ---------- Toolbar enciclopedia sticky ----------
-   Scorrendo la lista, ricerca e filtri restano agganciati in alto:
-   su telefono a 0.5rem dal bordo, su PC sotto la navigazione sticky
-   (nav top:1rem, alta circa 4rem). Quando e agganciata (.is-stuck,
-   classe messa da bindEncyclopedia) la toolbar si compatta: niente
-   etichette sopra i filtri, padding ridotto, sfondo semitrasparente
-   con blur e ombra, cosi non copre le card sotto. Su telefono i
-   filtri agganciati stanno in una riga scorrevole in orizzontale
-   invece di tre righe. z-index 35: sopra le card, sotto la nav (40)
-   e sotto il toast (60). */
+   In cima si vedono ricerca, generi/filtri, ordinamento e Azzera.
+   Scorrendo, la toolbar resta agganciata in alto (telefono a 0.5rem
+   dal bordo, PC sotto la navigazione sticky) ma mostra SOLO la barra
+   di ricerca, cosi occupa poco spazio: generi, altri filtri,
+   ordinamento e Azzera sono nascosti finche non si tocca il piccolo
+   pulsante "Filtri" accanto alla ricerca (.filters-open). Tornando
+   in cima i filtri ricompaiono e il pannello si richiude da solo.
+   z-index 35: sopra le card, sotto la nav (40) e sotto il toast (60). */
 .toolbar-sentinel{height:1px;margin-bottom:-1px}
 .toolbar{position:sticky;top:max(.5rem,env(safe-area-inset-top,0px));z-index:35;
   transition:padding .18s ease,box-shadow .18s ease,background-color .18s ease}
@@ -545,6 +584,11 @@ nav.mainnav button[aria-pressed="true"]{background-image:var(--grad);color:#fff;
   backdrop-filter:blur(14px) saturate(1.4);
   box-shadow:0 14px 28px -12px rgba(52,22,95,.35)}
 .toolbar.is-stuck input[type="search"]{padding-top:.55rem;padding-bottom:.55rem}
+.toolbar.is-stuck .toolbar-filter-toggle{display:inline-flex}
+.toolbar.is-stuck.filters-open .toolbar-filter-toggle{background-image:var(--grad);color:#fff;
+  border-color:transparent}
+.toolbar.is-stuck:not(.filters-open) .selects,
+.toolbar.is-stuck:not(.filters-open) .toolbar-reset{display:none}
 .toolbar.is-stuck .selects{margin-top:.5rem;gap:.5rem}
 .toolbar.is-stuck .selects label{display:none}
 .toolbar.is-stuck .selects select{margin-top:0;padding:.4rem .5rem;font-size:.875rem}
@@ -555,10 +599,11 @@ nav.mainnav button[aria-pressed="true"]{background-image:var(--grad);color:#fff;
   li.card{content-visibility:auto;contain-intrinsic-size:auto 7.5rem}
   .toolbar input[type="search"],.toolbar .selects select,
   .toolbar.is-stuck .selects select{font-size:16px}
-  .toolbar.is-stuck .selects{display:flex;overflow-x:auto;padding-bottom:.25rem;
+  .toolbar.is-stuck.filters-open .selects{display:flex;overflow-x:auto;padding-bottom:.25rem;
     scrollbar-width:thin;-webkit-overflow-scrolling:touch}
-  .toolbar.is-stuck .selects>div{flex:0 0 8.25rem}
-  .toolbar.is-stuck .selects>div:last-child{flex-basis:9.5rem}
+  .toolbar.is-stuck.filters-open .selects>div{flex:0 0 8.25rem}
+  .toolbar.is-stuck.filters-open .selects>div:last-child{flex-basis:9.5rem}
+  .toolbar-filter-toggle{padding-left:.75rem;padding-right:.75rem}
 }
 @media(min-width:1024px){
   .toolbar{top:5.4rem}
@@ -2696,7 +2741,10 @@ var SEASON_ALIAS_MANUAL = {
   "Clannad: After Story": [["Clannad", 2]],
   "Sword Art Online: Alicization": [["Sword Art Online", 3]],
   "Sword Art Online: Alicization - War of Underworld": [["Sword Art Online", 3, 2]],
-  "Sword Art Online: Alicization - War of Underworld Part 2": [["Sword Art Online", 3, 3]]
+  "Sword Art Online: Alicization - War of Underworld Part 2": [["Sword Art Online", 3, 3]],
+  "Yahari Ore no Seishun Love Come wa Machigatteiru.": [["Oregairu", 1], ["Ore Gairu", 1]],
+  "Yahari Ore no Seishun Love Come wa Machigatteiru. Zoku": [["Oregairu", 2], ["Ore Gairu", 2]],
+  "Yahari Ore no Seishun Love Come wa Machigatteiru. Kan": [["Oregairu", 3], ["Ore Gairu", 3]]
 };
 var ROMAN_NUMBERS = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6 };
 var ROMAN_BY_NUMBER = { 1: "I", 2: "II", 3: "III", 4: "IV", 5: "V", 6: "VI" };
@@ -2815,6 +2863,11 @@ function searchText(title, alias) {
   }
   if (title.indexOf("Kimetsu no Yaiba") === 0) {
     text += " " + title.replace("Kimetsu no Yaiba", "Demon Slayer");
+  }
+  /* Nome con cui tutti conoscono My Teen Romantic Comedy SNAFU:
+     cercando "Oregairu" o "Ore Gairu" si trovano tutte le stagioni. */
+  if (title.indexOf("Yahari Ore no Seishun Love Come wa Machigatteiru") === 0) {
+    text += " Oregairu Ore Gairu";
   }
   /* Alias stagioni (base + numero / Season N / Stagione N / Part N)
      e anno, per distinguere remake e versioni (Shaman King 2021). */
@@ -4774,12 +4827,16 @@ function runTextImport() {
    caricano anime da soli. RLS: ognuno inserisce e legge solo le
    proprie richieste, elencate qui sotto con il loro stato. */
 var REQUEST_MAX_TITLES = 100;
+var REQUEST_ADD_STATUS_ORDER = ["da_vedere", "in_corso", "completato", "droppato"];
 var requestState = null;
 function freshRequestState() {
   return {
     titles: "", link: "", note: "", busy: false,
     error: "", notice: "", report: null,
-    items: null, loading: false, loadedFor: null
+    items: null, loading: false, loadedFor: null,
+    addChoiceKey: null, addBusyKey: null, addStatuses: {},
+    bulkAddBusy: false, bulkAddStatus: "da_vedere",
+    personalAttemptFor: null, personalLoadingFor: null
   };
 }
 function resetRequestState() {
@@ -5043,7 +5100,288 @@ function requestSubmitLabel(count) {
     ? "Invia " + count + " segnalazioni"
     : "Invia segnalazione";
 }
-function requestItemHTML(item) {
+function requestItemKey(item, index) {
+  return item && item.id !== null && item.id !== undefined
+    ? "id-" + item.id : "index-" + index;
+}
+function requestedCatalogAnime(item) {
+  return item && item.title ? matchImportedTitle([item.title]) : null;
+}
+function requestedAnimeExisting(cat, item) {
+  if (!cat) return null;
+  var existing = personalByCid(cat.cid);
+  if (existing) return existing;
+  var keys = {};
+  [cat.title, displayTitle(cat.title), cat.alias, item.title].forEach(function (title) {
+    importTitleVariants(title).forEach(function (key) { keys[key] = 1; });
+  });
+  for (var i = 0; i < personal.length; i++) {
+    if (personal[i].cid !== null) continue;
+    var hit = importTitleVariants(personal[i].title).some(function (key) {
+      return !!keys[key];
+    });
+    if (hit) return personal[i];
+  }
+  return null;
+}
+function addRequestedAnimeToList(index) {
+  var s = requestState;
+  var item = s.items && s.items[index];
+  if (!item || s.addBusyKey || s.bulkAddBusy) return;
+  var key = requestItemKey(item, index);
+  var cat = requestedCatalogAnime(item);
+  if (!sb || !currentUser) {
+    s.error = "Accedi di nuovo prima di aggiungere l'anime alla tua lista.";
+    refreshRequestCard();
+    return;
+  }
+  if (!cat) {
+    s.error = "Questo anime risulta aggiunto, ma non lo trovo ancora " +
+      "nell'enciclopedia di questa versione del sito. Ricarica la pagina " +
+      "e riprova tra poco.";
+    refreshRequestCard();
+    return;
+  }
+  if (requestedAnimeExisting(cat, item)) {
+    s.addChoiceKey = null;
+    s.notice = "«" + displayTitle(cat.title) + "» è già nella tua lista.";
+    refreshRequestCard();
+    return;
+  }
+  var status = s.addStatuses[key] || "da_vedere";
+  if (!STATUS_META[status]) status = "da_vedere";
+  var userId = currentUser.id;
+  var entry = {
+    id: nextId++, cid: cat.cid, title: cat.title, hue: cat.hue,
+    total: cat.total, status: status, score: null, episodes: 0
+  };
+  s.addBusyKey = key;
+  s.error = "";
+  s.notice = "";
+  refreshRequestCard();
+  sb.from("user_anime").upsert({
+    user_id: userId, anime_title: entry.title, status: entry.status,
+    episodes_watched: entry.episodes, score: entry.score,
+    updated_at: new Date().toISOString()
+  }, { onConflict: "user_id,anime_title" }).then(function (res) {
+    if (!currentUser || currentUser.id !== userId) return;
+    s.addBusyKey = null;
+    if (res.error) {
+      s.error = "Non sono riuscito ad aggiungere «" +
+        displayTitle(cat.title) + "» alla tua lista: " +
+        friendlyAuthError(res.error);
+      refreshRequestCard();
+      return;
+    }
+    if (!requestedAnimeExisting(cat, item)) personal.push(entry);
+    s.addChoiceKey = null;
+    s.notice = "«" + displayTitle(cat.title) +
+      "» è stato aggiunto alla tua lista come " +
+      STATUS_META[status].label + ".";
+    refreshRequestCard();
+    toast("Aggiunto alla tua lista");
+  }).catch(function (err) {
+    if (!currentUser || currentUser.id !== userId) return;
+    s.addBusyKey = null;
+    s.error = "Non sono riuscito ad aggiungere «" +
+      displayTitle(cat.title) + "» alla tua lista: " +
+      friendlyAuthError(err);
+    refreshRequestCard();
+  });
+}
+function requestedBulkCandidates() {
+  var eligible = [];
+  var skippedExisting = 0;
+  var skippedMissing = 0;
+  var skippedDuplicates = 0;
+  var seenCatalog = {};
+  (requestState.items || []).forEach(function (item, index) {
+    if (requestStatusMeta(item.status).cls !== "added") return;
+    var cat = requestedCatalogAnime(item);
+    if (!cat) {
+      skippedMissing++;
+      return;
+    }
+    var catalogKey = cat.cid !== null && cat.cid !== undefined
+      ? "cid-" + cat.cid : "title-" + cat.title;
+    if (seenCatalog[catalogKey]) {
+      skippedDuplicates++;
+      return;
+    }
+    seenCatalog[catalogKey] = 1;
+    if (requestedAnimeExisting(cat, item)) {
+      skippedExisting++;
+      return;
+    }
+    eligible.push({ item: item, index: index, cat: cat });
+  });
+  return {
+    eligible: eligible,
+    skippedExisting: skippedExisting,
+    skippedMissing: skippedMissing,
+    skippedDuplicates: skippedDuplicates
+  };
+}
+function requestBulkAddHTML() {
+  var s = requestState;
+  if (!currentUser || listLoadedFor !== currentUser.id || !s.items) return "";
+  var candidates = requestedBulkCandidates();
+  if (candidates.eligible.length < 2 && !s.bulkAddBusy) return "";
+  var chosen = STATUS_META[s.bulkAddStatus] ? s.bulkAddStatus : "da_vedere";
+  var options = REQUEST_ADD_STATUS_ORDER.map(function (status) {
+    return '<option value="' + status + '"' +
+      (status === chosen ? " selected" : "") + ">" +
+      STATUS_META[status].label + "</option>";
+  }).join("");
+  var count = candidates.eligible.length;
+  return '<div class="request-bulk-add">' +
+    "<p><strong>Hai " + count + " anime richiesti già aggiunti " +
+    "all'enciclopedia e non ancora nella tua lista.</strong> " +
+    "Puoi aggiungerli tutti in una volta scegliendo lo stesso stato " +
+    "per tutti, oppure continuare ad aggiungerli uno alla volta " +
+    "qui sotto.</p>" +
+    '<div class="request-bulk-add-controls">' +
+      '<label for="requestBulkAddStatus">Stato per tutti' +
+        '<select id="requestBulkAddStatus" data-request-bulk-add-status' +
+          (s.bulkAddBusy || s.addBusyKey ? " disabled" : "") + ">" +
+          options + "</select></label>" +
+      '<button type="button" class="btn-grad" data-request-bulk-add' +
+        (s.bulkAddBusy || s.addBusyKey || !count ? " disabled" : "") + ">" +
+        icon("plus", 16) +
+        (s.bulkAddBusy
+          ? "Aggiungo tutti…"
+          : "Aggiungi tutti alla mia lista (" + count + ")") +
+      "</button></div></div>";
+}
+function requestBulkSkippedText(candidates, raceSkipped) {
+  var parts = [];
+  var existing = candidates.skippedExisting + (raceSkipped || 0);
+  if (existing)
+    parts.push(existing === 1
+      ? "1 era già nella tua lista"
+      : existing + " erano già nella tua lista");
+  if (candidates.skippedMissing)
+    parts.push(candidates.skippedMissing === 1
+      ? "1 non compare ancora nell'enciclopedia di questa versione del sito"
+      : candidates.skippedMissing +
+        " non compaiono ancora nell'enciclopedia di questa versione del sito");
+  if (candidates.skippedDuplicates)
+    parts.push(candidates.skippedDuplicates === 1
+      ? "1 era un doppione tra le richieste"
+      : candidates.skippedDuplicates + " erano doppioni tra le richieste");
+  return parts.length ? " Saltati: " + parts.join("; ") + "." : "";
+}
+function addAllRequestedAnimeToList() {
+  var s = requestState;
+  if (s.bulkAddBusy || s.addBusyKey) return;
+  if (!sb || !currentUser) {
+    s.error = "Accedi di nuovo prima di aggiungere gli anime alla tua lista.";
+    refreshRequestCard();
+    return;
+  }
+  if (listLoadedFor !== currentUser.id) {
+    s.error = "Sto ancora controllando la tua lista: aspetta un attimo e riprova.";
+    refreshRequestCard();
+    return;
+  }
+  var status = STATUS_META[s.bulkAddStatus] ? s.bulkAddStatus : "da_vedere";
+  var candidates = requestedBulkCandidates();
+  if (!candidates.eligible.length) {
+    s.notice = "Non c'è nessun anime richiesto da aggiungere." +
+      requestBulkSkippedText(candidates, 0);
+    refreshRequestCard();
+    return;
+  }
+  var userId = currentUser.id;
+  var now = new Date().toISOString();
+  var planned = candidates.eligible.map(function (candidate) {
+    return {
+      candidate: candidate,
+      entry: {
+        id: nextId++, cid: candidate.cat.cid, title: candidate.cat.title,
+        hue: candidate.cat.hue, total: candidate.cat.total,
+        status: status, score: null, episodes: 0
+      },
+      row: {
+        user_id: userId, anime_title: candidate.cat.title, status: status,
+        episodes_watched: 0, score: null, updated_at: now
+      }
+    };
+  });
+  var insertedTitles = {};
+  var insertedCount = 0;
+  s.bulkAddBusy = true;
+  s.addChoiceKey = null;
+  s.error = "";
+  s.notice = "";
+  refreshRequestCard();
+  var chain = Promise.resolve();
+  for (var i = 0; i < planned.length; i += 100) {
+    (function (chunk) {
+      chain = chain.then(function () {
+        return sb.from("user_anime").upsert(
+          chunk.map(function (plannedItem) { return plannedItem.row; }),
+          { onConflict: "user_id,anime_title", ignoreDuplicates: true }
+        ).select("anime_title").then(function (res) {
+          if (res.error) throw res.error;
+          if (Array.isArray(res.data)) {
+            res.data.forEach(function (row) {
+              if (row && row.anime_title && !insertedTitles[row.anime_title]) {
+                insertedTitles[row.anime_title] = 1;
+                insertedCount++;
+              }
+            });
+          } else {
+            chunk.forEach(function (plannedItem) {
+              if (!insertedTitles[plannedItem.entry.title]) {
+                insertedTitles[plannedItem.entry.title] = 1;
+                insertedCount++;
+              }
+            });
+          }
+        });
+      });
+    })(planned.slice(i, i + 100));
+  }
+  function applyInsertedToPersonal() {
+    planned.forEach(function (plannedItem) {
+      if (!insertedTitles[plannedItem.entry.title]) return;
+      if (!requestedAnimeExisting(plannedItem.candidate.cat,
+          plannedItem.candidate.item))
+        personal.push(plannedItem.entry);
+    });
+  }
+  chain.then(function () {
+    if (!currentUser || currentUser.id !== userId) return;
+    applyInsertedToPersonal();
+    s.bulkAddBusy = false;
+    var raceSkipped = Math.max(0, planned.length - insertedCount);
+    s.notice = (insertedCount === 1
+      ? "Aggiunto 1 anime alla tua lista come "
+      : "Aggiunti " + insertedCount + " anime alla tua lista come ") +
+      STATUS_META[status].label + "." +
+      requestBulkSkippedText(candidates, raceSkipped);
+    refreshRequestCard();
+    toast(insertedCount === 1
+      ? "Aggiunto alla tua lista"
+      : "Aggiunti " + insertedCount + " anime alla tua lista");
+  }).catch(function (err) {
+    if (!currentUser || currentUser.id !== userId) return;
+    applyInsertedToPersonal();
+    s.bulkAddBusy = false;
+    s.error = "Non sono riuscito ad aggiungere tutti gli anime richiesti: " +
+      friendlyAuthError(err) +
+      (insertedCount
+        ? " Nel frattempo " +
+          (insertedCount === 1
+            ? "1 anime è stato aggiunto"
+            : insertedCount + " anime sono stati aggiunti") +
+          " alla tua lista; puoi riprovare per gli altri."
+        : " Puoi riprovare tra poco.");
+    refreshRequestCard();
+  });
+}
+function requestItemHTML(item, index) {
   var meta = requestStatusMeta(item.status);
   var date = "";
   if (item.created_at) {
@@ -5067,7 +5405,61 @@ function requestItemHTML(item) {
         "</p>"
       : "") +
     (item.note ? '<p class="request-item-note">' + esc(item.note) + "</p>" : "") +
+    requestItemActionHTML(item, index, meta) +
     "</li>";
+}
+function requestItemActionHTML(item, index, meta) {
+  if (!meta || meta.cls !== "added") return "";
+  var cat = requestedCatalogAnime(item);
+  if (!cat) {
+    return '<p class="request-add-note">La richiesta è segnata come ' +
+      "aggiunta, ma questo anime non compare ancora nell'enciclopedia " +
+      "di questa versione del sito. Ricarica la pagina e riprova tra poco.</p>";
+  }
+  if (!currentUser || listLoadedFor !== currentUser.id) {
+    if (currentUser && requestState.personalAttemptFor === currentUser.id &&
+        requestState.personalLoadingFor !== currentUser.id) {
+      return '<div class="request-add"><p class="request-add-note" ' +
+        'style="margin-top:0">Non riesco a controllare la tua lista in ' +
+        'questo momento.</p><button type="button" class="btn-ghost" ' +
+        'data-request-retry-list>Riprova</button></div>';
+    }
+    return '<p class="request-add-note">Controllo la tua lista, un attimo…</p>';
+  }
+  var existing = requestedAnimeExisting(cat, item);
+  if (existing) {
+    var statusLabel = STATUS_META[existing.status]
+      ? STATUS_META[existing.status].label : existing.status;
+    return '<span class="request-in-list">' + icon("check", 15) +
+      "Già nella tua lista" +
+      (statusLabel ? " · " + esc(statusLabel) : "") + "</span>";
+  }
+  var key = requestItemKey(item, index);
+  var busy = requestState.addBusyKey === key || requestState.bulkAddBusy;
+  if (requestState.addChoiceKey !== key) {
+    return '<div class="request-add"><button type="button" ' +
+      'class="btn-grad request-add-btn" data-request-add-open="' + index + '"' +
+      (requestState.addBusyKey || requestState.bulkAddBusy ? " disabled" : "") + ">" +
+      icon("plus", 16) + "Aggiungi alla mia lista</button></div>";
+  }
+  var chosen = requestState.addStatuses[key] || "da_vedere";
+  var options = REQUEST_ADD_STATUS_ORDER.map(function (status) {
+    return '<option value="' + status + '"' +
+      (status === chosen ? " selected" : "") + ">" +
+      STATUS_META[status].label + "</option>";
+  }).join("");
+  return '<div class="request-add-choice">' +
+    '<label for="requestAddStatus-' + index + '">Stato nella tua lista' +
+      '<select id="requestAddStatus-' + index + '" ' +
+        'data-request-add-status="' + index + '"' +
+        (busy ? " disabled" : "") + ">" + options + "</select></label>" +
+    '<button type="button" class="btn-grad" ' +
+      'data-request-add-confirm="' + index + '"' +
+      (busy ? " disabled" : "") + ">" +
+      (busy ? "Aggiungo…" : "Aggiungi con questo stato") + "</button>" +
+    '<button type="button" class="btn-ghost" ' +
+      'data-request-add-cancel="' + index + '"' +
+      (busy ? " disabled" : "") + ">Annulla</button></div>";
 }
 function requestCardInnerHTML() {
   var s = requestState;
@@ -5075,7 +5467,10 @@ function requestCardInnerHTML() {
   if (s.loading && !s.items) {
     mine = '<p class="request-empty">Carico le tue richieste…</p>';
   } else if (s.items && s.items.length) {
-    mine = '<ul class="request-list">' + s.items.map(requestItemHTML).join("") + "</ul>";
+    mine = requestBulkAddHTML() +
+      '<ul class="request-list">' + s.items.map(function (item, index) {
+      return requestItemHTML(item, index);
+    }).join("") + "</ul>";
   } else {
     mine = '<p class="request-empty">Non hai ancora segnalato nessun anime. ' +
       "Quando lo fai, le richieste compaiono qui con il loro stato.</p>";
@@ -5084,7 +5479,10 @@ function requestCardInnerHTML() {
   return "<h2>" + icon("bulb", 20) + "Segnala anime mancanti</h2>" +
     "<p>Non trovi uno o più anime nell'enciclopedia? Segnalali qui, " +
     "anche 10 o 100 in una volta: li aggiungiamo noi con scheda e " +
-    "cover, così resta tutto in ordine e senza doppioni.</p>" +
+    "cover, così resta tutto in ordine e senza doppioni. Quando una " +
+    "richiesta risulta aggiunta, qui sotto trovi il pulsante per " +
+    "mettere l'anime nella tua lista scegliendo lo stato; se sono " +
+    "più di uno, puoi anche aggiungerli tutti in una volta.</p>" +
     (s.error ? '<p class="auth-msg err" role="alert">' + esc(s.error) + "</p>" : "") +
     (s.notice ? '<p class="auth-msg ok" role="status">' + esc(s.notice) + "</p>" : "") +
     requestReportHTML(s.report) +
@@ -5159,6 +5557,77 @@ function bindRequestCard() {
     if (note) s.note = note.value;
     if (!s.busy) submitAnimeRequest();
   });
+  Array.prototype.forEach.call(
+    document.querySelectorAll("[data-request-add-open]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var index = Number(btn.getAttribute("data-request-add-open"));
+        var item = s.items && s.items[index];
+        if (!item || s.addBusyKey || s.bulkAddBusy) return;
+        var key = requestItemKey(item, index);
+        s.addChoiceKey = key;
+        if (!s.addStatuses[key]) s.addStatuses[key] = "da_vedere";
+        s.error = "";
+        refreshRequestCard();
+        var select = document.getElementById("requestAddStatus-" + index);
+        if (select) select.focus();
+      });
+    });
+  Array.prototype.forEach.call(
+    document.querySelectorAll("[data-request-add-status]"), function (select) {
+      select.addEventListener("change", function () {
+        var index = Number(select.getAttribute("data-request-add-status"));
+        var item = s.items && s.items[index];
+        if (item) s.addStatuses[requestItemKey(item, index)] = select.value;
+      });
+    });
+  Array.prototype.forEach.call(
+    document.querySelectorAll("[data-request-add-cancel]"), function (btn) {
+      btn.addEventListener("click", function () {
+        if (s.addBusyKey || s.bulkAddBusy) return;
+        s.addChoiceKey = null;
+        refreshRequestCard();
+      });
+    });
+  Array.prototype.forEach.call(
+    document.querySelectorAll("[data-request-add-confirm]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var index = Number(btn.getAttribute("data-request-add-confirm"));
+        var item = s.items && s.items[index];
+        var select = document.getElementById("requestAddStatus-" + index);
+        if (item && select)
+          s.addStatuses[requestItemKey(item, index)] = select.value;
+        addRequestedAnimeToList(index);
+      });
+    });
+  var bulkStatus = document.querySelector("[data-request-bulk-add-status]");
+  if (bulkStatus) bulkStatus.addEventListener("change", function () {
+    if (STATUS_META[bulkStatus.value]) s.bulkAddStatus = bulkStatus.value;
+  });
+  var bulkButton = document.querySelector("[data-request-bulk-add]");
+  if (bulkButton) bulkButton.addEventListener("click", function () {
+    if (bulkStatus && STATUS_META[bulkStatus.value])
+      s.bulkAddStatus = bulkStatus.value;
+    addAllRequestedAnimeToList();
+  });
+  Array.prototype.forEach.call(
+    document.querySelectorAll("[data-request-retry-list]"), function (btn) {
+      btn.addEventListener("click", function () {
+        s.personalAttemptFor = null;
+        refreshRequestCard();
+      });
+    });
+  if (currentUser && listLoadedFor !== currentUser.id &&
+      s.personalAttemptFor !== currentUser.id) {
+    var personalUserId = currentUser.id;
+    s.personalAttemptFor = personalUserId;
+    s.personalLoadingFor = personalUserId;
+    loadPersonalFromDb().then(function () {
+      if (s.personalLoadingFor === personalUserId)
+        s.personalLoadingFor = null;
+      if (currentUser && currentUser.id === personalUserId)
+        refreshRequestCard();
+    });
+  }
   loadMyRequests();
 }
 /* ---------- Pannello admin richieste ----------
@@ -5943,7 +6412,8 @@ function icon(name, size) {
     shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
     layers: '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
     download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
-    bulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>'
+    bulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+    sliders: '<line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/>'
   };
   return '<svg aria-hidden="true" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + paths[name] + "</svg>";
 }
@@ -6181,6 +6651,10 @@ function encCardHTML(item) {
       '<span class="chev">' + icon("chevron", 20) + "</span>" +
     "</button></li>";
 }
+function encyclopediaActiveFilterCount() {
+  return [genreFilter, yearFilter, pubStatusFilter, typeFilter].filter(Boolean).length +
+    (encyclopediaSort !== "alfabetico_az" ? 1 : 0);
+}
 function renderEncResults() {
   var items = encyclopediaItems();
   var visible = encyclopediaVisible(items);
@@ -6193,6 +6667,18 @@ function renderEncResults() {
   if (countWrap) countWrap.hidden = !encyclopediaFiltered();
   var resetBtn = document.getElementById("encReset");
   if (resetBtn) resetBtn.hidden = !(encyclopediaFiltered() || encyclopediaSort !== "alfabetico_az");
+  var filterCount = document.getElementById("encFilterCount");
+  var activeFilters = encyclopediaActiveFilterCount();
+  if (filterCount) {
+    filterCount.textContent = activeFilters;
+    filterCount.hidden = activeFilters === 0;
+  }
+  var filterToggle = document.getElementById("encFilterToggle");
+  if (filterToggle) {
+    filterToggle.setAttribute("aria-label", activeFilters
+      ? "Mostra o nascondi i filtri, " + activeFilters + " attivi"
+      : "Mostra o nascondi i filtri");
+  }
   var box = document.getElementById("encResults");
   if (!box) return;
   var html = "";
@@ -6202,10 +6688,14 @@ function renderEncResults() {
         ? "Nessun titolo contiene «" + esc(searchQuery.trim()) + "» con questi filtri. Prova con un'altra parola o azzera tutto."
         : "Nessun anime con questi filtri. Prova a cambiarli o azzera tutto.") +
       '</p><div class="cta-row">' +
-      '<button type="button" class="btn-grad" data-request-missing>' +
-      icon("bulb", 16) + " Non lo trovi? Segnalalo</button>" +
       '<button type="button" class="btn-ghost" data-reset-filters>Azzera ricerca e filtri</button>' +
-      "</div></div>";
+      "</div></div>" +
+      /* Banner segnalazione: compare SOLO qui, con 0 risultati.
+         Se la ricerca trova anche un solo anime, non deve vedersi. */
+      '<div class="missing-cta"><p>Non lo trovi?' +
+      "<span>Segnala l'anime che manca: lo aggiungiamo noi all'enciclopedia.</span></p>" +
+      '<button type="button" class="btn-grad" data-request-missing>' +
+      icon("bulb", 16) + " Segnalalo</button></div>";
   } else {
     html = '<ul class="grid">' + visible.map(encCardHTML).join("") + "</ul>";
     if (encyclopediaFiltered()) {
@@ -6263,15 +6753,23 @@ function encyclopediaHTML() {
       '><span class="count" id="encCount"></span></p>' +
     '<div class="toolbar-sentinel" id="encToolbarSentinel" aria-hidden="true"></div>' +
     '<div class="toolbar">' +
-      '<div class="search-wrap"><span class="search-ico">' + icon("search", 19) + "</span>" +
-        '<input type="search" id="encSearch" inputmode="search" enterkeyhint="search" ' +
-          'autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" ' +
-          'aria-label="Cerca un anime nell\'enciclopedia" ' +
-          'placeholder="Cerca un anime… es. My Hero" value="' + esc(searchQuery) + '">' +
-        '<button type="button" class="search-clear" id="encClear" aria-label="Azzera ricerca"' +
-          (searchQuery ? "" : " hidden") + ">" + icon("x", 15) + "</button>" +
+      '<div class="toolbar-search-row">' +
+        '<div class="search-wrap"><span class="search-ico">' + icon("search", 19) + "</span>" +
+          '<input type="search" id="encSearch" inputmode="search" enterkeyhint="search" ' +
+            'autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" ' +
+            'aria-label="Cerca un anime nell\'enciclopedia" ' +
+            'placeholder="Cerca un anime… es. My Hero" value="' + esc(searchQuery) + '">' +
+          '<button type="button" class="search-clear" id="encClear" aria-label="Azzera ricerca"' +
+            (searchQuery ? "" : " hidden") + ">" + icon("x", 15) + "</button>" +
+        "</div>" +
+        '<button type="button" class="toolbar-filter-toggle" id="encFilterToggle" ' +
+          'aria-expanded="false" aria-controls="encFilterPanel" aria-label="Mostra o nascondi i filtri">' +
+          icon("sliders", 17) + "<span>Filtri</span>" +
+          '<span class="filter-count" id="encFilterCount"' +
+            (encyclopediaActiveFilterCount() ? "" : " hidden") + ">" +
+            encyclopediaActiveFilterCount() + "</span></button>" +
       "</div>" +
-      '<div class="selects">' +
+      '<div class="selects" id="encFilterPanel">' +
         '<div><label for="genreFilter">Generi</label>' +
           '<select id="genreFilter" aria-label="Filtra per genere">' + genreOptions + "</select></div>" +
         '<div><label for="yearFilter">Anno</label>' +
@@ -6287,10 +6785,6 @@ function encyclopediaHTML() {
         ((encyclopediaFiltered() || encyclopediaSort !== "alfabetico_az") ? "" : " hidden") + ">" +
         icon("x", 15) + "Azzera ricerca e filtri</button>" +
     "</div>" +
-    '<div class="missing-cta"><p>Non lo trovi?' +
-      "<span>Segnala l'anime che manca: lo aggiungiamo noi all'enciclopedia.</span></p>" +
-      '<button type="button" class="btn-grad" id="missingCtaBtn">' +
-      icon("bulb", 16) + " Segnalalo</button></div>" +
     '<div id="encResults"></div>';
 }
 var encToolbarScrollHandler = null;
@@ -6318,8 +6812,21 @@ function bindEncyclopedia() {
       var ae = document.activeElement;
       if (ae && ae.id === "encSearch") return;
       var stickyTop = parseFloat(window.getComputedStyle(toolbar).top) || 0;
-      toolbar.classList.toggle("is-stuck",
-        sentinel.getBoundingClientRect().top <= stickyTop + 1);
+      var stuck = sentinel.getBoundingClientRect().top <= stickyTop + 1;
+      toolbar.classList.toggle("is-stuck", stuck);
+      if (!stuck) {
+        /* Tornati in cima: filtri di nuovo visibili nella toolbar
+           normale e pannello compatto richiuso per la prossima discesa. */
+        toolbar.classList.remove("filters-open");
+        var toggle = document.getElementById("encFilterToggle");
+        if (toggle) toggle.setAttribute("aria-expanded", "false");
+      } else if (ae && toolbar.contains(ae) &&
+          ae.closest && ae.closest(".selects,.toolbar-reset")) {
+        /* Non nascondere un filtro mentre lo si sta usando da tastiera. */
+        toolbar.classList.add("filters-open");
+        var openToggle = document.getElementById("encFilterToggle");
+        if (openToggle) openToggle.setAttribute("aria-expanded", "true");
+      }
     };
     encToolbarScrollHandler = function () {
       if (!ticking) { ticking = true; window.requestAnimationFrame(updateStuck); }
@@ -6327,6 +6834,13 @@ function bindEncyclopedia() {
     window.addEventListener("scroll", encToolbarScrollHandler, { passive: true });
     window.addEventListener("resize", encToolbarScrollHandler);
     updateStuck();
+  }
+  var filterToggle = document.getElementById("encFilterToggle");
+  if (filterToggle && toolbar) {
+    filterToggle.addEventListener("click", function () {
+      var open = toolbar.classList.toggle("filters-open");
+      filterToggle.setAttribute("aria-expanded", String(open));
+    });
   }
   var search = document.getElementById("encSearch");
   var clear = document.getElementById("encClear");
@@ -6409,9 +6923,6 @@ function bindEncyclopedia() {
     renderEncResults();
   });
   document.getElementById("encReset").addEventListener("click", resetEncFilters);
-  document.getElementById("missingCtaBtn").addEventListener("click", function () {
-    goToRequestMissing(searchQuery);
-  });
   renderEncResults();
 }
 
