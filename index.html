@@ -751,6 +751,14 @@ li.list-card .card-open{height:auto;padding:0;padding-top:.25rem}
 .stat:nth-child(2) .lab{color:var(--stat2-lab)}
 .stat:nth-child(3) .lab{color:var(--stat3-lab)}
 .filters{display:flex;flex-wrap:wrap;gap:.5rem;padding-bottom:1.25rem}
+/* Ricerca in La mia lista: stessa toolbar dell'Enciclopedia (classe
+   .toolbar riusata: stesso aspetto, stessa barra sticky che si
+   compatta scorrendo), qui con la sola riga di ricerca. */
+.list-search-toolbar{margin-bottom:1rem}
+.list-count{padding-bottom:.75rem;text-align:center}
+.list-count[hidden]{display:none}
+.list-count .count{font-size:.875rem;font-weight:700;color:var(--dim)}
+#listResults,.list-search-toolbar{overflow-anchor:none}
 .chip{border-radius:999px;padding:.5rem 1rem;font-size:.875rem;font-weight:800;border:2px solid;
   background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .chip[data-filter="in_corso"]{border-color:var(--mint);color:var(--mint)}
@@ -3134,6 +3142,7 @@ var view = "enciclopedia";
 var selected = null; /* { cid: numero|null, pid: numero|null, from: "enciclopedia"|"lista" } */
 var filter = "in_corso";
 var searchQuery = "";
+var listSearchQuery = "";
 var genreFilter = "";
 var yearFilter = "";
 var pubStatusFilter = "";
@@ -7525,6 +7534,102 @@ function bindEncyclopedia() {
 }
 
 /* ---------- La mia lista ---------- */
+/* Ricerca nella lista personale: stessi titoli cercabili
+   dell'Enciclopedia (inglese mostrato, romaji, giapponese e alias
+   italiani/comuni tramite searchText), combinata col filtro per
+   stato scelto nelle chip. Gli anime aggiunti a mano si cercano col
+   titolo scritto dall'utente. */
+function listEntryAlias(entry) {
+  var cat = entry.cid !== null ? CATALOG[entry.cid - 1] : null;
+  if (cat && cat.title === entry.title) return cat.alias;
+  cat = catalogByTitle(entry.title);
+  return cat ? cat.alias : null;
+}
+function listStatusEntries() {
+  return filter === "tutti" ? personal
+    : personal.filter(function (p) { return p.status === filter; });
+}
+function listVisibleEntries() {
+  var q = normalizeSearch(listSearchQuery);
+  var entries = listStatusEntries();
+  if (!q) return entries;
+  return entries.filter(function (entry) {
+    return normalizeSearch(searchText(entry.title, listEntryAlias(entry))).indexOf(q) !== -1;
+  });
+}
+function listResultsHTML() {
+  if (personal.length === 0) {
+    return '<div class="empty"><div class="logo">' + amLogo("empty-list", theme === "dark" ? "light" : "dark") + "</div>" +
+      "<h3>La lista è vuota</h3>" +
+      "<p>Parti dall'enciclopedia: apri una scheda e aggiungi l'anime alla tua lista, oppure scrivi un titolo qui sotto. Poi segna episodi, stato e voto come vuoi.</p>" +
+      '<button type="button" class="btn-grad cta" id="emptyGoEnc">Esplora l\'enciclopedia</button></div>';
+  }
+  var visible = listVisibleEntries();
+  if (visible.length === 0) {
+    if (normalizeSearch(listSearchQuery)) {
+      return '<div class="msg-box"><h3>Nessun anime trovato nella tua lista</h3><p>' +
+        "Nessun titolo contiene «" + esc(listSearchQuery.trim()) + "»" +
+        (filter === "tutti" ? "" : " tra gli anime «" + STATUS_META[filter].label.toLowerCase() + "»") +
+        ". Prova con un'altra parola, cambia stato o azzera la ricerca.</p>" +
+        '<div class="cta-row"><button type="button" class="btn-ghost" data-clear-list-search>' +
+        "Azzera ricerca</button></div></div>";
+    }
+    return '<p class="msg-box" style="color:var(--dim)">Nessun anime «' +
+      (filter === "tutti" ? "in lista" : STATUS_META[filter].label.toLowerCase()) +
+      '» per ora. Tocca un anime in un\'altra lista per spostarlo qui.</p>';
+  }
+  return '<ul class="grid">' + visible.map(function (entry) {
+    var key = entry.cid !== null ? "c" + entry.cid : "p" + entry.id;
+    return '<li class="card list-card" style="--hue:' + entry.hue + '">' +
+      '<button type="button" class="card-open" data-open="' + key +
+        '" aria-label="Apri la scheda di ' + esc(displayTitle(entry.title)) + '">' +
+        tileHTML(entry, false) +
+        '<span class="card-body"><span class="card-title">' + esc(displayTitle(entry.title)) + "</span>" +
+        '<span class="card-meta">' + statusPill(entry.status) +
+          (entry.score !== null
+            ? '<span class="score-badge">' + STAR(14) + formatScore(entry.score) + "</span>"
+            : '<span class="noscore">Senza voto</span>') +
+          '<span class="scheda-link">' + icon("book", 12) + "Scheda" + icon("chevron", 12) + "</span>" +
+        "</span></span></button>" +
+      '<div class="ep-zone">' + episodeControlHTML(entry, "card") + "</div></li>";
+  }).join("") + "</ul>";
+}
+/* Aggiorna solo risultati e conteggio, senza ricostruire la pagina:
+   focus e cursore restano nel campo di ricerca, come in Enciclopedia.
+   Il conteggio compare solo cercando (a riposo c'è già «N in lista»). */
+function renderListResults() {
+  var box = document.getElementById("listResults");
+  if (!box) return;
+  var searching = normalizeSearch(listSearchQuery) !== "";
+  var countWrap = document.getElementById("listCountWrap");
+  var countEl = document.getElementById("listCount");
+  if (countWrap) countWrap.hidden = !searching;
+  if (countEl && searching) {
+    countEl.textContent = listVisibleEntries().length + " di " +
+      listStatusEntries().length + " anime" +
+      (filter === "tutti" ? " in lista" : " «" + STATUS_META[filter].label.toLowerCase() + "»");
+  }
+  box.innerHTML = listResultsHTML();
+  bindListResults(box);
+}
+function bindListResults(root) {
+  Array.prototype.forEach.call(root.querySelectorAll("[data-open]"), function (btn) {
+    btn.addEventListener("click", function () { openItem(btn.getAttribute("data-open"), "lista"); });
+  });
+  Array.prototype.forEach.call(root.querySelectorAll("[data-clear-list-search]"), function (btn) {
+    btn.addEventListener("click", function () {
+      listSearchQuery = "";
+      var search = document.getElementById("listSearch");
+      var clear = document.getElementById("listClear");
+      if (search) { search.value = ""; search.focus({ preventScroll: true }); }
+      if (clear) clear.hidden = true;
+      renderListResults();
+    });
+  });
+  var goEnc = root.querySelector("#emptyGoEnc");
+  if (goEnc) goEnc.addEventListener("click", function () { goToView("enciclopedia"); });
+  bindEpisodeControls(root);
+}
 function listHTML() {
   if (!isLoggedIn()) {
     return '<div class="section-head" style="padding-bottom:.75rem"><h2>La mia lista</h2></div>' +
@@ -7551,8 +7656,6 @@ function listHTML() {
     return '<button type="button" class="chip" data-filter="' + f.key + '" aria-pressed="' +
       (filter === f.key) + '">' + f.label + " · " + count + "</button>";
   }).join("");
-  var visible = filter === "tutti" ? personal
-    : personal.filter(function (p) { return p.status === filter; });
 
   var html = '<div class="section-head" style="padding-bottom:.75rem"><h2>I tuoi anime</h2>' +
       '<span class="count">' + personal.length + " in lista</span></div>" +
@@ -7568,32 +7671,29 @@ function listHTML() {
       '<nav class="filters" aria-label="Filtra per stato">' + chips + "</nav>" +
     "</div>";
 
-  if (personal.length === 0) {
-    html += '<div class="empty"><div class="logo">' + amLogo("empty-list", theme === "dark" ? "light" : "dark") + "</div>" +
-      "<h3>La lista è vuota</h3>" +
-      "<p>Parti dall'enciclopedia: apri una scheda e aggiungi l'anime alla tua lista, oppure scrivi un titolo qui sotto. Poi segna episodi, stato e voto come vuoi.</p>" +
-      '<button type="button" class="btn-grad cta" id="emptyGoEnc">Esplora l\'enciclopedia</button></div>';
-  } else if (visible.length === 0) {
-    html += '<p class="msg-box" style="color:var(--dim)">Nessun anime «' +
-      (filter === "tutti" ? "in lista" : STATUS_META[filter].label.toLowerCase()) +
-      '» per ora. Tocca un anime in un\'altra lista per spostarlo qui.</p>';
-  } else {
-    html += '<ul class="grid">' + visible.map(function (entry) {
-      var key = entry.cid !== null ? "c" + entry.cid : "p" + entry.id;
-      return '<li class="card list-card" style="--hue:' + entry.hue + '">' +
-        '<button type="button" class="card-open" data-open="' + key +
-          '" aria-label="Apri la scheda di ' + esc(displayTitle(entry.title)) + '">' +
-          tileHTML(entry, false) +
-          '<span class="card-body"><span class="card-title">' + esc(displayTitle(entry.title)) + "</span>" +
-          '<span class="card-meta">' + statusPill(entry.status) +
-            (entry.score !== null
-              ? '<span class="score-badge">' + STAR(14) + formatScore(entry.score) + "</span>"
-              : '<span class="noscore">Senza voto</span>') +
-            '<span class="scheda-link">' + icon("book", 12) + "Scheda" + icon("chevron", 12) + "</span>" +
-          "</span></span></button>" +
-        '<div class="ep-zone">' + episodeControlHTML(entry, "card") + "</div></li>";
-    }).join("") + "</ul>";
+  if (personal.length > 0) {
+    /* Barra di ricerca identica a quella dell'Enciclopedia: stessa
+       toolbar, stessa X grande, resta agganciata in alto scorrendo
+       (sentinel + .is-stuck in bindList) e si compatta. Lavora insieme
+       ai filtri per stato qui sopra. */
+    html += '<div class="toolbar-sentinel" id="listToolbarSentinel" aria-hidden="true"></div>' +
+      '<div class="toolbar list-search-toolbar">' +
+        '<div class="toolbar-search-row">' +
+          '<div class="search-wrap"><span class="search-ico">' + icon("search", 19) + "</span>" +
+            '<input type="search" id="listSearch" inputmode="search" enterkeyhint="search" ' +
+              'autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" ' +
+              'aria-label="Cerca un anime nella tua lista" ' +
+              'placeholder="Cerca nella tua lista… es. My Hero" value="' + esc(listSearchQuery) + '">' +
+            '<button type="button" class="search-clear" id="listClear" aria-label="Azzera ricerca"' +
+              (listSearchQuery ? "" : " hidden") + ">" + icon("x", 15) + "</button>" +
+          "</div>" +
+        "</div>" +
+      "</div>" +
+      '<p class="list-count" id="listCountWrap" aria-live="polite"' +
+        (normalizeSearch(listSearchQuery) ? "" : " hidden") +
+        '><span class="count" id="listCount"></span></p>';
   }
+  html += '<div id="listResults">' + listResultsHTML() + "</div>";
 
   html += '<section class="addwrap" aria-label="Aggiungi un anime">';
   if (!showAdd) {
@@ -7616,6 +7716,7 @@ function listHTML() {
   }
   return html + "</section>";
 }
+var listToolbarScrollHandler = null;
 function bindList() {
   Array.prototype.forEach.call(document.querySelectorAll("[data-auth-open]"), function (btn) {
     btn.addEventListener("click", function () { openLogin(btn.getAttribute("data-auth-open")); });
@@ -7626,12 +7727,89 @@ function bindList() {
       render(false);
     });
   });
-  Array.prototype.forEach.call(document.querySelectorAll("[data-open]"), function (btn) {
-    btn.addEventListener("click", function () { openItem(btn.getAttribute("data-open"), "lista"); });
-  });
-  bindEpisodeControls(document.getElementById("view"));
-  var goEnc = document.getElementById("emptyGoEnc");
-  if (goEnc) goEnc.addEventListener("click", function () { goToView("enciclopedia"); });
+  /* Barra sticky identica all'Enciclopedia: sentinel sopra la
+     toolbar, .is-stuck quando supera il punto di aggancio letto dal
+     CSS, handler unico rimosso a ogni re-render. Mentre si scrive
+     (tastiera aperta) non si compatta/espande, per non far saltare
+     lo schermo; si riallinea uscendo dal campo. */
+  var toolbar = document.querySelector(".list-search-toolbar");
+  var sentinel = document.getElementById("listToolbarSentinel");
+  if (listToolbarScrollHandler) {
+    window.removeEventListener("scroll", listToolbarScrollHandler);
+    window.removeEventListener("resize", listToolbarScrollHandler);
+    listToolbarScrollHandler = null;
+  }
+  if (toolbar && sentinel) {
+    var ticking = false;
+    var updateStuck = function () {
+      ticking = false;
+      if (!document.body.contains(toolbar)) return;
+      var ae = document.activeElement;
+      if (ae && ae.id === "listSearch") return;
+      var stickyTop = parseFloat(window.getComputedStyle(toolbar).top) || 0;
+      toolbar.classList.toggle("is-stuck",
+        sentinel.getBoundingClientRect().top <= stickyTop + 1);
+    };
+    listToolbarScrollHandler = function () {
+      if (!ticking) { ticking = true; window.requestAnimationFrame(updateStuck); }
+    };
+    window.addEventListener("scroll", listToolbarScrollHandler, { passive: true });
+    window.addEventListener("resize", listToolbarScrollHandler);
+    updateStuck();
+  }
+  /* Ricerca con debounce e X immediata, come in Enciclopedia: la X
+     compare subito, i risultati si aggiornano dopo 140ms di pausa e
+     il re-render tocca solo #listResults, cosi focus e cursore nel
+     campo non si perdono mai. */
+  var search = document.getElementById("listSearch");
+  var clear = document.getElementById("listClear");
+  if (search && clear) {
+    var searchTimer = null;
+    var cancelPendingSearch = function () {
+      if (searchTimer !== null) { clearTimeout(searchTimer); searchTimer = null; }
+    };
+    var scheduleSearchRender = function () {
+      cancelPendingSearch();
+      searchTimer = setTimeout(function () {
+        searchTimer = null;
+        if (document.body.contains(search)) renderListResults();
+      }, 140);
+    };
+    search.addEventListener("input", function () {
+      listSearchQuery = search.value;
+      clear.hidden = !listSearchQuery;
+      scheduleSearchRender();
+    });
+    search.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); cancelPendingSearch(); renderListResults(); search.blur(); }
+    });
+    search.addEventListener("blur", function (e) {
+      var rt = e.relatedTarget;
+      var toResults = rt && rt.closest && rt.closest("#listResults");
+      cancelPendingSearch();
+      if (!toResults) renderListResults();
+      if (listToolbarScrollHandler) setTimeout(listToolbarScrollHandler, 350);
+    });
+    var clearHandledAt = 0;
+    var doClearSearch = function () {
+      cancelPendingSearch();
+      listSearchQuery = "";
+      search.value = "";
+      clear.hidden = true;
+      renderListResults();
+      search.focus({ preventScroll: true });
+    };
+    clear.addEventListener("pointerdown", function (e) {
+      e.preventDefault();
+      clearHandledAt = Date.now();
+      doClearSearch();
+    });
+    clear.addEventListener("click", function () {
+      if (Date.now() - clearHandledAt < 700) return;
+      doClearSearch();
+    });
+  }
+  renderListResults();
   var showBtn = document.getElementById("showAddBtn");
   if (showBtn) showBtn.addEventListener("click", function () {
     showAdd = true;
@@ -7688,6 +7866,7 @@ function bindList() {
       }
       saveEntryToDb(personal[personal.length - 1]);
       showAdd = false;
+      listSearchQuery = "";
       filter = status;
       toast("Anime aggiunto e salvato");
       render(false);
