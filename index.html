@@ -1201,9 +1201,9 @@ main{position:relative;z-index:1}
    solo badge e tag, Correlati penultimi, Curiosita ultima; voto a menu a
    tendina 0-10 a passi di 0,5), con una sola differenza:
    la lista personale parte vuota, contatori a 0, nessun anime precaricato.
-   L'enciclopedia mostra 374 anime (288 importati da AniList, Clannad
-   e gli 85 titoli segnalati dagli amici dlvxtina e ottagamer, aggiunti
-   il 22 dic 2026) con i dati
+   L'enciclopedia mostra 445 anime (288 importati da AniList, Clannad,
+   gli 85 titoli segnalati dagli amici dlvxtina e ottagamer il 22 dic 2026
+   e i 71 titoli richiesti da Bartoch aggiunti il 24 dic 2026) con i dati
    base fattuali importati in blocco dalle fonti aperte (titoli
    giapponese/inglese, generi, anno, stagione, durata, studio, stato,
    fonte: vedi BASE_DATA), senza stati o voti personali.
@@ -1224,7 +1224,7 @@ main{position:relative;z-index:1}
    GraphQL con username pubblico, MyAnimeList via endpoint pubblico con
    ripiego sul file XML di export (.xml/.xml.gz) se il browser viene
    bloccato, e documento di testo (.txt o incolla, un titolo per riga).
-   Abbinamento ai 374 titoli su romaji/inglese/giapponese/sinonimi,
+   Abbinamento ai 445 titoli su romaji/inglese/giapponese/sinonimi,
    anteprima trovati/gia in lista/non trovati e conferma prima
    dell'upsert in blocco su user_anime: niente doppioni.
    "Segnala anime mancanti" in Account (fino a 100 titoli in una
@@ -1253,9 +1253,9 @@ var FILTERS = [
 var SCORES = [];
 for (var si = 0; si <= 20; si++) SCORES.push(si * 0.5);
 
-/* Enciclopedia pubblica: 374 anime, i 288 unici estratti da AniList
-   (Dynamo03), Clannad e gli 85 titoli segnalati dagli amici dlvxtina
-   e ottagamer (22 dic 2026), con titolo, totale episodi (null se non
+/* Enciclopedia pubblica: 445 anime, i 288 unici estratti da AniList
+   (Dynamo03), Clannad, gli 85 titoli segnalati dagli amici dlvxtina
+   e ottagamer (22 dic 2026) e i 71 richiesti da Bartoch (24 dic 2026), con titolo, totale episodi (null se non
    riportato) e tipo; gli altri dati base stanno in BASE_DATA.
    Nessuno stato o voto personale
    di Lorenzo entra in questa versione: la lista degli amici parte vuota.
@@ -1635,7 +1635,133 @@ var CATALOG_RAW = [
   ["Fairy Tail", 175, "TV"],
   ["Kamisama Hajimemashita", 13, "TV"],
   ["Oroka na Tenshi wa Akuma to Odoru", 12, "TV"],
-  ["Naruto", 220, "TV"]
+  ["Naruto", 220, "TV"],
+  ["Cowboy Bebop", 26, "TV"],
+  ["Tengen Toppa Gurren Lagann", 27, "TV"],
+  ["Howl no Ugoku Shiro", 1, "Movie"],
+  ["Kimitachi wa Dou Ikiru ka", 1, "Movie"],
+  ["Kurenai no Buta", 1, "Movie"],
+  ["Fullmetal Alchemist: Brotherhood", 64, "TV"],
+  ["86", 11, "TV"],
+  ["Inazuma Eleven", 127, "TV"],
+  ["Shinseiki Evangelion", 26, "TV"],
+  ["Mononoke Hime", 1, "Movie"],
+  ["JoJo no Kimyou na Bouken: Phantom Blood", 9, "TV"],
+  ["JoJo no Kimyou na Bouken: Battle Tendency", 17, "TV"],
+  ["JoJo no Kimyou na Bouken: Stardust Crusaders", 48, "TV"],
+  ["JoJo no Kimyou na Bouken: Diamond wa Kudakenai", 39, "TV"],
+  ["JoJo no Kimyou na Bouken: Ougon no Kaze", 39, "TV"],
+  ["JoJo no Kimyou na Bouken: Stone Ocean", 38, "ONA"],
+  ["JoJo no Kimyou na Bouken: Steel Ball Run", 24, "ONA"],
+  ["Hotaru no Haka", 1, "Movie"],
+  ["Kaze Tachinu", 1, "Movie"],
+  ["Hellsing Ultimate", 10, "OVA"],
+  ["Boku dake ga Inai Machi", 12, "TV"],
+  ["Boku no Kokoro no Yabai Yatsu", 12, "TV"],
+  ["ReLIFE", 13, "TV"],
+  ["Overlord", 13, "TV"],
+  ["Kaze no Tani no Nausicaä", 1, "Movie"],
+  ["Mimi wo Sumaseba", 1, "Movie"],
+  ["Natsu e no Tunnel, Sayonara no Deguchi", 1, "Movie"],
+  ["Gake no Ue no Ponyo", 1, "Movie"],
+  ["Saint Seiya", 114, "TV"],
+  ["Yu☆Gi☆Oh! Duel Monsters", 224, "TV"],
+  ["Yu☆Gi☆Oh! Duel Monsters GX", 180, "TV"],
+  ["Yu☆Gi☆Oh! 5D's", 154, "TV"],
+  ["Yu☆Gi☆Oh! Zexal", 73, "TV"],
+  ["One Punch Man", 12, "TV"],
+  ["Dororo", 24, "TV"],
+  ["Akira", 1, "Movie"],
+  ["Kanata no Astra", 12, "TV"],
+  ["Paprika", 1, "Movie"],
+  ["Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka", 13, "TV"],
+  ["Bakemonogatari", 15, "TV"],
+  ["Ao Haru Ride", 12, "TV"],
+  ["Sen to Chihiro no Kamikakushi", 1, "Movie"],
+  ["Koutetsujou no Kabaneri", 12, "TV"],
+  ["Golden Time", 24, "TV"],
+  ["Ao no Exorcist", 25, "TV"],
+  ["Killing Bites", 12, "TV"],
+  ["Akagami no Shirayuki-hime", 12, "TV"],
+  ["Ookami to Koushinryou", 13, "TV"],
+  ["Ookami to Koushinryou II", 12, "TV"],
+  ["Toaru Kagaku no Railgun", 24, "TV"],
+  ["Hikaru ga Shinda Natsu", 12, "TV"],
+  ["Satsuriku no Tenshi", 12, "TV"],
+  ["Nisekoi", 20, "TV"],
+  ["Goblin Slayer", 12, "TV"],
+  ["Kishibe Rohan wa Ugokanai", 4, "OVA"],
+  ["Plunderer", 24, "TV"],
+  ["Mahouka Koukou no Rettousei", 26, "TV"],
+  ["Tenkuu no Escaflowne", 26, "TV"],
+  ["Mirai Nikki", 26, "TV"],
+  ["Mazinkaiser", 7, "OVA"],
+  ["Ano Natsu de Matteru", 12, "TV"],
+  ["Another", 12, "TV"],
+  ["Mazinger Z", 92, "TV"],
+  ["Great Mazinger", 56, "TV"],
+  ["UFO Robo Grendizer", 74, "TV"],
+  ["Devilman: Tanjo-hen", 1, "OVA"],
+  ["Devilman: Crybaby", 10, "ONA"],
+  ["Megalo Box", 13, "TV"],
+  ["Megalo Box 2: Nomad", 13, "TV"],
+  ["Vampire Hunter D: Bloodlust", 1, "Movie"],
+  ["Monster", 74, "TV"],
+  ["Nisemonogatari", 11, "TV"],
+  ["Nekomonogatari: Kuro", 4, "TV"],
+  ["Monogatari Series: Second Season", 26, "TV"],
+  ["Hanamonogatari", 5, "TV"],
+  ["Tsukimonogatari", 4, "TV"],
+  ["Owarimonogatari", 12, "TV"],
+  ["Koyomimonogatari", 12, "ONA"],
+  ["Kizumonogatari I: Tekketsu-hen", 1, "Movie"],
+  ["Kizumonogatari II: Nekketsu-hen", 1, "Movie"],
+  ["Kizumonogatari III: Reiketsu-hen", 1, "Movie"],
+  ["Owarimonogatari 2nd Season", 7, "TV"],
+  ["Zoku Owarimonogatari", 6, "OVA"],
+  ["Monogatari Series: Off & Monster Season", 14, "ONA"],
+  ["Overlord II", 13, "TV"],
+  ["Overlord III", 13, "TV"],
+  ["Overlord IV", 13, "TV"],
+  ["One Punch Man 2nd Season", 12, "TV"],
+  ["One Punch Man 3rd Season", 12, "TV"],
+  ["Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka II", 12, "TV"],
+  ["Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka III", 12, "TV"],
+  ["Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka IV", 11, "TV"],
+  ["Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka IV Part 2", 11, "TV"],
+  ["Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka V", 15, "TV"],
+  ["Ao no Exorcist: Kyoto Fujouou-hen", 12, "TV"],
+  ["Ao no Exorcist: Shimane Illuminati-hen", 12, "TV"],
+  ["Ao no Exorcist: Yuki no Hate-hen", 12, "TV"],
+  ["Ao no Exorcist: Yosuga-hen", 12, "TV"],
+  ["Toaru Kagaku no Railgun S", 24, "TV"],
+  ["Toaru Kagaku no Railgun T", 25, "TV"],
+  ["Mahouka Koukou no Rettousei: Raihousha-hen", 13, "TV"],
+  ["Mahouka Koukou no Rettousei 3rd Season", 13, "TV"],
+  ["86 Part 2", 12, "TV"],
+  ["Goblin Slayer II", 12, "TV"],
+  ["Nisekoi:", 12, "TV"],
+  ["Akagami no Shirayuki-hime 2nd Season", 12, "TV"],
+  ["Boku no Kokoro no Yabai Yatsu 2nd Season", 13, "TV"],
+  ["ReLIFE: Kanketsu-hen", 4, "OVA"],
+  ["Ookami to Koushinryou: Merchant Meets the Wise Wolf", 25, "TV"],
+  ["Inazuma Eleven GO", 47, "TV"],
+  ["Inazuma Eleven GO: Chrono Stone", 51, "TV"],
+  ["Inazuma Eleven GO: Galaxy", 43, "TV"],
+  ["Inazuma Eleven: Ares no Tenbin", 26, "TV"],
+  ["Inazuma Eleven: Orion no Kokuin", 49, "TV"],
+  ["Yu☆Gi☆Oh! Zexal II", 73, "TV"],
+  ["Yu☆Gi☆Oh! Arc-V", 148, "TV"],
+  ["Yu☆Gi☆Oh! VRAINS", 120, "TV"],
+  ["Yu☆Gi☆Oh! Sevens", 92, "TV"],
+  ["Yu☆Gi☆Oh! Go Rush!!", 151, "TV"],
+  ["Saint Seiya Omega", 97, "TV"],
+  ["Saint Seiya: Soul of Gold", 13, "ONA"],
+  ["Saint Seiya: Saintia Shou", 10, "ONA"],
+  ["Evangelion: 1.0 You Are (Not) Alone", 1, "Movie"],
+  ["Evangelion: 2.0 You Can (Not) Advance", 1, "Movie"],
+  ["Evangelion: 3.0 You Can (Not) Redo", 1, "Movie"],
+  ["Evangelion: 3.0+1.0 Thrice Upon a Time", 1, "Movie"]
 ];
 /* Titoli inglesi gia usati nella demo privata: hanno la precedenza come
    titolo principale mostrato (vedi displayTitle) e valgono per la ricerca. */
@@ -1648,6 +1774,223 @@ var TITLE_ALIASES = {
   "Tokyo Revengers: Santen Sensou-hen": "Tokyo Revengers: War of the Three Titans Arc",
   "Shingeki no Kyojin": "Attack on Titan",
   "Boku no Hero Academia": "My Hero Academia"
+};
+/* Alias italiani e nomi comuni per la ricerca (titoli richiesti da Bartoch, 24 dic 2026). */
+var SEARCH_ALIASES = {
+  "Cowboy Bebop": [
+    "Cowboy bepop"
+  ],
+  "Tengen Toppa Gurren Lagann": [
+    "Sfondamento dei cieli Gurren Lagann",
+    "TTGL"
+  ],
+  "Howl no Ugoku Shiro": [
+    "Il castello errante di Howl"
+  ],
+  "Kimitachi wa Dou Ikiru ka": [
+    "Il ragazzo e l'airone"
+  ],
+  "Fullmetal Alchemist: Brotherhood": [
+    "FMA Brotherhood",
+    "Full Metal Alchemist Brotherhood"
+  ],
+  "86": [
+    "86 Eighty Six",
+    "Eighty Six"
+  ],
+  "Shinseiki Evangelion": [
+    "NGE",
+    "Evangelion"
+  ],
+  "Mononoke Hime": [
+    "Principessa Mononoke"
+  ],
+  "JoJo no Kimyou na Bouken: Phantom Blood": [
+    "Le bizzarre avventure di JoJo Phantom Blood",
+    "JoJo Phantom Blood"
+  ],
+  "JoJo no Kimyou na Bouken: Battle Tendency": [
+    "Le bizzarre avventure di JoJo Battle Tendency",
+    "JoJo Battle Tendency"
+  ],
+  "JoJo no Kimyou na Bouken: Stardust Crusaders": [
+    "Le bizzarre avventure di JoJo Stardust Crusaders",
+    "JoJo Stardust Crusaders"
+  ],
+  "JoJo no Kimyou na Bouken: Diamond wa Kudakenai": [
+    "Le bizzarre avventure di JoJo Diamond is Unbreakable",
+    "JoJo Diamond is Unbreakable",
+    "Diamond wa Kudakenai"
+  ],
+  "JoJo no Kimyou na Bouken: Ougon no Kaze": [
+    "Le bizzarre avventure di JoJo Golden Wind",
+    "JoJo Golden Wind",
+    "Vento Aureo"
+  ],
+  "JoJo no Kimyou na Bouken: Stone Ocean": [
+    "Le bizzarre avventure di JoJo Stone Ocean",
+    "JoJo Stone Ocean"
+  ],
+  "JoJo no Kimyou na Bouken: Steel Ball Run": [
+    "Le bizzarre avventure di JoJo Steel Ball Run",
+    "JoJo Steel Ball Run",
+    "SBR"
+  ],
+  "Hotaru no Haka": [
+    "La tomba delle lucciole"
+  ],
+  "Kaze Tachinu": [
+    "Si alza il vento"
+  ],
+  "Boku dake ga Inai Machi": [
+    "Boku dake ga Inai Machi"
+  ],
+  "Kaze no Tani no Nausicaä": [
+    "Nausicaa della Valle del vento",
+    "Nausicaa"
+  ],
+  "Mimi wo Sumaseba": [
+    "I sospiri del mio cuore"
+  ],
+  "Gake no Ue no Ponyo": [
+    "Ponyo sulla scogliera"
+  ],
+  "Saint Seiya": [
+    "I Cavalieri dello Zodiaco",
+    "Knights of the Zodiac"
+  ],
+  "Yu☆Gi☆Oh! Duel Monsters": [
+    "Yu-Gi-Oh!"
+  ],
+  "Yu☆Gi☆Oh! Duel Monsters GX": [
+    "Yu-Gi-Oh! GX"
+  ],
+  "Yu☆Gi☆Oh! 5D's": [
+    "Yu-Gi-Oh! 5D's"
+  ],
+  "Yu☆Gi☆Oh! Zexal": [
+    "Yu-Gi-Oh! Zexal"
+  ],
+  "One Punch Man": [
+    "One-Punch Man",
+    "OPM"
+  ],
+  "Paprika": [
+    "Paprika Sognando un sogno",
+    "Paprika - Sognando un sogno"
+  ],
+  "Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka": [
+    "Danmachi",
+    "DanMachi"
+  ],
+  "Bakemonogatari": [
+    "Monogatari"
+  ],
+  "Ao Haru Ride": [
+    "Ao Haru Ride"
+  ],
+  "Sen to Chihiro no Kamikakushi": [
+    "La città incantata"
+  ],
+  "Akagami no Shirayuki-hime": [
+    "Snow White with Red Hair"
+  ],
+  "Ookami to Koushinryou": [
+    "Spice and Wolf 1"
+  ],
+  "Ookami to Koushinryou II": [
+    "Spice and Wolf 2"
+  ],
+  "Toaru Kagaku no Railgun": [
+    "Railgun"
+  ],
+  "Kishibe Rohan wa Ugokanai": [
+    "Kishibe Rohan"
+  ],
+  "Mahouka Koukou no Rettousei": [
+    "Mahouka"
+  ],
+  "Tenkuu no Escaflowne": [
+    "I Cieli di Escaflowne",
+    "Escaflowne"
+  ],
+  "Mirai Nikki": [
+    "Mirai Nikki"
+  ],
+  "Mazinger Z": [
+    "Mazinga Z"
+  ],
+  "Great Mazinger": [
+    "Il Grande Mazinga"
+  ],
+  "UFO Robo Grendizer": [
+    "Ufo Robot Goldrake",
+    "Goldrake",
+    "Grendizer"
+  ],
+  "Devilman: Tanjo-hen": [
+    "Devilman OAV 1987",
+    "Devilman OVA 1987"
+  ],
+  "Megalo Box": [
+    "Megalo Boxe"
+  ],
+  "Megalo Box 2: Nomad": [
+    "Megalo Boxe 2 Nomad",
+    "Megalo Boxe 2: Nomad"
+  ],
+  "Monster": [
+    "Naoki Urasawa's Monster"
+  ],
+  "Nisemonogatari": ["Monogatari 2", "Monogatari stagione 2"],
+  "Nekomonogatari: Kuro": ["Monogatari 3"],
+  "Monogatari Series: Second Season": ["Monogatari Second Season", "Monogatari stagione 2 seconda serie"],
+  "Hanamonogatari": ["Monogatari Hana"],
+  "Kizumonogatari I: Tekketsu-hen": ["Kizumonogatari 1", "Kizumonogatari film 1"],
+  "Kizumonogatari II: Nekketsu-hen": ["Kizumonogatari 2", "Kizumonogatari film 2"],
+  "Kizumonogatari III: Reiketsu-hen": ["Kizumonogatari 3", "Kizumonogatari film 3"],
+  "Owarimonogatari 2nd Season": ["Owarimonogatari 2"],
+  "Monogatari Series: Off & Monster Season": ["Monogatari Off Monster", "Monogatari nuova stagione"],
+  "Overlord II": ["Overlord 2", "Overlord stagione 2"],
+  "Overlord III": ["Overlord 3", "Overlord stagione 3"],
+  "Overlord IV": ["Overlord 4", "Overlord stagione 4"],
+  "One Punch Man 2nd Season": ["One Punch Man 2", "One Punch Man stagione 2"],
+  "One Punch Man 3rd Season": ["One Punch Man 3", "One Punch Man stagione 3"],
+  "Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka II": ["Danmachi 2", "Danmachi stagione 2"],
+  "Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka III": ["Danmachi 3", "Danmachi stagione 3"],
+  "Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka IV": ["Danmachi 4", "Danmachi stagione 4"],
+  "Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka IV Part 2": ["Danmachi 4 parte 2", "Danmachi stagione 4 parte 2"],
+  "Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka V": ["Danmachi 5", "Danmachi stagione 5"],
+  "Ao no Exorcist: Kyoto Fujouou-hen": ["Blue Exorcist 2", "Blue Exorcist stagione 2", "Ao no Exorcist 2"],
+  "Ao no Exorcist: Shimane Illuminati-hen": ["Blue Exorcist 3", "Blue Exorcist stagione 3"],
+  "Ao no Exorcist: Yuki no Hate-hen": ["Blue Exorcist 4", "Blue Exorcist stagione 4"],
+  "Ao no Exorcist: Yosuga-hen": ["Blue Exorcist 5", "Blue Exorcist stagione 5"],
+  "Toaru Kagaku no Railgun S": ["Railgun 2", "Railgun stagione 2", "Railgun S"],
+  "Toaru Kagaku no Railgun T": ["Railgun 3", "Railgun stagione 3", "Railgun T"],
+  "Mahouka Koukou no Rettousei: Raihousha-hen": ["Mahouka 2", "Mahouka stagione 2", "Irregular Magic High School 2"],
+  "Mahouka Koukou no Rettousei 3rd Season": ["Mahouka 3", "Mahouka stagione 3"],
+  "86 Part 2": ["86 Eighty Six 2", "86 parte 2", "86 stagione 2"],
+  "Goblin Slayer II": ["Goblin Slayer 2", "Goblin Slayer stagione 2"],
+  "Nisekoi:": ["Nisekoi 2", "Nisekoi stagione 2"],
+  "Akagami no Shirayuki-hime 2nd Season": ["Snow White with Red Hair 2", "Snow White stagione 2"],
+  "Boku no Kokoro no Yabai Yatsu 2nd Season": ["The Dangers in My Heart 2", "Dangers in My Heart stagione 2"],
+  "ReLIFE: Kanketsu-hen": ["ReLIFE 2", "ReLIFE finale"],
+  "Ookami to Koushinryou: Merchant Meets the Wise Wolf": ["Spice and Wolf remake", "Spice and Wolf 2024"],
+  "Inazuma Eleven GO": ["Inazuma Eleven stagione 4"],
+  "Inazuma Eleven: Ares no Tenbin": ["Inazuma Eleven Ares"],
+  "Inazuma Eleven: Orion no Kokuin": ["Inazuma Eleven Orion"],
+  "Yu☆Gi☆Oh! Zexal II": ["Yu-Gi-Oh Zexal 2", "Yugioh Zexal II"],
+  "Yu☆Gi☆Oh! Arc-V": ["Yu-Gi-Oh Arc V", "Yugioh Arc-V"],
+  "Yu☆Gi☆Oh! VRAINS": ["Yu-Gi-Oh Vrains", "Yugioh VRAINS"],
+  "Yu☆Gi☆Oh! Sevens": ["Yu-Gi-Oh Sevens", "Yugioh Sevens"],
+  "Yu☆Gi☆Oh! Go Rush!!": ["Yu-Gi-Oh Go Rush", "Yugioh Go Rush"],
+  "Saint Seiya Omega": ["I Cavalieri dello Zodiaco Omega"],
+  "Saint Seiya: Soul of Gold": ["I Cavalieri dello Zodiaco Soul of Gold"],
+  "Saint Seiya: Saintia Shou": ["I Cavalieri dello Zodiaco Saintia Sho"],
+  "Evangelion: 1.0 You Are (Not) Alone": ["Evangelion Rebuild 1", "Evangelion film 1"],
+  "Evangelion: 2.0 You Can (Not) Advance": ["Evangelion Rebuild 2", "Evangelion film 2"],
+  "Evangelion: 3.0 You Can (Not) Redo": ["Evangelion Rebuild 3", "Evangelion film 3"],
+  "Evangelion: 3.0+1.0 Thrice Upon a Time": ["Evangelion Rebuild 4", "Evangelion film 4"]
 };
 /* Colori gia assegnati nella demo privata per i titoli noti. */
 var TITLE_HUES = {
@@ -1663,7 +2006,7 @@ var TYPE_LABELS = {
   "TV": "Serie TV", "Movie": "Film", "ONA": "ONA",
   "Special": "Speciale", "TV Short": "Serie TV corta", "OVA": "OVA"
 };
-/* Cover dei 374 titoli incorporate nel bundle (assets/covers/),
+/* Cover dei 445 titoli incorporate nel bundle (assets/covers/),
    stesse immagini locali della versione privata: nessuna dipendenza
    da CDN esterni, cosi' si vedono anche dal link pubblico condiviso.
    Se una cover non carica, resta il placeholder colorato con le iniziali. */
@@ -2042,7 +2385,133 @@ var COVER_FILES = {
   "Fairy Tail": "370-fairy-tail.jpg",
   "Kamisama Hajimemashita": "371-kamisama-hajimemashita.jpg",
   "Oroka na Tenshi wa Akuma to Odoru": "372-oroka-na-tenshi-wa-akuma-to-odoru.jpg",
-  "Naruto": "373-naruto.jpg"
+  "Naruto": "373-naruto.jpg",
+  "Cowboy Bebop": "374-cowboy-bebop.jpg",
+  "Tengen Toppa Gurren Lagann": "375-tengen-toppa-gurren-lagann.jpg",
+  "Howl no Ugoku Shiro": "376-howl-no-ugoku-shiro.jpg",
+  "Kimitachi wa Dou Ikiru ka": "377-kimitachi-wa-dou-ikiru-ka.jpg",
+  "Kurenai no Buta": "378-kurenai-no-buta.jpg",
+  "Fullmetal Alchemist: Brotherhood": "379-fullmetal-alchemist-brotherhood.jpg",
+  "86": "380-86.jpg",
+  "Inazuma Eleven": "381-inazuma-eleven.jpg",
+  "Shinseiki Evangelion": "382-shinseiki-evangelion.jpg",
+  "Mononoke Hime": "383-mononoke-hime.jpg",
+  "JoJo no Kimyou na Bouken: Phantom Blood": "384-jojo-no-kimyou-na-bouken-phantom-blood.jpg",
+  "JoJo no Kimyou na Bouken: Battle Tendency": "385-jojo-no-kimyou-na-bouken-battle-tendency.jpg",
+  "JoJo no Kimyou na Bouken: Stardust Crusaders": "386-jojo-no-kimyou-na-bouken-stardust-crusaders.jpg",
+  "JoJo no Kimyou na Bouken: Diamond wa Kudakenai": "387-jojo-no-kimyou-na-bouken-diamond-wa-kudakenai.jpg",
+  "JoJo no Kimyou na Bouken: Ougon no Kaze": "388-jojo-no-kimyou-na-bouken-ougon-no-kaze.jpg",
+  "JoJo no Kimyou na Bouken: Stone Ocean": "389-jojo-no-kimyou-na-bouken-stone-ocean.jpg",
+  "JoJo no Kimyou na Bouken: Steel Ball Run": "390-jojo-no-kimyou-na-bouken-steel-ball-run.jpg",
+  "Hotaru no Haka": "391-hotaru-no-haka.jpg",
+  "Kaze Tachinu": "392-kaze-tachinu.jpg",
+  "Hellsing Ultimate": "393-hellsing-ultimate.jpg",
+  "Boku dake ga Inai Machi": "394-boku-dake-ga-inai-machi.jpg",
+  "Boku no Kokoro no Yabai Yatsu": "395-boku-no-kokoro-no-yabai-yatsu.jpg",
+  "ReLIFE": "396-relife.jpg",
+  "Overlord": "397-overlord.jpg",
+  "Kaze no Tani no Nausicaä": "398-kaze-no-tani-no-nausicaa.jpg",
+  "Mimi wo Sumaseba": "399-mimi-wo-sumaseba.jpg",
+  "Natsu e no Tunnel, Sayonara no Deguchi": "400-natsu-e-no-tunnel-sayonara-no-deguchi.jpg",
+  "Gake no Ue no Ponyo": "401-gake-no-ue-no-ponyo.jpg",
+  "Saint Seiya": "402-saint-seiya.jpg",
+  "Yu☆Gi☆Oh! Duel Monsters": "403-yugioh-duel-monsters.jpg",
+  "Yu☆Gi☆Oh! Duel Monsters GX": "404-yugioh-duel-monsters-gx.jpg",
+  "Yu☆Gi☆Oh! 5D's": "405-yugioh-5d-s.jpg",
+  "Yu☆Gi☆Oh! Zexal": "406-yugioh-zexal.jpg",
+  "One Punch Man": "407-one-punch-man.jpg",
+  "Dororo": "408-dororo.jpg",
+  "Akira": "409-akira.jpg",
+  "Kanata no Astra": "410-kanata-no-astra.jpg",
+  "Paprika": "411-paprika.jpg",
+  "Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka": "412-dungeon-ni-deai-wo-motomeru-no-wa-machigatteiru-darou-ka.jpg",
+  "Bakemonogatari": "413-bakemonogatari.jpg",
+  "Ao Haru Ride": "414-ao-haru-ride.jpg",
+  "Sen to Chihiro no Kamikakushi": "415-sen-to-chihiro-no-kamikakushi.jpg",
+  "Koutetsujou no Kabaneri": "416-koutetsujou-no-kabaneri.jpg",
+  "Golden Time": "417-golden-time.jpg",
+  "Ao no Exorcist": "418-ao-no-exorcist.jpg",
+  "Killing Bites": "419-killing-bites.jpg",
+  "Akagami no Shirayuki-hime": "420-akagami-no-shirayuki-hime.jpg",
+  "Ookami to Koushinryou": "421-ookami-to-koushinryou.jpg",
+  "Ookami to Koushinryou II": "422-ookami-to-koushinryou-ii.jpg",
+  "Toaru Kagaku no Railgun": "423-toaru-kagaku-no-railgun.jpg",
+  "Hikaru ga Shinda Natsu": "424-hikaru-ga-shinda-natsu.jpg",
+  "Satsuriku no Tenshi": "425-satsuriku-no-tenshi.jpg",
+  "Nisekoi": "426-nisekoi.jpg",
+  "Goblin Slayer": "427-goblin-slayer.jpg",
+  "Kishibe Rohan wa Ugokanai": "428-kishibe-rohan-wa-ugokanai.jpg",
+  "Plunderer": "429-plunderer.jpg",
+  "Mahouka Koukou no Rettousei": "430-mahouka-koukou-no-rettousei.jpg",
+  "Tenkuu no Escaflowne": "431-tenkuu-no-escaflowne.jpg",
+  "Mirai Nikki": "432-mirai-nikki.jpg",
+  "Mazinkaiser": "433-mazinkaiser.jpg",
+  "Ano Natsu de Matteru": "434-ano-natsu-de-matteru.jpg",
+  "Another": "435-another.jpg",
+  "Mazinger Z": "436-mazinger-z.jpg",
+  "Great Mazinger": "437-great-mazinger.jpg",
+  "UFO Robo Grendizer": "438-ufo-robo-grendizer.jpg",
+  "Devilman: Tanjo-hen": "439-devilman-tanjo-hen.jpg",
+  "Devilman: Crybaby": "440-devilman-crybaby.jpg",
+  "Megalo Box": "441-megalo-box.jpg",
+  "Megalo Box 2: Nomad": "442-megalo-box-2-nomad.jpg",
+  "Vampire Hunter D: Bloodlust": "443-vampire-hunter-d-bloodlust.jpg",
+  "Monster": "444-monster.jpg",
+  "Nisemonogatari": "445-nisemonogatari.jpg",
+  "Nekomonogatari: Kuro": "446-nekomonogatari-kuro.jpg",
+  "Monogatari Series: Second Season": "447-monogatari-series-second-season.jpg",
+  "Hanamonogatari": "448-hanamonogatari.jpg",
+  "Tsukimonogatari": "449-tsukimonogatari.jpg",
+  "Owarimonogatari": "450-owarimonogatari.jpg",
+  "Koyomimonogatari": "451-koyomimonogatari.jpg",
+  "Kizumonogatari I: Tekketsu-hen": "452-kizumonogatari-i-tekketsu-hen.jpg",
+  "Kizumonogatari II: Nekketsu-hen": "453-kizumonogatari-ii-nekketsu-hen.jpg",
+  "Kizumonogatari III: Reiketsu-hen": "454-kizumonogatari-iii-reiketsu-hen.jpg",
+  "Owarimonogatari 2nd Season": "455-owarimonogatari-2nd-season.jpg",
+  "Zoku Owarimonogatari": "456-zoku-owarimonogatari.jpg",
+  "Monogatari Series: Off & Monster Season": "457-monogatari-series-off-monster-season.jpg",
+  "Overlord II": "458-overlord-ii.jpg",
+  "Overlord III": "459-overlord-iii.jpg",
+  "Overlord IV": "460-overlord-iv.jpg",
+  "One Punch Man 2nd Season": "461-one-punch-man-2nd-season.jpg",
+  "One Punch Man 3rd Season": "462-one-punch-man-3rd-season.jpg",
+  "Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka II": "463-dungeon-ni-deai-wo-motomeru-no-wa-machigatteiru-darou-ka-ii.jpg",
+  "Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka III": "464-dungeon-ni-deai-wo-motomeru-no-wa-machigatteiru-darou-ka-iii.jpg",
+  "Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka IV": "465-dungeon-ni-deai-wo-motomeru-no-wa-machigatteiru-darou-ka-iv.jpg",
+  "Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka IV Part 2": "466-dungeon-ni-deai-wo-motomeru-no-wa-machigatteiru-darou-ka-iv-part-2.jpg",
+  "Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka V": "467-dungeon-ni-deai-wo-motomeru-no-wa-machigatteiru-darou-ka-v.jpg",
+  "Ao no Exorcist: Kyoto Fujouou-hen": "468-ao-no-exorcist-kyoto-fujouou-hen.jpg",
+  "Ao no Exorcist: Shimane Illuminati-hen": "469-ao-no-exorcist-shimane-illuminati-hen.jpg",
+  "Ao no Exorcist: Yuki no Hate-hen": "470-ao-no-exorcist-yuki-no-hate-hen.jpg",
+  "Ao no Exorcist: Yosuga-hen": "471-ao-no-exorcist-yosuga-hen.jpg",
+  "Toaru Kagaku no Railgun S": "472-toaru-kagaku-no-railgun-s.jpg",
+  "Toaru Kagaku no Railgun T": "473-toaru-kagaku-no-railgun-t.jpg",
+  "Mahouka Koukou no Rettousei: Raihousha-hen": "474-mahouka-koukou-no-rettousei-raihousha-hen.jpg",
+  "Mahouka Koukou no Rettousei 3rd Season": "475-mahouka-koukou-no-rettousei-3rd-season.jpg",
+  "86 Part 2": "476-86-part-2.jpg",
+  "Goblin Slayer II": "477-goblin-slayer-ii.jpg",
+  "Nisekoi:": "478-nisekoi.jpg",
+  "Akagami no Shirayuki-hime 2nd Season": "479-akagami-no-shirayuki-hime-2nd-season.jpg",
+  "Boku no Kokoro no Yabai Yatsu 2nd Season": "480-boku-no-kokoro-no-yabai-yatsu-2nd-season.jpg",
+  "ReLIFE: Kanketsu-hen": "481-relife-kanketsu-hen.jpg",
+  "Ookami to Koushinryou: Merchant Meets the Wise Wolf": "482-ookami-to-koushinryou-merchant-meets-the-wise-wolf.jpg",
+  "Inazuma Eleven GO": "483-inazuma-eleven-go.jpg",
+  "Inazuma Eleven GO: Chrono Stone": "484-inazuma-eleven-go-chrono-stone.jpg",
+  "Inazuma Eleven GO: Galaxy": "485-inazuma-eleven-go-galaxy.jpg",
+  "Inazuma Eleven: Ares no Tenbin": "486-inazuma-eleven-ares-no-tenbin.jpg",
+  "Inazuma Eleven: Orion no Kokuin": "487-inazuma-eleven-orion-no-kokuin.jpg",
+  "Yu☆Gi☆Oh! Zexal II": "488-yugioh-zexal-ii.jpg",
+  "Yu☆Gi☆Oh! Arc-V": "489-yugioh-arc-v.jpg",
+  "Yu☆Gi☆Oh! VRAINS": "490-yugioh-vrains.jpg",
+  "Yu☆Gi☆Oh! Sevens": "491-yugioh-sevens.jpg",
+  "Yu☆Gi☆Oh! Go Rush!!": "492-yugioh-go-rush.jpg",
+  "Saint Seiya Omega": "493-saint-seiya-omega.jpg",
+  "Saint Seiya: Soul of Gold": "494-saint-seiya-soul-of-gold.jpg",
+  "Saint Seiya: Saintia Shou": "495-saint-seiya-saintia-shou.jpg",
+  "Evangelion: 1.0 You Are (Not) Alone": "496-evangelion-1-0-you-are-not-alone.jpg",
+  "Evangelion: 2.0 You Can (Not) Advance": "497-evangelion-2-0-you-can-not-advance.jpg",
+  "Evangelion: 3.0 You Can (Not) Redo": "498-evangelion-3-0-you-can-not-redo.jpg",
+  "Evangelion: 3.0+1.0 Thrice Upon a Time": "499-evangelion-3-0-1-0-thrice-upon-a-time.jpg"
 };
 /* Dati base fattuali importati in blocco il 22 dicembre 2026 per tutti
    i 288 titoli importati, incrociando le fonti aperte per ID AniList esatto
@@ -2053,12 +2522,7 @@ var COVER_FILES = {
    - Kitsu (API pubblica, ID Kitsu presente nelle sources del dataset):
      titolo giapponese e inglese, generi/categorie tradotti in italiano,
      stato di pubblicazione aggiornato.
-   Copertura su 374 (85 nuovi inclusi: dati verificati il 22 dic 2026 incrociando
-    Kitsu e MyAnimeList per ID esatto; Clannad incluso,
-   da fonti aperte concordi: Autunno 2007, 23 episodi da 24 min,
-   Kyoto Animation, fonte visual novel): giapponese 374, inglese 351,
-   generi 374, anno 374, stagione 374, durata 374, studio 372,
-   stato 374, fonte 365.
+   Copertura su 445 (71 titoli richiesti da Bartoch aggiunti il 24 dic 2026 con dati e cover Kitsu, generi/studio/fonte curati a mano; Steel Ball Run in corso con 12 episodi usciti e altri 12 annunciati): giapponese 445, inglese 422, generi 445, anno 445, stagione 445, durata 445, studio 443, stato 445, fonte 436.
    Dove una fonte non ha il dato resta null e la scheda mostra
    "Da verificare": niente valori inventati. Poche correzioni puntuali
    dove le fonti aperte erano in errore evidente (fonte di Dragon Ball
@@ -2445,7 +2909,133 @@ var BASE_DATA = {
   "Fairy Tail": ["フェアリーテイル", "Fairy Tail", ["Shonen", "Azione", "Avventura", "Fantasy"], 2009, "Autunno", 24, "Satelight, A-1 Pictures", "terminato", "Manga"],
   "Kamisama Hajimemashita": ["神様はじめました", "Kamisama Kiss", ["Shojo", "Commedia", "Romance", "Soprannaturale"], 2012, "Autunno", 24, "TMS Entertainment", "terminato", "Manga"],
   "Oroka na Tenshi wa Akuma to Odoru": ["愚かな天使は悪魔と踊る", "The Foolish Angel Dances with the Devil", ["Seinen", "Commedia", "Romance", "Soprannaturale", "Scuola"], 2024, "Inverno", 23, "Children's Playground Entertainment", "terminato", "Manga"],
-  "Naruto": ["ナルト", "Naruto", ["Shonen", "Azione", "Avventura", "Fantasy"], 2002, "Autunno", 23, "Studio Pierrot", "terminato", "Manga"]
+  "Naruto": ["ナルト", "Naruto", ["Shonen", "Azione", "Avventura", "Fantasy"], 2002, "Autunno", 23, "Studio Pierrot", "terminato", "Manga"],
+  "Cowboy Bebop": ["カウボーイビバップ", "Cowboy Bebop", ["Azione", "Avventura", "Dramma", "Fantascienza"], 1998, "Primavera", 25, "Sunrise", "terminato", "Originale"],
+  "Tengen Toppa Gurren Lagann": ["天元突破グレンラガン", "Gurren Lagann", ["Azione", "Avventura", "Commedia", "Fantascienza", "Mecha"], 2007, "Primavera", 24, "Gainax", "terminato", "Originale"],
+  "Howl no Ugoku Shiro": ["ハウルの動く城", "Howl's Moving Castle", ["Avventura", "Dramma", "Fantasy", "Romance"], 2004, "Autunno", 117, "Studio Ghibli", "terminato", "Romanzo"],
+  "Kimitachi wa Dou Ikiru ka": ["君たちはどう生きるか", "The Boy and the Heron", ["Avventura", "Dramma", "Fantasy"], 2023, "Estate", 124, "Studio Ghibli", "terminato", "Originale"],
+  "Kurenai no Buta": ["紅の豚", "Porco Rosso", ["Avventura", "Commedia", "Dramma", "Fantasy"], 1992, "Estate", 93, "Studio Ghibli", "terminato", "Manga"],
+  "Fullmetal Alchemist: Brotherhood": ["鋼の錬金術師 FULLMETAL ALCHEMIST", "Fullmetal Alchemist: Brotherhood", ["Shonen", "Azione", "Avventura", "Dramma", "Fantasy"], 2009, "Primavera", 24, "Bones", "terminato", "Manga"],
+  "86": ["86―エイティシックス―", "86 Eighty-Six", ["Azione", "Dramma", "Fantascienza", "Mecha", "Militare"], 2021, "Primavera", 23, "A-1 Pictures", "terminato", "Light novel"],
+  "Inazuma Eleven": ["イナズマイレブン", "Inazuma Eleven", ["Shonen", "Azione", "Sport", "Scuola", "Superpoteri"], 2008, "Autunno", 24, "OLM", "terminato", "Videogioco"],
+  "Shinseiki Evangelion": ["新世紀エヴァンゲリオン", "Neon Genesis Evangelion", ["Azione", "Dramma", "Fantascienza", "Mecha", "Psicologico"], 1995, "Autunno", 24, "Gainax", "terminato", "Originale"],
+  "Mononoke Hime": ["もののけ姫", "Princess Mononoke", ["Azione", "Avventura", "Dramma", "Fantasy"], 1997, "Estate", 130, "Studio Ghibli", "terminato", "Originale"],
+  "JoJo no Kimyou na Bouken: Phantom Blood": ["ジョジョの奇妙な冒険", "JoJo's Bizarre Adventure: Phantom Blood", ["Shonen", "Azione", "Avventura", "Soprannaturale"], 2012, "Autunno", 24, "David Production", "terminato", "Manga"],
+  "JoJo no Kimyou na Bouken: Battle Tendency": ["ジョジョの奇妙な冒険", "JoJo's Bizarre Adventure: Battle Tendency", ["Shonen", "Azione", "Avventura", "Soprannaturale"], 2012, "Autunno", 24, "David Production", "terminato", "Manga"],
+  "JoJo no Kimyou na Bouken: Stardust Crusaders": ["ジョジョの奇妙な冒険 スターダストクルセイダース", "JoJo's Bizarre Adventure: Stardust Crusaders", ["Shonen", "Azione", "Avventura", "Soprannaturale"], 2014, "Primavera", 24, "David Production", "terminato", "Manga"],
+  "JoJo no Kimyou na Bouken: Diamond wa Kudakenai": ["ジョジョの奇妙な冒険 ダイヤモンドは砕けない", "JoJo's Bizarre Adventure: Diamond Is Unbreakable", ["Shonen", "Azione", "Commedia", "Soprannaturale", "Mistero"], 2016, "Primavera", 23, "David Production", "terminato", "Manga"],
+  "JoJo no Kimyou na Bouken: Ougon no Kaze": ["ジョジョの奇妙な冒険 黄金の風", "JoJo's Bizarre Adventure: Golden Wind", ["Shonen", "Azione", "Avventura", "Soprannaturale"], 2018, "Autunno", 23, "David Production", "terminato", "Manga"],
+  "JoJo no Kimyou na Bouken: Stone Ocean": ["ジョジョの奇妙な冒険 ストーンオーシャン", "JoJo's Bizarre Adventure: Stone Ocean", ["Shonen", "Azione", "Avventura", "Soprannaturale"], 2021, "Autunno", 24, "David Production", "terminato", "Manga"],
+  "JoJo no Kimyou na Bouken: Steel Ball Run": ["スティール・ボール・ラン ジョジョの奇妙な冒険", "JoJo's Bizarre Adventure: Steel Ball Run", ["Seinen", "Azione", "Avventura", "Soprannaturale", "Sport"], 2026, "Primavera", 24, "David Production", "in_corso", "Manga"],
+  "Hotaru no Haka": ["火垂るの墓", "Grave of the Fireflies", ["Dramma", "Guerra", "Storico"], 1988, "Primavera", 88, "Studio Ghibli", "terminato", "Romanzo"],
+  "Kaze Tachinu": ["風立ちぬ", "The Wind Rises", ["Dramma", "Romance", "Storico"], 2013, "Estate", 126, "Studio Ghibli", "terminato", "Manga"],
+  "Hellsing Ultimate": ["HELLSING OVA", "Hellsing Ultimate", ["Seinen", "Azione", "Horror", "Soprannaturale", "Vampiri"], 2006, "Inverno", 49, "Madhouse, Satelight, Graphinica", "terminato", "Manga"],
+  "Boku dake ga Inai Machi": ["僕だけがいない街", "Erased", ["Seinen", "Dramma", "Mistero", "Psicologico", "Soprannaturale"], 2016, "Inverno", 23, "A-1 Pictures", "terminato", "Manga"],
+  "Boku no Kokoro no Yabai Yatsu": ["僕の心のヤバイやつ", "The Dangers in My Heart", ["Shonen", "Commedia", "Romance", "Scuola", "Slice of Life"], 2023, "Primavera", 23, "Shin-Ei Animation", "terminato", "Manga"],
+  "ReLIFE": ["ReLIFE", "ReLIFE", ["Dramma", "Romance", "Scuola", "Slice of Life"], 2016, "Estate", 23, "TMS Entertainment", "terminato", "Web manga"],
+  "Overlord": ["オーバーロード", "Overlord", ["Azione", "Avventura", "Fantasy", "Isekai", "Soprannaturale"], 2015, "Estate", 24, "Madhouse", "terminato", "Light novel"],
+  "Kaze no Tani no Nausicaä": ["風の谷のナウシカ", "Nausicaä of the Valley of the Wind", ["Avventura", "Dramma", "Fantasy", "Fantascienza"], 1984, "Inverno", 117, "Topcraft", "terminato", "Manga"],
+  "Mimi wo Sumaseba": ["耳をすませば", "Whisper of the Heart", ["Dramma", "Romance", "Slice of Life"], 1995, "Estate", 111, "Studio Ghibli", "terminato", "Manga"],
+  "Natsu e no Tunnel, Sayonara no Deguchi": ["夏へのトンネル、さよならの出口", "The Tunnel to Summer, the Exit of Goodbyes", ["Dramma", "Romance", "Fantascienza", "Scuola"], 2022, "Estate", 83, "CLAP", "terminato", "Light novel"],
+  "Gake no Ue no Ponyo": ["崖の上のポニョ", "Ponyo", ["Avventura", "Commedia", "Fantasy", "Famiglia"], 2008, "Estate", 101, "Studio Ghibli", "terminato", "Originale"],
+  "Saint Seiya": ["聖闘士星矢(セイントセイヤ)", "Saint Seiya: Knights of the Zodiac", ["Shonen", "Azione", "Avventura", "Fantasy", "Arti marziali"], 1986, "Autunno", 24, "Toei Animation", "terminato", "Manga"],
+  "Yu☆Gi☆Oh! Duel Monsters": ["遊☆戯☆王　デュエルモンスターズ", "Yu-Gi-Oh! Duel Monsters", ["Shonen", "Azione", "Avventura", "Fantasy", "Superpoteri"], 2000, "Primavera", 23, "Gallop", "terminato", "Manga"],
+  "Yu☆Gi☆Oh! Duel Monsters GX": ["遊☆戯☆王　デュエルモンスターズ GX", "Yu-Gi-Oh! GX", ["Shonen", "Azione", "Avventura", "Commedia", "Scuola"], 2004, "Autunno", 23, "Gallop", "terminato", "Manga"],
+  "Yu☆Gi☆Oh! 5D's": ["遊☆戯☆王5D's（ファイブディーズ）", "Yu-Gi-Oh! 5D's", ["Shonen", "Azione", "Avventura", "Fantascienza"], 2008, "Primavera", 24, "Gallop", "terminato", "Manga"],
+  "Yu☆Gi☆Oh! Zexal": ["遊☆戯☆王ZEXAL", "Yu-Gi-Oh! Zexal", ["Shonen", "Azione", "Avventura", "Commedia", "Scuola"], 2011, "Primavera", 21, "Gallop", "terminato", "Manga"],
+  "One Punch Man": ["ワンパンマン", "One Punch Man", ["Seinen", "Azione", "Commedia", "Supereroi", "Superpoteri"], 2015, "Autunno", 24, "Madhouse", "terminato", "Web manga"],
+  "Dororo": ["どろろ", "Dororo", ["Seinen", "Azione", "Avventura", "Dramma", "Soprannaturale", "Demoni"], 2019, "Inverno", 24, "MAPPA, Tezuka Productions", "terminato", "Manga"],
+  "Akira": ["AKIRA（アキラ）", "Akira", ["Seinen", "Azione", "Dramma", "Fantascienza", "Cyberpunk"], 1988, "Estate", 124, "Tokyo Movie Shinsha", "terminato", "Manga"],
+  "Kanata no Astra": ["彼方のアストラ", "Astra Lost in Space", ["Shonen", "Avventura", "Commedia", "Dramma", "Fantascienza"], 2019, "Estate", 24, "Lerche", "terminato", "Manga"],
+  "Paprika": ["パプリカ", "Paprika", ["Seinen", "Dramma", "Fantascienza", "Mistero", "Psicologico"], 2006, "Autunno", 90, "Madhouse", "terminato", "Romanzo"],
+  "Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka": ["ダンジョンに出会いを求めるのは間違っているだろうか", "Is It Wrong to Try to Pick Up Girls in a Dungeon?", ["Azione", "Avventura", "Commedia", "Fantasy", "Romance"], 2015, "Primavera", 24, "J.C.Staff", "terminato", "Light novel"],
+  "Bakemonogatari": ["化物語", "Bakemonogatari", ["Dramma", "Mistero", "Romance", "Soprannaturale", "Psicologico"], 2009, "Estate", 24, "Shaft", "terminato", "Light novel"],
+  "Ao Haru Ride": ["アオハライド", "Blue Spring Ride", ["Shojo", "Dramma", "Romance", "Scuola", "Slice of Life"], 2014, "Estate", 23, "Production I.G", "terminato", "Manga"],
+  "Sen to Chihiro no Kamikakushi": ["千と千尋の神隠し", "Spirited Away", ["Avventura", "Dramma", "Fantasy", "Famiglia"], 2001, "Estate", 125, "Studio Ghibli", "terminato", "Originale"],
+  "Koutetsujou no Kabaneri": ["甲鉄城のカバネリ", "Kabaneri of the Iron Fortress", ["Azione", "Dramma", "Fantasy", "Horror"], 2016, "Primavera", 22, "Wit Studio", "terminato", "Originale"],
+  "Golden Time": ["ゴールデンタイム", "Golden Time", ["Commedia", "Dramma", "Romance", "Slice of Life"], 2013, "Autunno", 24, "J.C.Staff", "terminato", "Light novel"],
+  "Ao no Exorcist": ["青の祓魔師(エクソシスト)", "Blue Exorcist", ["Shonen", "Azione", "Fantasy", "Scuola", "Demoni"], 2011, "Primavera", 24, "A-1 Pictures", "terminato", "Manga"],
+  "Killing Bites": ["キリングバイツ", "Killing Bites", ["Seinen", "Azione", "Ecchi", "Soprannaturale"], 2018, "Inverno", 24, "Liden Films", "terminato", "Manga"],
+  "Akagami no Shirayuki-hime": ["赤髪の白雪姫", "Snow White with the Red Hair", ["Shojo", "Dramma", "Fantasy", "Romance"], 2015, "Estate", 24, "Bones", "terminato", "Manga"],
+  "Ookami to Koushinryou": ["狼と香辛料", "Spice and Wolf", ["Avventura", "Dramma", "Fantasy", "Romance"], 2008, "Inverno", 24, "Imagin", "terminato", "Light novel"],
+  "Ookami to Koushinryou II": ["狼と香辛料II", "Spice and Wolf II", ["Avventura", "Dramma", "Fantasy", "Romance"], 2009, "Estate", 24, "Brain's Base", "terminato", "Light novel"],
+  "Toaru Kagaku no Railgun": ["とある科学の超電磁砲", "A Certain Scientific Railgun", ["Azione", "Fantascienza", "Scuola", "Superpoteri"], 2009, "Autunno", 24, "J.C.Staff", "terminato", "Manga"],
+  "Hikaru ga Shinda Natsu": ["光が死んだ夏", "The Summer Hikaru Died", ["Seinen", "Dramma", "Horror", "Mistero", "Soprannaturale"], 2025, "Estate", 23, "CygamesPictures", "terminato", "Manga"],
+  "Satsuriku no Tenshi": ["殺戮の天使", "Angels of Death", ["Azione", "Avventura", "Horror", "Mistero", "Psicologico"], 2018, "Estate", 23, "J.C.Staff", "terminato", "Videogioco"],
+  "Nisekoi": ["ニセコイ", "Nisekoi", ["Shonen", "Commedia", "Romance", "Scuola", "Harem"], 2014, "Inverno", 24, "Shaft", "terminato", "Manga"],
+  "Goblin Slayer": ["ゴブリンスレイヤー", "Goblin Slayer", ["Seinen", "Azione", "Avventura", "Fantasy", "Horror"], 2018, "Autunno", 23, "White Fox", "terminato", "Light novel"],
+  "Kishibe Rohan wa Ugokanai": ["岸辺露伴は動かない", "Thus Spoke Kishibe Rohan", ["Seinen", "Avventura", "Mistero", "Soprannaturale"], 2017, "Estate", 24, "David Production", "terminato", "Manga"],
+  "Plunderer": ["プランダラ", "Plunderer", ["Shonen", "Azione", "Avventura", "Commedia", "Ecchi", "Fantasy"], 2020, "Inverno", 23, "Geek Toys", "terminato", "Manga"],
+  "Mahouka Koukou no Rettousei": ["魔法科高校の劣等生", "The Irregular at Magic High School", ["Azione", "Fantascienza", "Romance", "Scuola", "Magia"], 2014, "Primavera", 23, "Madhouse", "terminato", "Light novel"],
+  "Tenkuu no Escaflowne": ["天空のエスカフローネ", "The Vision of Escaflowne", ["Azione", "Avventura", "Dramma", "Fantasy", "Mecha", "Romance"], 1996, "Primavera", 24, "Sunrise", "terminato", "Originale"],
+  "Mirai Nikki": ["未来日記", "The Future Diary", ["Shonen", "Azione", "Horror", "Mistero", "Psicologico", "Soprannaturale"], 2011, "Autunno", 23, "Asread", "terminato", "Manga"],
+  "Mazinkaiser": ["マジンカイザー", "Mazinkaiser", ["Azione", "Avventura", "Fantascienza", "Mecha"], 2001, "Estate", 30, "Brain's Base", "terminato", "Manga"],
+  "Ano Natsu de Matteru": ["あの夏で待ってる", "Waiting in the Summer", ["Commedia", "Dramma", "Romance", "Fantascienza", "Scuola"], 2012, "Inverno", 23, "J.C.Staff", "terminato", "Originale"],
+  "Another": ["アナザー", "Another", ["Horror", "Mistero", "Psicologico", "Scuola", "Soprannaturale"], 2012, "Inverno", 24, "P.A. Works", "terminato", "Romanzo"],
+  "Mazinger Z": ["マジンガーＺ", "Mazinger Z", ["Shonen", "Azione", "Avventura", "Fantascienza", "Mecha"], 1972, "Autunno", 25, "Toei Animation", "terminato", "Manga"],
+  "Great Mazinger": ["グレートマジンガー", "Great Mazinger", ["Shonen", "Azione", "Avventura", "Fantascienza", "Mecha"], 1974, "Estate", 25, "Toei Animation", "terminato", "Manga"],
+  "UFO Robo Grendizer": ["UFOロボ グレンダイザー", "UFO Robot Grendizer", ["Azione", "Avventura", "Dramma", "Fantascienza", "Mecha"], 1975, "Autunno", 25, "Toei Animation", "terminato", "Manga"],
+  "Devilman: Tanjo-hen": ["デビルマン 誕生編", "Devilman: The Birth", ["Azione", "Dramma", "Horror", "Soprannaturale", "Demoni"], 1987, "Autunno", 51, "Oh! Production", "terminato", "Manga"],
+  "Devilman: Crybaby": ["DEVILMAN crybaby", "Devilman Crybaby", ["Seinen", "Azione", "Dramma", "Horror", "Soprannaturale", "Demoni"], 2018, "Inverno", 25, "Science SARU", "terminato", "Manga"],
+  "Megalo Box": ["メガロボクス", "Megalo Box", ["Azione", "Dramma", "Fantascienza", "Sport"], 2018, "Primavera", 24, "TMS Entertainment", "terminato", "Originale"],
+  "Megalo Box 2: Nomad": ["NOMAD メガロボクス2", "Megalo Box 2: Nomad", ["Azione", "Dramma", "Fantascienza", "Sport"], 2021, "Primavera", 23, "TMS Entertainment", "terminato", "Originale"],
+  "Vampire Hunter D: Bloodlust": ["バンパイアハンターD", "Vampire Hunter D: Bloodlust", ["Azione", "Avventura", "Dramma", "Fantasy", "Horror", "Vampiri"], 2000, "Estate", 97, "Madhouse", "terminato", "Romanzo"],
+  "Monster": ["モンスター", "Monster", ["Seinen", "Dramma", "Mistero", "Psicologico", "Thriller"], 2004, "Primavera", 24, "Madhouse", "terminato", "Manga"],
+  "Nisemonogatari": ["偽物語", "Nisemonogatari", ["Dramma", "Mistero", "Romance", "Soprannaturale", "Psicologico"], 2012, "Inverno", 25, "Shaft", "terminato", "Light novel"],
+  "Nekomonogatari: Kuro": ["猫物語(黒)", "Nekomonogatari: Black", ["Dramma", "Mistero", "Romance", "Soprannaturale", "Psicologico"], 2012, "Autunno", 24, "Shaft", "terminato", "Light novel"],
+  "Monogatari Series: Second Season": ["〈物語〉シリーズ セカンドシーズン", "Monogatari Series: Second Season", ["Dramma", "Mistero", "Romance", "Soprannaturale", "Psicologico"], 2013, "Estate", 24, "Shaft", "terminato", "Light novel"],
+  "Hanamonogatari": ["花物語", "Hanamonogatari", ["Dramma", "Mistero", "Romance", "Soprannaturale", "Psicologico"], 2014, "Estate", 24, "Shaft", "terminato", "Light novel"],
+  "Tsukimonogatari": ["憑物語", "Tsukimonogatari", ["Dramma", "Mistero", "Romance", "Soprannaturale", "Psicologico"], 2014, "Autunno", 24, "Shaft", "terminato", "Light novel"],
+  "Owarimonogatari": ["終物語", "Owarimonogatari", ["Dramma", "Mistero", "Romance", "Soprannaturale", "Psicologico"], 2015, "Autunno", 24, "Shaft", "terminato", "Light novel"],
+  "Koyomimonogatari": ["暦物語", "Koyomimonogatari", ["Dramma", "Mistero", "Romance", "Soprannaturale", "Psicologico"], 2016, "Inverno", 12, "Shaft", "terminato", "Light novel"],
+  "Kizumonogatari I: Tekketsu-hen": ["傷物語〈Ⅰ鉄血篇〉", "Kizumonogatari Part 1: Iron-Blooded", ["Dramma", "Mistero", "Romance", "Soprannaturale", "Psicologico"], 2016, "Inverno", 64, "Shaft", "terminato", "Light novel"],
+  "Kizumonogatari II: Nekketsu-hen": ["傷物語〈Ⅱ熱血篇〉", "Kizumonogatari Part 2: Hot-Blooded", ["Dramma", "Mistero", "Romance", "Soprannaturale", "Psicologico"], 2016, "Estate", 69, "Shaft", "terminato", "Light novel"],
+  "Kizumonogatari III: Reiketsu-hen": ["傷物語〈Ⅲ冷血篇〉", "Kizumonogatari Part 3: Cold-Blooded", ["Dramma", "Mistero", "Romance", "Soprannaturale", "Psicologico"], 2017, "Inverno", 83, "Shaft", "terminato", "Light novel"],
+  "Owarimonogatari 2nd Season": ["終物語(続)", "Owarimonogatari Second Season", ["Dramma", "Mistero", "Romance", "Soprannaturale", "Psicologico"], 2017, "Estate", 24, "Shaft", "terminato", "Light novel"],
+  "Zoku Owarimonogatari": ["続・終物語", "Zoku Owarimonogatari", ["Dramma", "Mistero", "Romance", "Soprannaturale", "Psicologico"], 2018, "Autunno", 24, "Shaft", "terminato", "Light novel"],
+  "Monogatari Series: Off & Monster Season": ["〈物語〉シリーズ オフ＆モンスターシーズン", "Monogatari Series: Off & Monster Season", ["Dramma", "Mistero", "Romance", "Soprannaturale", "Psicologico"], 2024, "Estate", 24, "Shaft", "terminato", "Light novel"],
+  "Overlord II": ["オーバーロードⅡ", "Overlord II", ["Azione", "Avventura", "Fantasy", "Isekai", "Soprannaturale"], 2018, "Inverno", 24, "Madhouse", "terminato", "Light novel"],
+  "Overlord III": ["オーバーロードⅢ", "Overlord III", ["Azione", "Avventura", "Fantasy", "Isekai", "Soprannaturale"], 2018, "Estate", 24, "Madhouse", "terminato", "Light novel"],
+  "Overlord IV": ["オーバーロードⅣ", "Overlord IV", ["Azione", "Avventura", "Fantasy", "Isekai", "Soprannaturale"], 2022, "Estate", 24, "Madhouse", "terminato", "Light novel"],
+  "One Punch Man 2nd Season": ["ワンパンマン 第2期", "One Punch Man Season 2", ["Seinen", "Azione", "Commedia", "Supereroi", "Superpoteri"], 2019, "Primavera", 24, "J.C.Staff", "terminato", "Web manga"],
+  "One Punch Man 3rd Season": ["ワンパンマン 第3期", "One Punch Man Season 3", ["Seinen", "Azione", "Commedia", "Supereroi", "Superpoteri"], 2025, "Autunno", 24, "J.C.Staff", "terminato", "Web manga"],
+  "Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka II": ["ダンジョンに出会いを求めるのは間違っているだろうかⅡ", "Is It Wrong to Try to Pick Up Girls in a Dungeon? II", ["Azione", "Avventura", "Commedia", "Fantasy", "Romance"], 2019, "Estate", 24, "J.C.Staff", "terminato", "Light novel"],
+  "Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka III": ["ダンジョンに出会いを求めるのは間違っているだろうかⅢ", "Is It Wrong to Try to Pick Up Girls in a Dungeon? III", ["Azione", "Avventura", "Commedia", "Fantasy", "Romance"], 2020, "Autunno", 24, "J.C.Staff", "terminato", "Light novel"],
+  "Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka IV": ["ダンジョンに出会いを求めるのは間違っているだろうかⅣ", "Is It Wrong to Try to Pick Up Girls in a Dungeon? IV", ["Azione", "Avventura", "Commedia", "Fantasy", "Romance"], 2022, "Estate", 24, "J.C.Staff", "terminato", "Light novel"],
+  "Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka IV Part 2": ["ダンジョンに出会いを求めるのは間違っているだろうかⅣ 深章 厄災篇", "Is It Wrong to Try to Pick Up Girls in a Dungeon? IV Part 2", ["Azione", "Avventura", "Commedia", "Fantasy", "Romance"], 2023, "Inverno", 24, "J.C.Staff", "terminato", "Light novel"],
+  "Dungeon ni Deai wo Motomeru no wa Machigatteiru Darou ka V": ["ダンジョンに出会いを求めるのは間違っているだろうかⅤ", "Is It Wrong to Try to Pick Up Girls in a Dungeon? V", ["Azione", "Avventura", "Commedia", "Fantasy", "Romance"], 2024, "Autunno", 24, "J.C.Staff", "terminato", "Light novel"],
+  "Ao no Exorcist: Kyoto Fujouou-hen": ["青の祓魔師 京都不浄王篇", "Blue Exorcist: Kyoto Saga", ["Shonen", "Azione", "Fantasy", "Scuola", "Demoni"], 2017, "Inverno", 24, "A-1 Pictures", "terminato", "Manga"],
+  "Ao no Exorcist: Shimane Illuminati-hen": ["青の祓魔師 島根啓明結社篇", "Blue Exorcist: Shimane Illuminati Saga", ["Shonen", "Azione", "Fantasy", "Scuola", "Demoni"], 2024, "Inverno", 24, "Studio VOLN", "terminato", "Manga"],
+  "Ao no Exorcist: Yuki no Hate-hen": ["青の祓魔師 雪ノ果篇", "Blue Exorcist: Beyond the Snow Saga", ["Shonen", "Azione", "Fantasy", "Scuola", "Demoni"], 2024, "Autunno", 24, "Studio VOLN", "terminato", "Manga"],
+  "Ao no Exorcist: Yosuga-hen": ["青の祓魔師 終夜篇", "Blue Exorcist: The Blue Night Saga", ["Shonen", "Azione", "Fantasy", "Scuola", "Demoni"], 2025, "Inverno", 24, "Studio VOLN", "terminato", "Manga"],
+  "Toaru Kagaku no Railgun S": ["とある科学の超電磁砲S", "A Certain Scientific Railgun S", ["Azione", "Fantascienza", "Scuola", "Superpoteri"], 2013, "Primavera", 24, "J.C.Staff", "terminato", "Manga"],
+  "Toaru Kagaku no Railgun T": ["とある科学の超電磁砲T", "A Certain Scientific Railgun T", ["Azione", "Fantascienza", "Scuola", "Superpoteri"], 2020, "Inverno", 24, "J.C.Staff", "terminato", "Manga"],
+  "Mahouka Koukou no Rettousei: Raihousha-hen": ["魔法科高校の劣等生 来訪者編", "The Irregular at Magic High School: Visitor Arc", ["Azione", "Fantascienza", "Romance", "Scuola", "Magia"], 2020, "Autunno", 24, "8bit", "terminato", "Light novel"],
+  "Mahouka Koukou no Rettousei 3rd Season": ["魔法科高校の劣等生 第3シーズン", "The Irregular at Magic High School Season 3", ["Azione", "Fantascienza", "Romance", "Scuola", "Magia"], 2024, "Primavera", 24, "8bit", "terminato", "Light novel"],
+  "86 Part 2": ["86―エイティシックス― 第2クール", "86 Eighty-Six Part 2", ["Azione", "Dramma", "Fantascienza", "Mecha", "Militare"], 2021, "Autunno", 23, "A-1 Pictures", "terminato", "Light novel"],
+  "Goblin Slayer II": ["ゴブリンスレイヤーⅡ", "Goblin Slayer II", ["Seinen", "Azione", "Avventura", "Fantasy", "Horror"], 2023, "Autunno", 24, "LIDENFILMS", "terminato", "Light novel"],
+  "Nisekoi:": ["ニセコイ:", "Nisekoi: False Love Season 2", ["Shonen", "Commedia", "Romance", "Scuola", "Harem"], 2015, "Primavera", 24, "Shaft", "terminato", "Manga"],
+  "Akagami no Shirayuki-hime 2nd Season": ["赤髪の白雪姫 第2期", "Snow White with the Red Hair Season 2", ["Shojo", "Dramma", "Fantasy", "Romance"], 2016, "Inverno", 24, "Bones", "terminato", "Manga"],
+  "Boku no Kokoro no Yabai Yatsu 2nd Season": ["僕の心のヤバイやつ 第2期", "The Dangers in My Heart Season 2", ["Shonen", "Commedia", "Romance", "Scuola", "Slice of Life"], 2024, "Inverno", 24, "Shin-Ei Animation", "terminato", "Manga"],
+  "ReLIFE: Kanketsu-hen": ["ReLIFE 完結編", "ReLIFE: Final Arc", ["Dramma", "Romance", "Scuola", "Slice of Life"], 2018, "Inverno", 24, "TMS Entertainment", "terminato", "Web manga"],
+  "Ookami to Koushinryou: Merchant Meets the Wise Wolf": ["狼と香辛料 MERCHANT MEETS THE WISE WOLF", "Spice and Wolf: Merchant Meets the Wise Wolf", ["Avventura", "Dramma", "Fantasy", "Romance"], 2024, "Primavera", 24, "Passione", "terminato", "Light novel"],
+  "Inazuma Eleven GO": ["イナズマイレブンGO", "Inazuma Eleven GO", ["Shonen", "Azione", "Sport", "Scuola", "Superpoteri"], 2011, "Primavera", 24, "OLM", "terminato", "Videogioco"],
+  "Inazuma Eleven GO: Chrono Stone": ["イナズマイレブンGO クロノ・ストーン", "Inazuma Eleven GO: Chrono Stone", ["Shonen", "Azione", "Sport", "Scuola", "Superpoteri"], 2012, "Primavera", 24, "OLM", "terminato", "Videogioco"],
+  "Inazuma Eleven GO: Galaxy": ["イナズマイレブンGO ギャラクシー", "Inazuma Eleven GO: Galaxy", ["Shonen", "Azione", "Sport", "Scuola", "Superpoteri"], 2013, "Primavera", 24, "OLM", "terminato", "Videogioco"],
+  "Inazuma Eleven: Ares no Tenbin": ["イナズマイレブン アレスの天秤", "Inazuma Eleven: Ares", ["Shonen", "Azione", "Sport", "Scuola", "Superpoteri"], 2018, "Primavera", 24, "OLM", "terminato", "Videogioco"],
+  "Inazuma Eleven: Orion no Kokuin": ["イナズマイレブン オリオンの刻印", "Inazuma Eleven: Orion", ["Shonen", "Azione", "Sport", "Scuola", "Superpoteri"], 2018, "Autunno", 24, "OLM", "terminato", "Videogioco"],
+  "Yu☆Gi☆Oh! Zexal II": ["遊☆戯☆王ZEXAL II", "Yu-Gi-Oh! Zexal II", ["Shonen", "Azione", "Avventura", "Fantasy", "Superpoteri"], 2012, "Autunno", 21, "Gallop", "terminato", "Manga"],
+  "Yu☆Gi☆Oh! Arc-V": ["遊☆戯☆王ARC-V", "Yu-Gi-Oh! Arc-V", ["Shonen", "Azione", "Avventura", "Fantasy", "Superpoteri"], 2014, "Primavera", 24, "Gallop", "terminato", "Manga"],
+  "Yu☆Gi☆Oh! VRAINS": ["遊☆戯☆王VRAINS", "Yu-Gi-Oh! VRAINS", ["Shonen", "Azione", "Avventura", "Fantasy", "Superpoteri"], 2017, "Primavera", 24, "Gallop", "terminato", "Manga"],
+  "Yu☆Gi☆Oh! Sevens": ["遊☆戯☆王SEVENS", "Yu-Gi-Oh! Sevens", ["Shonen", "Azione", "Avventura", "Fantasy", "Superpoteri"], 2020, "Primavera", 24, "Bridge", "terminato", "Manga"],
+  "Yu☆Gi☆Oh! Go Rush!!": ["遊☆戯☆王ゴーラッシュ!!", "Yu-Gi-Oh! Go Rush!!", ["Shonen", "Azione", "Avventura", "Fantasy", "Superpoteri"], 2022, "Primavera", 24, "Bridge", "terminato", "Manga"],
+  "Saint Seiya Omega": ["聖闘士星矢Ω", "Saint Seiya Omega", ["Shonen", "Azione", "Avventura", "Fantasy", "Arti marziali"], 2012, "Primavera", 24, "Toei Animation", "terminato", "Manga"],
+  "Saint Seiya: Soul of Gold": ["聖闘士星矢 黄金魂", "Saint Seiya: Soul of Gold", ["Shonen", "Azione", "Avventura", "Fantasy", "Arti marziali"], 2015, "Primavera", 24, "Toei Animation", "terminato", "Manga"],
+  "Saint Seiya: Saintia Shou": ["聖闘士星矢 セインティア翔", "Saint Seiya: Saintia Sho", ["Shonen", "Azione", "Avventura", "Fantasy", "Arti marziali"], 2018, "Autunno", 24, "Gonzo", "terminato", "Manga"],
+  "Evangelion: 1.0 You Are (Not) Alone": ["ヱヴァンゲリヲン新劇場版:序", "Evangelion: 1.0 You Are (Not) Alone", ["Azione", "Dramma", "Fantascienza", "Mecha", "Psicologico"], 2007, "Autunno", 98, "Khara", "terminato", "Originale"],
+  "Evangelion: 2.0 You Can (Not) Advance": ["ヱヴァンゲリヲン新劇場版:破", "Evangelion: 2.0 You Can (Not) Advance", ["Azione", "Dramma", "Fantascienza", "Mecha", "Psicologico"], 2009, "Estate", 108, "Khara", "terminato", "Originale"],
+  "Evangelion: 3.0 You Can (Not) Redo": ["ヱヴァンゲリヲン新劇場版:Q", "Evangelion: 3.0 You Can (Not) Redo", ["Azione", "Dramma", "Fantascienza", "Mecha", "Psicologico"], 2012, "Autunno", 96, "Khara", "terminato", "Originale"],
+  "Evangelion: 3.0+1.0 Thrice Upon a Time": ["シン・エヴァンゲリオン劇場版:||", "Evangelion: 3.0+1.0 Thrice Upon a Time", ["Azione", "Dramma", "Fantascienza", "Mecha", "Psicologico"], 2021, "Primavera", 155, "Khara", "terminato", "Originale"]
 };
 /* Durate particolari da mostrare per intero nella scheda, al posto del
    solo numero in BASE_DATA: [Oshi no Ko] stagione 1 ha episodi da
@@ -2636,7 +3226,7 @@ function normalizeSearch(value) {
   return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 }
 /* Generi e anni dei menu a tendina: solo quelli davvero presenti
-   nei dati base dei 374 titoli, cosi ogni filtro trova qualcosa. */
+   nei dati base dei 445 titoli, cosi ogni filtro trova qualcosa. */
 var ALL_GENRES = (function () {
   var seen = {}, list = [];
   Object.keys(BASE_DATA).forEach(function (title) {
@@ -2674,7 +3264,7 @@ var ENCYCLOPEDIA_SORTS = [
    quello inglese quando esiste, perche la community fuori dal Giappone
    conosce gli anime cosi (The Ramparts of Ice, non Koori no Jouheki).
    La chiave interna resta il romaji AniList: cover, generi e dati base
-   sono indicizzati su quello. Senza un titolo inglese noto (23 su 374,
+   sono indicizzati su quello. Senza un titolo inglese noto (23 su 445,
    quasi tutti gia uguali in inglese, es. Horimiya) si mostra il romaji.
    Gli anime aggiunti a mano si mostrano come li ha scritti l'utente. */
 function displayTitle(title) {
@@ -2697,7 +3287,7 @@ function genresOf(title) {
   return base && base[2].length ? base[2] : ["Da classificare"];
 }
 /* Anno e stagione di uscita e stato di pubblicazione: dai dati base
-   importati (BASE_DATA) per tutti i 374 titoli. */
+   importati (BASE_DATA) per tutti i 445 titoli. */
 function metaOf(title) {
   var base = BASE_DATA[title];
   if (base) return { year: base[3], season: base[4], pubStatus: base[7] };
@@ -2744,7 +3334,14 @@ var SEASON_ALIAS_MANUAL = {
   "Sword Art Online: Alicization - War of Underworld Part 2": [["Sword Art Online", 3, 3]],
   "Yahari Ore no Seishun Love Come wa Machigatteiru.": [["Oregairu", 1], ["Ore Gairu", 1]],
   "Yahari Ore no Seishun Love Come wa Machigatteiru. Zoku": [["Oregairu", 2], ["Ore Gairu", 2]],
-  "Yahari Ore no Seishun Love Come wa Machigatteiru. Kan": [["Oregairu", 3], ["Ore Gairu", 3]]
+  "Yahari Ore no Seishun Love Come wa Machigatteiru. Kan": [["Oregairu", 3], ["Ore Gairu", 3]],
+  "JoJo no Kimyou na Bouken: Phantom Blood": [["JoJo", 1], ["Le bizzarre avventure di JoJo", 1]],
+  "JoJo no Kimyou na Bouken: Battle Tendency": [["JoJo", 2], ["Le bizzarre avventure di JoJo", 2]],
+  "JoJo no Kimyou na Bouken: Stardust Crusaders": [["JoJo", 3], ["Le bizzarre avventure di JoJo", 3]],
+  "JoJo no Kimyou na Bouken: Diamond wa Kudakenai": [["JoJo", 4], ["Le bizzarre avventure di JoJo", 4]],
+  "JoJo no Kimyou na Bouken: Ougon no Kaze": [["JoJo", 5], ["Le bizzarre avventure di JoJo", 5]],
+  "JoJo no Kimyou na Bouken: Stone Ocean": [["JoJo", 6], ["Le bizzarre avventure di JoJo", 6]],
+  "JoJo no Kimyou na Bouken: Steel Ball Run": [["JoJo", 7], ["Le bizzarre avventure di JoJo", 7]]
 };
 var ROMAN_NUMBERS = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6 };
 var ROMAN_BY_NUMBER = { 1: "I", 2: "II", 3: "III", 4: "IV", 5: "V", 6: "VI" };
@@ -2869,6 +3466,7 @@ function searchText(title, alias) {
   if (title.indexOf("Yahari Ore no Seishun Love Come wa Machigatteiru") === 0) {
     text += " Oregairu Ore Gairu";
   }
+  if (SEARCH_ALIASES[title]) text += " " + SEARCH_ALIASES[title].join(" ");
   /* Alias stagioni (base + numero / Season N / Stagione N / Part N)
      e anno, per distinguere remake e versioni (Shaman King 2021). */
   text += " " + seasonAliases(title).join(" ");
@@ -2905,7 +3503,7 @@ function personalById(id) {
   for (var i = 0; i < personal.length; i++) if (personal[i].id === id) return personal[i];
   return null;
 }
-/* Voci dell'enciclopedia: i 374 del catalogo + gli anime aggiunti a mano. */
+/* Voci dell'enciclopedia: i 445 del catalogo + gli anime aggiunti a mano. */
 function encyclopediaItems() {
   var items = CATALOG.map(function (c) {
     return { cid: c.cid, pid: null, title: c.title, alias: c.alias, type: c.type, typeLabel: c.typeLabel, hue: c.hue, total: c.total, entry: personalByCid(c.cid) };
@@ -4076,7 +4674,7 @@ function bindProfileDraftInputs() {
      spiega il problema e si offre il file XML di export MAL (.xml/.xml.gz).
    - Testo: file .txt o incolla, un titolo per riga, stato a scelta
      (default Completato).
-   I titoli si abbinano ai 374 dell'enciclopedia su romaji, inglese,
+   I titoli si abbinano ai 445 dell'enciclopedia su romaji, inglese,
    giapponese e sinonimi, normalizzando punteggiatura e stagioni.
    Prima di salvare c'e sempre un'anteprima: trovati, gia in lista
    (stato/episodi/voto aggiornati con quelli importati) e non trovati,
@@ -4539,12 +5137,12 @@ function importPreviewHTML() {
     }).join("") + "</ul>";
   } else {
     html += '<p class="hint" style="margin-top:.75rem">Nessuno di questi titoli è ' +
-      "nell'enciclopedia (374 titoli): non c'è niente da importare.</p>";
+      "nell'enciclopedia (445 titoli): non c'è niente da importare.</p>";
   }
   if (preview.notFound.length) {
     html += '<div class="import-notfound"><h4>Non trovati nell\'enciclopedia (' +
       preview.notFound.length + ")</h4>" +
-      '<p class="hint">Questi titoli non sono tra i 374 dell\'enciclopedia, quindi ' +
+      '<p class="hint">Questi titoli non sono tra i 445 dell\'enciclopedia, quindi ' +
       "non verranno importati. Puoi copiarli, oppure segnalarli con «Segnala anime mancanti» qui sotto.</p>" +
       "<ul>" + preview.notFound.map(function (n) {
         return "<li>" + esc(n.title) + "</li>";
@@ -4631,7 +5229,7 @@ function importCardInnerHTML() {
   if (!s.preview && s.lastNotFound.length) {
     lastReport = '<div class="import-notfound"><h4>Titoli non importati (' +
       s.lastNotFound.length + ")</h4>" +
-      '<p class="hint">Non sono tra i 374 dell\'enciclopedia. Copiali, oppure ' +
+      '<p class="hint">Non sono tra i 445 dell\'enciclopedia. Copiali, oppure ' +
       "segnalali con «Segnala anime mancanti» qui sotto.</p><ul>" +
       s.lastNotFound.map(function (n) {
         return "<li>" + esc(n.title) + "</li>";
@@ -6660,8 +7258,8 @@ function renderEncResults() {
   var visible = encyclopediaVisible(items);
   var countEl = document.getElementById("encCount");
   var countWrap = document.getElementById("encCountWrap");
-  /* Il conteggio ha senso solo con ricerca/filtri attivi ("3 di 374"):
-     a riposo sarebbe sempre "374 di 374", quindi resta nascosto.
+  /* Il conteggio ha senso solo con ricerca/filtri attivi ("3 di 445"):
+     a riposo sarebbe sempre "445 di 445", quindi resta nascosto.
      Il solo ordinamento non lo mostra: non cambia quanti anime vedi. */
   if (countEl) countEl.textContent = visible.length + " di " + items.length + " anime";
   if (countWrap) countWrap.hidden = !encyclopediaFiltered();
@@ -6845,7 +7443,7 @@ function bindEncyclopedia() {
   var search = document.getElementById("encSearch");
   var clear = document.getElementById("encClear");
   /* Ricerca con debounce: prima ogni tasto ricostruiva subito fino a
-     374 card (innerHTML), bloccando il telefono, facendo saltare lo
+     445 card (innerHTML), bloccando il telefono, facendo saltare lo
      schermo con la tastiera aperta e ritardando anche il tocco sulla X.
      Ora la X compare subito, i risultati si aggiornano dopo 140ms di
      pausa; il re-render tocca solo #encResults, quindi focus e cursore
