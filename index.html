@@ -7,7 +7,7 @@
 <meta name="description" content="A&amp;M Encyclopedia — Anime &amp; Manga: esplora l'enciclopedia, cerca un titolo e crea la tua lista personale salvata sul tuo account." />
 <link rel="icon" href="data:," />
 <title>A&amp;M Encyclopedia</title>
-<meta name="am-version" content="1.2.1" />
+<meta name="am-version" content="1.2.2" />
 <meta http-equiv="Cache-Control" content="no-cache" />
 <script>
 /* Controllo versione A&M (versione semantica, es. 1.0.0): a ogni nuova build
@@ -238,10 +238,12 @@ form.auth-form textarea{resize:vertical;min-height:4.5rem;line-height:1.5}
 form.auth-form input:focus,form.auth-form select:focus,form.auth-form textarea:focus{border-color:var(--accent);outline:none}
 form.auth-form .hint{margin-top:.375rem}
 .password-field{position:relative;margin-top:.375rem}
-.password-field input{margin-top:0!important;padding-right:3.5rem!important}
-.password-toggle{position:absolute;right:.25rem;top:50%;transform:translateY(-50%);
-  width:2.75rem;height:2.75rem;border-radius:999px;display:flex;align-items:center;
-  justify-content:center;color:var(--dim);touch-action:manipulation}
+.password-field input{margin-top:0!important;padding-right:3.75rem!important}
+.password-field input::-ms-reveal,.password-field input::-ms-clear{display:none}
+.password-toggle{position:absolute;right:.125rem;top:50%;transform:translateY(-50%);z-index:2;
+  width:3rem;height:3rem;min-width:3rem;min-height:3rem;border-radius:999px;display:flex;align-items:center;
+  justify-content:center;color:var(--dim);touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  cursor:pointer;pointer-events:auto}
 .password-toggle:hover,.password-toggle:focus-visible{color:var(--accent);background:var(--violet-soft);outline:none}
 .password-toggle svg{width:1.375rem;height:1.375rem;pointer-events:none}
 .password-rules{list-style:none;margin:.625rem 0 0;padding:.75rem .875rem;display:grid;gap:.375rem;
@@ -3829,24 +3831,49 @@ function passwordFieldHTML(id, autocomplete, placeholder) {
     '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>' +
     "</button></div>";
 }
+var passwordToggleDelegated = false;
+function togglePasswordVisibility(btn) {
+  var input = document.getElementById(btn.getAttribute("data-password-toggle"));
+  if (!input) return;
+  var show = input.type === "password";
+  input.type = show ? "text" : "password";
+  btn.setAttribute("aria-pressed", String(show));
+  btn.setAttribute("aria-label", show ? "Nascondi password" : "Mostra password");
+  btn.title = show ? "Nascondi password" : "Mostra password";
+  btn.innerHTML = show
+    ? '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 2 20 20"/><path d="M6.7 6.7C3.6 8.6 2 12 2 12s3.5 7 10 7a10.7 10.7 0 0 0 5.2-1.4"/><path d="M9.9 5.2A10.5 10.5 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-2.2 3.1"/><path d="M14.1 14.1A3 3 0 1 1 9.9 9.9"/></svg>'
+    : '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+}
 function bindPasswordControls() {
-  Array.prototype.forEach.call(document.querySelectorAll("[data-password-toggle]"), function (btn) {
-    if (btn.dataset.bound) return;
-    btn.dataset.bound = "1";
-    btn.addEventListener("click", function () {
-      var input = document.getElementById(btn.getAttribute("data-password-toggle"));
-      if (!input) return;
-      var show = input.type === "password";
-      input.type = show ? "text" : "password";
-      btn.setAttribute("aria-pressed", String(show));
-      btn.setAttribute("aria-label", show ? "Nascondi password" : "Mostra password");
-      btn.title = show ? "Nascondi password" : "Mostra password";
-      btn.innerHTML = show
-        ? '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 2 20 20"/><path d="M6.7 6.7C3.6 8.6 2 12 2 12s3.5 7 10 7a10.7 10.7 0 0 0 5.2-1.4"/><path d="M9.9 5.2A10.5 10.5 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-2.2 3.1"/><path d="M14.1 14.1A3 3 0 1 1 9.9 9.9"/></svg>'
-        : '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
-      input.focus({ preventScroll: true });
-    });
-  });
+  /* Delegazione sul documento: l'occhio funziona anche se il pannello
+     viene ridisegnato (render) tra la pressione e il rilascio, caso in
+     cui il normale click sul pulsante andava perso. Si agisce al
+     pointerdown, prima che focus/tastiera spostino il layout, e il
+     click successivo viene ignorato per non invertire due volte. */
+  if (!passwordToggleDelegated) {
+    passwordToggleDelegated = true;
+    document.addEventListener("pointerdown", function (e) {
+      var btn = e.target && e.target.closest
+        ? e.target.closest("[data-password-toggle]") : null;
+      if (!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      btn.dataset.toggleHandledAt = String(Date.now());
+      togglePasswordVisibility(btn);
+    }, true);
+    document.addEventListener("click", function (e) {
+      var btn = e.target && e.target.closest
+        ? e.target.closest("[data-password-toggle]") : null;
+      if (!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      var handledAt = Number(btn.dataset.toggleHandledAt || 0);
+      if (Date.now() - handledAt < 700) return;
+      /* Click da tastiera (Invio/Spazio sul pulsante): nessun
+         pointerdown lo precede, quindi si attiva qui. */
+      togglePasswordVisibility(btn);
+    }, true);
+  }
   [["authPassword", "authPasswordRules"], ["newPassword", "newPasswordRules"],
    ["accountNewPassword", "accountNewPasswordRules"]].forEach(function (pair) {
     var input = document.getElementById(pair[0]);
