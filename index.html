@@ -7,7 +7,7 @@
 <meta name="description" content="A&amp;M Encyclopedia — Anime &amp; Manga: esplora l'enciclopedia, cerca un titolo e crea la tua lista personale salvata sul tuo account." />
 <link rel="icon" href="data:," />
 <title>A&amp;M Encyclopedia</title>
-<meta name="am-version" content="1.3.0" />
+<meta name="am-version" content="1.3.1" />
 <meta http-equiv="Cache-Control" content="no-cache" />
 <script>
 /* Controllo versione A&M (versione semantica, es. 1.0.0): a ogni nuova build
@@ -565,7 +565,7 @@ form.auth-form .hint{margin-top:.375rem}
   .fav-card-title{font-size:.75rem}
   .fav-slot{min-height:6.5rem;padding:.4375rem}
 }
-/* ---------- Community: ricerca, amicizie, follow, blocchi ---------- */
+/* ---------- Community: ricerca, amicizie, blocchi ---------- */
 .comm-card{border:2px solid var(--violet-border);background:var(--surface);
   border-radius:var(--radius);padding:1.25rem;margin-bottom:1.25rem;
   box-shadow:0 4px 6px -1px rgba(0,0,0,.12)}
@@ -612,7 +612,6 @@ form.auth-form .hint{margin-top:.375rem}
 button.comm-stat:hover{border-color:var(--accent)}
 .comm-stat strong{font-family:"Baloo 2",system-ui,sans-serif;font-size:1.375rem;line-height:1.1}
 .comm-stat span{font-size:.8125rem;font-weight:800;color:var(--dim)}
-.comm-follow-list{margin-top:.5rem}
 .comm-list-summary{margin-top:.375rem;font-size:.9375rem;font-weight:700;color:var(--dim)}
 .comm-status-title{margin-top:1rem;font-family:"Baloo 2",system-ui,sans-serif;
   font-size:1rem;font-weight:800}
@@ -8913,25 +8912,27 @@ function detailHTML(item) {
 }
 
 
-/* ---------- Community: ricerca utenti, amicizie, follow, blocchi ----------
+/* ---------- Community: ricerca utenti, amicizie, blocchi ----------
    Primo blocco (29 dic 2026), niente feed/quiz/forum/messaggi.
-   Tutti gli username sono ricercabili da loggati (anche profili
-   privati) per poter mandare la richiesta di amicizia; bio, anime
-   preferiti e lista si vedono solo se il profilo e pubblico, o si
-   e amici accettati, o e il proprio profilo. Il blocco prevale su
-   tutto: rimuove amicizia e follow in entrambe le direzioni e
-   impedisce nuove richieste/follow finche resta attivo. Le regole
+   Solo amici, niente follow (decisione di Lorenzo, 29 dic 2026:
+   il follow era ridondante, perche solo l'amicizia sblocca i
+   profili "solo amici"). Tutti gli username sono ricercabili da
+   loggati (anche profili privati) per poter mandare la richiesta
+   di amicizia; bio, anime preferiti e lista si vedono solo se il
+   profilo e pubblico, o si e amici accettati, o e il proprio
+   profilo. Il blocco prevale su tutto: rimuove amicizia e
+   richieste in entrambe le direzioni e impedisce nuove richieste
+   finche resta attivo. Le regole
    vere stanno in Supabase (RLS + RPC, vedi sql-community-am.sql):
    qui si mostra solo cio che il database restituisce. */
 function freshCommunityState() {
   return {
     loadedFor: null, loading: false, error: "",
     searchQuery: "", searchResults: null, searching: false, searchError: "",
-    friendships: [], followsOut: [], followsIn: [], blocked: [],
+    friendships: [], blocked: [],
     basics: {}, busy: {},
     selectedUserId: null, profile: null, profileList: null,
-    profileLoading: false, profileError: "",
-    followList: null
+    profileLoading: false, profileError: ""
   };
 }
 var communityState = freshCommunityState();
@@ -8947,11 +8948,6 @@ function communityRelation(userId) {
       rel = f.status === "accepted" ? "friends" : "incoming";
   });
   return rel;
-}
-function communityIsFollowing(userId) {
-  return communityState.followsOut.some(function (f) {
-    return f.following_id === userId;
-  });
 }
 function communityIsBlockedByMe(userId) {
   return communityState.blocked.some(function (u) { return u.id === userId; });
@@ -8971,7 +8967,7 @@ function communityAvatarHTML(user) {
 }
 function communityErrorText(error) {
   var msg = (error && error.message) ? error.message : String(error || "");
-  if (/friendships|follows|blocked_users|search_users|get_community|list_follow|list_blocked|block_user|unblock_user|schema cache|does not exist|function/i.test(msg))
+  if (/friendships|blocked_users|search_users|get_community|list_blocked|block_user|unblock_user|schema cache|does not exist|function/i.test(msg))
     return "La Community non è ancora attiva sul database: va eseguito lo script SQL Community in Supabase, poi ricarica la pagina.";
   if (/duplicate key|unique/i.test(msg))
     return "Questa relazione esiste già: aggiorno la pagina con lo stato attuale.";
@@ -8991,27 +8987,16 @@ function loadCommunity(force) {
   var myId = currentUser.id;
   return Promise.all([
     sb.from("friendships").select("*"),
-    sb.from("follows").select("*"),
     sb.rpc("list_blocked_users")
   ]).then(function (results) {
     var firstError = null;
     results.forEach(function (r) { if (r.error && !firstError) firstError = r.error; });
     if (firstError) throw firstError;
     communityState.friendships = results[0].data || [];
-    var follows = results[1].data || [];
-    communityState.followsOut = follows.filter(function (f) {
-      return f.follower_id === myId;
-    });
-    communityState.followsIn = follows.filter(function (f) {
-      return f.following_id === myId;
-    });
-    communityState.blocked = results[2].data || [];
+    communityState.blocked = results[1].data || [];
     var ids = {};
     communityState.friendships.forEach(function (f) {
       ids[f.requester_id] = 1; ids[f.addressee_id] = 1;
-    });
-    follows.forEach(function (f) {
-      ids[f.follower_id] = 1; ids[f.following_id] = 1;
     });
     communityState.blocked.forEach(function (u) {
       communityState.basics[u.id] = u;
@@ -9099,26 +9084,12 @@ function acceptFriendRequest(userId) {
       .eq("status", "pending");
   }, "Richiesta accettata: ora siete amici");
 }
-function toggleFollow(userId) {
-  if (communityIsFollowing(userId)) {
-    communityAction("follow-" + userId, function () {
-      return sb.from("follows").delete()
-        .eq("follower_id", currentUser.id).eq("following_id", userId);
-    }, "Hai smesso di seguire questo utente");
-  } else {
-    communityAction("follow-" + userId, function () {
-      return sb.from("follows").insert({
-        follower_id: currentUser.id, following_id: userId
-      });
-    }, "Ora segui questo utente");
-  }
-}
 function blockCommunityUser(user) {
   var ok = window.confirm(
     "Bloccare " + (user.username || "questo utente") + "?\n\n" +
-    "L'amicizia e i follow tra voi verranno rimossi in entrambe le " +
-    "direzioni e, finché il blocco è attivo, non potrete mandarvi " +
-    "richieste di amicizia né seguirvi. Potrai sbloccarlo in " +
+    "L'amicizia e le richieste tra voi verranno rimosse e, finché " +
+    "il blocco è attivo, non potrete mandarvi richieste di " +
+    "amicizia. Potrai sbloccarlo in " +
     "qualsiasi momento dall'elenco Utenti bloccati.");
   if (!ok) return;
   communityAction("block-" + user.id, function () {
@@ -9128,7 +9099,6 @@ function blockCommunityUser(user) {
     communityState.selectedUserId = null;
     communityState.profile = null;
     communityState.profileList = null;
-    communityState.followList = null;
   }
 }
 function unblockCommunityUser(user) {
@@ -9141,7 +9111,6 @@ function openCommunityProfile(userId, keepScroll) {
   communityState.selectedUserId = userId;
   communityState.profileLoading = true;
   communityState.profileError = "";
-  if (!keepScroll) communityState.followList = null;
   renderCommunityDynamic();
   return sb.rpc("get_community_profile", { target: userId })
     .then(function (res) {
@@ -9170,36 +9139,6 @@ function openCommunityProfile(userId, keepScroll) {
         if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     });
-}
-function loadCommunityFollowList(kind, targetId) {
-  if (communityState.followList &&
-      communityState.followList.kind === kind &&
-      communityState.followList.targetId === targetId &&
-      !communityState.followList.loading) {
-    communityState.followList = null;
-    renderCommunityDynamic();
-    return;
-  }
-  communityState.followList =
-    { kind: kind, targetId: targetId, users: null, loading: true, error: "" };
-  renderCommunityDynamic();
-  sb.rpc(kind === "followers" ? "list_followers" : "list_following",
-    { target: targetId }).then(function (res) {
-    if (res.error) throw res.error;
-    if (communityState.followList &&
-        communityState.followList.targetId === targetId) {
-      communityState.followList.users = res.data || [];
-      communityState.followList.users.forEach(function (u) {
-        communityState.basics[u.id] = u;
-      });
-    }
-  }).catch(function (err) {
-    if (communityState.followList)
-      communityState.followList.error = communityErrorText(err);
-  }).then(function () {
-    if (communityState.followList) communityState.followList.loading = false;
-    renderCommunityDynamic();
-  });
 }
 function communityBusyAttr(key) {
   return communityState.busy[key] ? " disabled" : "";
@@ -9231,10 +9170,6 @@ function communityActionButtonsHTML(user) {
     html += '<button type="button" class="btn-grad comm-btn" data-comm-action="add-friend" data-comm-user="' +
       esc(user.id) + '"' + communityBusyAttr("friend-" + user.id) + ">Aggiungi amico</button>";
   }
-  var following = communityIsFollowing(user.id);
-  html += '<button type="button" class="btn-ghost comm-btn" data-comm-action="toggle-follow" data-comm-user="' +
-    esc(user.id) + '"' + communityBusyAttr("follow-" + user.id) + ">" +
-    (following ? "Smetti di seguire" : "Segui") + "</button>";
   html += '<button type="button" class="btn-ghost comm-btn comm-btn-danger" data-comm-action="block" data-comm-user="' +
     esc(user.id) + '"' + communityBusyAttr("block-" + user.id) + ">Blocca</button>";
   return html;
@@ -9284,19 +9219,14 @@ function communityProfileHTML() {
       communityActionButtonsHTML(p) + "</div>";
   if (!p.can_view) {
     var why = p.profile_visibility === "private"
-      ? "Questo profilo è privato: bio, anime preferiti e lista non sono visibili a nessuno. Puoi comunque mandare una richiesta di amicizia o seguirlo."
+      ? "Questo profilo è privato: bio, anime preferiti e lista non sono visibili a nessuno. Puoi comunque mandare una richiesta di amicizia."
       : "Questo profilo è visibile solo agli amici: bio, anime preferiti e lista si vedranno dopo che la richiesta di amicizia sarà accettata.";
     return html + '<p class="comm-private">' + esc(why) + "</p></section>";
   }
   if (p.bio) html += '<p class="comm-bio">' + esc(p.bio) + "</p>";
   html += '<div class="comm-stats">' +
-    '<button type="button" class="comm-stat" data-comm-action="show-followers" data-comm-user="' +
-      esc(p.id) + '"><strong>' + (p.followers_count || 0) + "</strong><span>Follower</span></button>" +
-    '<button type="button" class="comm-stat" data-comm-action="show-following" data-comm-user="' +
-      esc(p.id) + '"><strong>' + (p.following_count || 0) + "</strong><span>Seguiti</span></button>" +
     '<span class="comm-stat"><strong>' + (p.friends_count || 0) +
       "</strong><span>Amici</span></span></div>";
-  html += communityFollowListHTML(p.id);
   var favs = normalizeFavoriteAnime(p.favorite_anime);
   html += "<h4>Anime preferiti</h4>";
   if (favs.length) {
@@ -9353,23 +9283,6 @@ function communityProfileHTML() {
   }
   return html + "</section>";
 }
-function communityFollowListHTML(targetId) {
-  var fl = communityState.followList;
-  if (!fl || fl.targetId !== targetId) return "";
-  var title = fl.kind === "followers" ? "Follower" : "Seguiti";
-  var html = '<div class="comm-follow-list"><h4>' + title + "</h4>";
-  if (fl.loading) html += '<p class="comm-empty">Caricamento…</p>';
-  else if (fl.error)
-    html += '<p class="auth-msg err" role="alert">' + esc(fl.error) + "</p>";
-  else if (!fl.users || !fl.users.length)
-    html += '<p class="comm-empty">' +
-      (fl.kind === "followers" ? "Ancora nessun follower." : "Non segue ancora nessuno.") +
-      "</p>";
-  else html += '<ul class="comm-list">' + fl.users.map(function (u) {
-    return communityUserRowHTML(u, true);
-  }).join("") + "</ul>";
-  return html + "</div>";
-}
 function communityDynamicHTML() {
   if (communityState.loading && communityState.loadedFor !== (currentUser && currentUser.id))
     return '<p class="comm-empty comm-loading">Caricamento Community…</p>';
@@ -9411,18 +9324,6 @@ function communityDynamicHTML() {
     "Non hai richieste di amicizia in attesa di risposta.");
   html += communitySectionHTML("Amici", friends,
     "Non hai ancora amici: cerca uno username qui sopra e manda la prima richiesta.");
-  html += '<section class="comm-card"><h3>Follow</h3>' +
-    '<div class="comm-stats">' +
-    '<button type="button" class="comm-stat" data-comm-action="show-followers" data-comm-user="' +
-      esc(myId) + '"><strong>' + communityState.followsIn.length +
-      "</strong><span>Follower</span></button>" +
-    '<button type="button" class="comm-stat" data-comm-action="show-following" data-comm-user="' +
-      esc(myId) + '"><strong>' + communityState.followsOut.length +
-      "</strong><span>Seguiti</span></button></div>" +
-    '<p class="comm-empty">Tocca Follower o Seguiti per vedere l\'elenco. ' +
-    "Il follow è indipendente dall'amicizia: seguire qualcuno non rende " +
-    "visibile un profilo privato o solo amici.</p>" +
-    communityFollowListHTML(myId) + "</section>";
   var blocked = communityState.blocked.slice().sort(byName);
   html += '<section class="comm-card"><h3>Utenti bloccati ' +
     '<span class="comm-count">' + blocked.length + "</span></h3>";
@@ -9430,7 +9331,7 @@ function communityDynamicHTML() {
     html += '<p class="comm-empty">Non hai bloccato nessuno.</p>';
   } else {
     html += '<p class="comm-empty">Gli utenti bloccati non possono ' +
-      "mandarti richieste o seguirti, e tu non li vedi in ricerca. " +
+      "mandarti richieste di amicizia, e tu non li vedi in ricerca. " +
       "Da qui puoi sbloccarli.</p>" +
       '<ul class="comm-list">' + blocked.map(function (u) {
         return communityUserRowHTML(u, true);
@@ -9450,13 +9351,13 @@ function communityHTML() {
   if (!isLoggedIn()) {
     return head +
       '<p class="section-sub">Cerca gli altri utenti, manda richieste di ' +
-      "amicizia, segui chi vuoi e guarda i profili secondo la privacy " +
-      "scelta da ciascuno.</p>" +
+      "amicizia e guarda i profili secondo la privacy scelta da " +
+      "ciascuno.</p>" +
       '<div class="empty"><div class="logo">' +
       amLogo("empty-community", theme === "dark" ? "light" : "dark") + "</div>" +
       "<h3>Accedi per entrare nella Community</h3>" +
-      "<p>Per cercare utenti, mandare richieste di amicizia e seguire " +
-      "altre persone serve un account gratuito. L'enciclopedia resta " +
+      "<p>Per cercare utenti e mandare richieste di amicizia " +
+      "serve un account gratuito. L'enciclopedia resta " +
       "libera per tutti, senza account.</p>" +
       '<div class="account-actions" style="justify-content:center">' +
       '<button type="button" class="btn-grad" data-auth-open="login">Accedi</button>' +
@@ -9529,8 +9430,7 @@ function bindCommunity() {
       communityState.selectedUserId = null;
       communityState.profile = null;
       communityState.profileList = null;
-      communityState.followList = null;
-      renderCommunityDynamic();
+        renderCommunityDynamic();
     }
     else if (action === "add-friend") sendFriendRequest(userId);
     else if (action === "cancel-request")
@@ -9543,13 +9443,8 @@ function bindCommunity() {
           " dagli amici?"))
         deleteFriendship(userId, "Amico rimosso");
     }
-    else if (action === "toggle-follow") toggleFollow(userId);
     else if (action === "block") blockCommunityUser(user);
     else if (action === "unblock") unblockCommunityUser(user);
-    else if (action === "show-followers")
-      loadCommunityFollowList("followers", userId);
-    else if (action === "show-following")
-      loadCommunityFollowList("following", userId);
   });
   renderCommunityDynamic();
   loadCommunity(false);
