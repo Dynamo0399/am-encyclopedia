@@ -7,7 +7,7 @@
 <meta name="description" content="A&amp;M Encyclopedia — Anime &amp; Manga: esplora l'enciclopedia, cerca un titolo e crea la tua lista personale salvata sul tuo account." />
 <link rel="icon" href="data:," />
 <title>A&amp;M Encyclopedia</title>
-<meta name="am-version" content="1.2.2" />
+<meta name="am-version" content="1.3.0" />
 <meta http-equiv="Cache-Control" content="no-cache" />
 <script>
 /* Controllo versione A&M (versione semantica, es. 1.0.0): a ogni nuova build
@@ -564,6 +564,74 @@ form.auth-form .hint{margin-top:.375rem}
   .fav-card{padding:.375rem}
   .fav-card-title{font-size:.75rem}
   .fav-slot{min-height:6.5rem;padding:.4375rem}
+}
+/* ---------- Community: ricerca, amicizie, follow, blocchi ---------- */
+.comm-card{border:2px solid var(--violet-border);background:var(--surface);
+  border-radius:var(--radius);padding:1.25rem;margin-bottom:1.25rem;
+  box-shadow:0 4px 6px -1px rgba(0,0,0,.12)}
+.comm-card h3{font-family:"Baloo 2",system-ui,sans-serif;font-size:1.25rem;font-weight:800}
+.comm-card h4{margin-top:1.25rem;font-family:"Baloo 2",system-ui,sans-serif;
+  font-size:1.0625rem;font-weight:800}
+.comm-count{color:var(--dim);font-size:1rem}
+.comm-search-card label{font-size:.875rem;font-weight:700;display:block;margin-bottom:.375rem}
+.comm-search-row{display:flex;gap:.5rem;align-items:stretch}
+.comm-search-row input{flex:1 1 auto;min-width:0;border:2px solid var(--violet-border);
+  border-radius:999px;background:var(--bg);padding:.625rem 1rem;
+  font-size:1rem;font-weight:600;color:var(--text)}
+.comm-search-row input:focus{border-color:var(--accent);outline:none}
+.comm-list{list-style:none;margin-top:.75rem;display:grid;gap:.5rem}
+.comm-user{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;
+  border:2px solid var(--violet-border);border-radius:1rem;
+  background:var(--violet-soft);padding:.625rem .75rem}
+.comm-avatar{width:3rem;height:3rem;font-size:1rem;border-width:2px}
+.comm-user-main{flex:1 1 8rem;min-width:0;display:grid;gap:.125rem}
+.comm-username{justify-self:start;font-family:"Baloo 2",system-ui,sans-serif;
+  font-size:1.0625rem;font-weight:800;color:var(--text);overflow-wrap:anywhere;
+  text-align:left;padding:0}
+.comm-username:hover{color:var(--accent);text-decoration:underline}
+.comm-visibility{font-size:.8125rem;font-weight:700;color:var(--dim)}
+.comm-actions{display:flex;align-items:center;gap:.4375rem;flex-wrap:wrap}
+.comm-btn{padding:.5rem .9375rem;font-size:.9375rem;min-height:2.75rem}
+.comm-btn-danger{color:var(--pink);border-color:var(--pink)}
+.comm-rel{font-size:.875rem;font-weight:800;color:var(--dim)}
+.comm-rel.is-friend{color:var(--mint)}
+.comm-empty{margin-top:.5rem;font-size:.9375rem;line-height:1.55;color:var(--dim)}
+.comm-loading{padding:1rem 0}
+.comm-profile-head{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:1rem}
+.comm-profile-head .comm-avatar{width:4.5rem;height:4.5rem;font-size:1.5rem}
+.comm-profile-name{font-family:"Baloo 2",system-ui,sans-serif;font-size:1.625rem;
+  font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.comm-profile-actions{margin-top:1rem}
+.comm-private{margin-top:1rem;border:2px dashed var(--violet-dashed);
+  border-radius:1rem;padding:1rem;font-size:.9375rem;line-height:1.6;color:var(--dim)}
+.comm-bio{margin-top:1rem;font-size:1rem;line-height:1.6;overflow-wrap:anywhere}
+.comm-stats{display:flex;gap:.625rem;flex-wrap:wrap;margin-top:1rem}
+.comm-stat{display:grid;justify-items:center;gap:.125rem;min-width:6rem;
+  border:2px solid var(--violet-border);border-radius:1rem;
+  background:var(--violet-soft);padding:.625rem 1rem;color:var(--text)}
+button.comm-stat:hover{border-color:var(--accent)}
+.comm-stat strong{font-family:"Baloo 2",system-ui,sans-serif;font-size:1.375rem;line-height:1.1}
+.comm-stat span{font-size:.8125rem;font-weight:800;color:var(--dim)}
+.comm-follow-list{margin-top:.5rem}
+.comm-list-summary{margin-top:.375rem;font-size:.9375rem;font-weight:700;color:var(--dim)}
+.comm-status-title{margin-top:1rem;font-family:"Baloo 2",system-ui,sans-serif;
+  font-size:1rem;font-weight:800}
+.comm-anime-list{list-style:none;margin-top:.5rem;display:grid;gap:.375rem;
+  max-height:24rem;overflow-y:auto;padding-right:.25rem}
+.comm-anime{display:flex;justify-content:space-between;gap:1rem;width:100%;
+  text-align:left;border:2px solid var(--violet-border);border-radius:.875rem;
+  background:var(--bg);padding:.5rem .75rem;color:var(--text)}
+button.comm-anime:hover{border-color:var(--accent)}
+.comm-anime-title{font-weight:700;overflow-wrap:anywhere}
+.comm-anime-meta{flex-shrink:0;font-size:.875rem;font-weight:700;color:var(--dim)}
+@media(max-width:639px){
+  .comm-card{padding:1rem}
+  .comm-search-row input{font-size:16px;min-height:3rem}
+  .comm-user{align-items:flex-start}
+  .comm-actions{flex:1 1 100%}
+  .comm-btn{flex:1 1 auto}
+  .comm-stat{flex:1 1 0;min-width:0}
+  .comm-anime{flex-direction:column;gap:.125rem}
 }
 .btn-grad{border-radius:999px;background-image:var(--grad);color:#fff;padding:.625rem 1.25rem;
   font-weight:800;box-shadow:0 4px 6px -1px rgba(124,58,237,.3)}
@@ -1361,6 +1429,10 @@ main{position:relative;z-index:1}
     <button type="button" id="navList" aria-pressed="false">
       <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
       La mia lista
+    </button>
+    <button type="button" id="navCommunity" aria-pressed="false">
+      <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Community
     </button>
     <button type="button" id="navAccount" aria-pressed="false">
       <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -4111,7 +4183,7 @@ function doLogout() {
     passwordChangeBusy = false; passwordChangeError = ""; passwordChangeNotice = "";
     pendingGoAccount = false; authReturnWantsAccount = false; avatarDraft = null;
     profileDraft = null; profileDraftUserId = null;
-    resetImportState(); resetRequestState(); resetAdminState();
+    resetImportState(); resetRequestState(); resetAdminState(); resetCommunityState();
     closeAvatarEditor(); clearAvatarOriginal();
     authNotice = ""; authError = "";
     closeLoginPanel();
@@ -4224,7 +4296,7 @@ function handleSession(session, goAccount) {
     currentUser = null; currentProfile = null; personal = []; listLoadedFor = null;
     pendingGoAccount = false; avatarDraft = null;
     profileDraft = null; profileDraftUserId = null;
-    resetImportState(); resetRequestState(); resetAdminState();
+    resetImportState(); resetRequestState(); resetAdminState(); resetCommunityState();
     closeAvatarEditor(); clearAvatarOriginal();
     renderAuthUI(); render(false);
     return;
@@ -4233,7 +4305,7 @@ function handleSession(session, goAccount) {
   var sameUser = currentUser && currentUser.id === user.id;
   if (!sameUser) {
     avatarDraft = null; profileDraft = null; profileDraftUserId = null;
-    resetImportState(); resetRequestState(); resetAdminState();
+    resetImportState(); resetRequestState(); resetAdminState(); resetCommunityState();
     closeAvatarEditor(); clearAvatarOriginal();
   }
   currentUser = user;
@@ -8840,6 +8912,650 @@ function detailHTML(item) {
     "</div>" + backBottom;
 }
 
+
+/* ---------- Community: ricerca utenti, amicizie, follow, blocchi ----------
+   Primo blocco (29 dic 2026), niente feed/quiz/forum/messaggi.
+   Tutti gli username sono ricercabili da loggati (anche profili
+   privati) per poter mandare la richiesta di amicizia; bio, anime
+   preferiti e lista si vedono solo se il profilo e pubblico, o si
+   e amici accettati, o e il proprio profilo. Il blocco prevale su
+   tutto: rimuove amicizia e follow in entrambe le direzioni e
+   impedisce nuove richieste/follow finche resta attivo. Le regole
+   vere stanno in Supabase (RLS + RPC, vedi sql-community-am.sql):
+   qui si mostra solo cio che il database restituisce. */
+function freshCommunityState() {
+  return {
+    loadedFor: null, loading: false, error: "",
+    searchQuery: "", searchResults: null, searching: false, searchError: "",
+    friendships: [], followsOut: [], followsIn: [], blocked: [],
+    basics: {}, busy: {},
+    selectedUserId: null, profile: null, profileList: null,
+    profileLoading: false, profileError: "",
+    followList: null
+  };
+}
+var communityState = freshCommunityState();
+function resetCommunityState() { communityState = freshCommunityState(); }
+function communityRelation(userId) {
+  if (!currentUser) return "none";
+  if (userId === currentUser.id) return "self";
+  var rel = "none";
+  communityState.friendships.forEach(function (f) {
+    if (f.requester_id === currentUser.id && f.addressee_id === userId)
+      rel = f.status === "accepted" ? "friends" : "outgoing";
+    else if (f.addressee_id === currentUser.id && f.requester_id === userId)
+      rel = f.status === "accepted" ? "friends" : "incoming";
+  });
+  return rel;
+}
+function communityIsFollowing(userId) {
+  return communityState.followsOut.some(function (f) {
+    return f.following_id === userId;
+  });
+}
+function communityIsBlockedByMe(userId) {
+  return communityState.blocked.some(function (u) { return u.id === userId; });
+}
+function communityBasic(userId) {
+  return communityState.basics[userId] ||
+    { id: userId, username: "Utente", avatar_url: null, profile_visibility: "friends" };
+}
+function communityAvatarHTML(user) {
+  var name = user.username || "Utente";
+  var html = '<span class="avatar comm-avatar" aria-hidden="true"><span>' +
+    esc(initials(name)) + "</span>";
+  if (user.avatar_url) {
+    html += '<img src="' + esc(user.avatar_url) + '" alt="" onerror="this.remove()">';
+  }
+  return html + "</span>";
+}
+function communityErrorText(error) {
+  var msg = (error && error.message) ? error.message : String(error || "");
+  if (/friendships|follows|blocked_users|search_users|get_community|list_follow|list_blocked|block_user|unblock_user|schema cache|does not exist|function/i.test(msg))
+    return "La Community non è ancora attiva sul database: va eseguito lo script SQL Community in Supabase, poi ricarica la pagina.";
+  if (/duplicate key|unique/i.test(msg))
+    return "Questa relazione esiste già: aggiorno la pagina con lo stato attuale.";
+  if (/row-level security|violates|permission/i.test(msg))
+    return "Operazione non consentita: potrebbe esserci un blocco attivo o la relazione è cambiata. Aggiorno lo stato.";
+  if (/failed to fetch|network/i.test(msg))
+    return "Connessione non riuscita: controlla la rete e riprova.";
+  return msg || "Qualcosa è andato storto: riprova.";
+}
+function loadCommunity(force) {
+  if (!sb || !currentUser) return Promise.resolve();
+  if (communityState.loading) return Promise.resolve();
+  if (!force && communityState.loadedFor === currentUser.id)
+    return Promise.resolve();
+  communityState.loading = true;
+  communityState.error = "";
+  var myId = currentUser.id;
+  return Promise.all([
+    sb.from("friendships").select("*"),
+    sb.from("follows").select("*"),
+    sb.rpc("list_blocked_users")
+  ]).then(function (results) {
+    var firstError = null;
+    results.forEach(function (r) { if (r.error && !firstError) firstError = r.error; });
+    if (firstError) throw firstError;
+    communityState.friendships = results[0].data || [];
+    var follows = results[1].data || [];
+    communityState.followsOut = follows.filter(function (f) {
+      return f.follower_id === myId;
+    });
+    communityState.followsIn = follows.filter(function (f) {
+      return f.following_id === myId;
+    });
+    communityState.blocked = results[2].data || [];
+    var ids = {};
+    communityState.friendships.forEach(function (f) {
+      ids[f.requester_id] = 1; ids[f.addressee_id] = 1;
+    });
+    follows.forEach(function (f) {
+      ids[f.follower_id] = 1; ids[f.following_id] = 1;
+    });
+    communityState.blocked.forEach(function (u) {
+      communityState.basics[u.id] = u;
+    });
+    var idList = Object.keys(ids).filter(function (id) { return id !== myId; });
+    if (!idList.length) return null;
+    return sb.rpc("get_user_basics", { ids: idList }).then(function (res) {
+      if (res.error) throw res.error;
+      (res.data || []).forEach(function (u) { communityState.basics[u.id] = u; });
+    });
+  }).then(function () {
+    communityState.loadedFor = myId;
+  }).catch(function (err) {
+    communityState.error = communityErrorText(err);
+  }).then(function () {
+    communityState.loading = false;
+    renderCommunityDynamic();
+  });
+}
+function searchCommunityUsers(query) {
+  if (!sb || !currentUser || communityState.searching) return;
+  communityState.searching = true;
+  communityState.searchError = "";
+  renderCommunityDynamic();
+  sb.rpc("search_users", { search: query }).then(function (res) {
+    if (res.error) throw res.error;
+    communityState.searchResults = (res.data || []).filter(function (u) {
+      return !communityIsBlockedByMe(u.id);
+    });
+    communityState.searchResults.forEach(function (u) {
+      communityState.basics[u.id] = u;
+    });
+  }).catch(function (err) {
+    communityState.searchError = communityErrorText(err);
+    communityState.searchResults = null;
+  }).then(function () {
+    communityState.searching = false;
+    renderCommunityDynamic();
+  });
+}
+function communityAction(key, run, successMsg) {
+  if (communityState.busy[key]) return;
+  communityState.busy[key] = 1;
+  renderCommunityDynamic();
+  run().then(function (res) {
+    if (res && res.error) throw res.error;
+    if (successMsg) toast(successMsg);
+    return loadCommunity(true);
+  }).then(function () {
+    if (communityState.selectedUserId)
+      return openCommunityProfile(communityState.selectedUserId, true);
+  }).catch(function (err) {
+    toast(communityErrorText(err), 4200);
+    return loadCommunity(true);
+  }).then(function () {
+    delete communityState.busy[key];
+    renderCommunityDynamic();
+  });
+}
+function sendFriendRequest(userId) {
+  communityAction("friend-" + userId, function () {
+    return sb.from("friendships").insert({
+      requester_id: currentUser.id, addressee_id: userId, status: "pending"
+    });
+  }, "Richiesta di amicizia inviata");
+}
+function deleteFriendship(userId, successMsg) {
+  var row = null;
+  communityState.friendships.forEach(function (f) {
+    if ((f.requester_id === currentUser.id && f.addressee_id === userId) ||
+        (f.addressee_id === currentUser.id && f.requester_id === userId))
+      row = f;
+  });
+  if (!row) { loadCommunity(true); return; }
+  communityAction("friend-" + userId, function () {
+    return sb.from("friendships").delete()
+      .eq("requester_id", row.requester_id)
+      .eq("addressee_id", row.addressee_id);
+  }, successMsg);
+}
+function acceptFriendRequest(userId) {
+  communityAction("friend-" + userId, function () {
+    return sb.from("friendships").update({ status: "accepted" })
+      .eq("requester_id", userId).eq("addressee_id", currentUser.id)
+      .eq("status", "pending");
+  }, "Richiesta accettata: ora siete amici");
+}
+function toggleFollow(userId) {
+  if (communityIsFollowing(userId)) {
+    communityAction("follow-" + userId, function () {
+      return sb.from("follows").delete()
+        .eq("follower_id", currentUser.id).eq("following_id", userId);
+    }, "Hai smesso di seguire questo utente");
+  } else {
+    communityAction("follow-" + userId, function () {
+      return sb.from("follows").insert({
+        follower_id: currentUser.id, following_id: userId
+      });
+    }, "Ora segui questo utente");
+  }
+}
+function blockCommunityUser(user) {
+  var ok = window.confirm(
+    "Bloccare " + (user.username || "questo utente") + "?\n\n" +
+    "L'amicizia e i follow tra voi verranno rimossi in entrambe le " +
+    "direzioni e, finché il blocco è attivo, non potrete mandarvi " +
+    "richieste di amicizia né seguirvi. Potrai sbloccarlo in " +
+    "qualsiasi momento dall'elenco Utenti bloccati.");
+  if (!ok) return;
+  communityAction("block-" + user.id, function () {
+    return sb.rpc("block_user", { target: user.id });
+  }, "Utente bloccato");
+  if (communityState.selectedUserId === user.id) {
+    communityState.selectedUserId = null;
+    communityState.profile = null;
+    communityState.profileList = null;
+    communityState.followList = null;
+  }
+}
+function unblockCommunityUser(user) {
+  communityAction("block-" + user.id, function () {
+    return sb.rpc("unblock_user", { target: user.id });
+  }, "Utente sbloccato");
+}
+function openCommunityProfile(userId, keepScroll) {
+  if (!sb || !currentUser) return Promise.resolve();
+  communityState.selectedUserId = userId;
+  communityState.profileLoading = true;
+  communityState.profileError = "";
+  if (!keepScroll) communityState.followList = null;
+  renderCommunityDynamic();
+  return sb.rpc("get_community_profile", { target: userId })
+    .then(function (res) {
+      if (res.error) throw res.error;
+      var row = (res.data || [])[0] || null;
+      communityState.profile = row;
+      if (row) communityState.basics[row.id] = row;
+      if (!row || !row.can_view) {
+        communityState.profileList = null;
+        return null;
+      }
+      return sb.rpc("get_community_list", { target: userId })
+        .then(function (listRes) {
+          if (listRes.error) throw listRes.error;
+          communityState.profileList = listRes.data || [];
+        });
+    }).catch(function (err) {
+      communityState.profileError = communityErrorText(err);
+      communityState.profile = null;
+      communityState.profileList = null;
+    }).then(function () {
+      communityState.profileLoading = false;
+      renderCommunityDynamic();
+      if (!keepScroll) {
+        var panel = document.getElementById("communityProfilePanel");
+        if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+}
+function loadCommunityFollowList(kind, targetId) {
+  if (communityState.followList &&
+      communityState.followList.kind === kind &&
+      communityState.followList.targetId === targetId &&
+      !communityState.followList.loading) {
+    communityState.followList = null;
+    renderCommunityDynamic();
+    return;
+  }
+  communityState.followList =
+    { kind: kind, targetId: targetId, users: null, loading: true, error: "" };
+  renderCommunityDynamic();
+  sb.rpc(kind === "followers" ? "list_followers" : "list_following",
+    { target: targetId }).then(function (res) {
+    if (res.error) throw res.error;
+    if (communityState.followList &&
+        communityState.followList.targetId === targetId) {
+      communityState.followList.users = res.data || [];
+      communityState.followList.users.forEach(function (u) {
+        communityState.basics[u.id] = u;
+      });
+    }
+  }).catch(function (err) {
+    if (communityState.followList)
+      communityState.followList.error = communityErrorText(err);
+  }).then(function () {
+    if (communityState.followList) communityState.followList.loading = false;
+    renderCommunityDynamic();
+  });
+}
+function communityBusyAttr(key) {
+  return communityState.busy[key] ? " disabled" : "";
+}
+function communityActionButtonsHTML(user) {
+  if (!currentUser || user.id === currentUser.id)
+    return '<span class="comm-rel">Tu</span>';
+  if (communityIsBlockedByMe(user.id)) {
+    return '<button type="button" class="btn-ghost comm-btn" data-comm-action="unblock" data-comm-user="' +
+      esc(user.id) + '"' + communityBusyAttr("block-" + user.id) + ">Sblocca</button>";
+  }
+  var rel = communityRelation(user.id);
+  var html = "";
+  if (rel === "friends") {
+    html += '<span class="comm-rel is-friend">Amici</span>' +
+      '<button type="button" class="btn-ghost comm-btn" data-comm-action="remove-friend" data-comm-user="' +
+      esc(user.id) + '"' + communityBusyAttr("friend-" + user.id) + ">Rimuovi amico</button>";
+  } else if (rel === "outgoing") {
+    html += '<span class="comm-rel">Richiesta inviata</span>' +
+      '<button type="button" class="btn-ghost comm-btn" data-comm-action="cancel-request" data-comm-user="' +
+      esc(user.id) + '"' + communityBusyAttr("friend-" + user.id) + ">Annulla richiesta</button>";
+  } else if (rel === "incoming") {
+    html += '<span class="comm-rel">Ti ha inviato una richiesta</span>' +
+      '<button type="button" class="btn-grad comm-btn" data-comm-action="accept-request" data-comm-user="' +
+      esc(user.id) + '"' + communityBusyAttr("friend-" + user.id) + ">Accetta</button>" +
+      '<button type="button" class="btn-ghost comm-btn" data-comm-action="refuse-request" data-comm-user="' +
+      esc(user.id) + '"' + communityBusyAttr("friend-" + user.id) + ">Rifiuta</button>";
+  } else {
+    html += '<button type="button" class="btn-grad comm-btn" data-comm-action="add-friend" data-comm-user="' +
+      esc(user.id) + '"' + communityBusyAttr("friend-" + user.id) + ">Aggiungi amico</button>";
+  }
+  var following = communityIsFollowing(user.id);
+  html += '<button type="button" class="btn-ghost comm-btn" data-comm-action="toggle-follow" data-comm-user="' +
+    esc(user.id) + '"' + communityBusyAttr("follow-" + user.id) + ">" +
+    (following ? "Smetti di seguire" : "Segui") + "</button>";
+  html += '<button type="button" class="btn-ghost comm-btn comm-btn-danger" data-comm-action="block" data-comm-user="' +
+    esc(user.id) + '"' + communityBusyAttr("block-" + user.id) + ">Blocca</button>";
+  return html;
+}
+function communityUserRowHTML(user, showActions) {
+  var visibility = VISIBILITY_LABELS[user.profile_visibility] || "Solo amici";
+  return '<li class="comm-user">' + communityAvatarHTML(user) +
+    '<div class="comm-user-main">' +
+      '<button type="button" class="comm-username" data-comm-action="open-profile" data-comm-user="' +
+        esc(user.id) + '">' + esc(user.username || "Utente") + "</button>" +
+      '<span class="comm-visibility">Profilo: ' + esc(visibility.toLowerCase()) + "</span>" +
+    "</div>" +
+    (showActions === false ? "" :
+      '<div class="comm-actions">' + communityActionButtonsHTML(user) + "</div>") +
+    "</li>";
+}
+function communitySectionHTML(title, users, emptyText) {
+  var html = '<section class="comm-card"><h3>' + esc(title) +
+    ' <span class="comm-count">' + users.length + "</span></h3>";
+  if (!users.length) html += '<p class="comm-empty">' + esc(emptyText) + "</p>";
+  else html += '<ul class="comm-list">' + users.map(function (u) {
+    return communityUserRowHTML(u, true);
+  }).join("") + "</ul>";
+  return html + "</section>";
+}
+function communityProfileHTML() {
+  if (!communityState.selectedUserId) return "";
+  var html = '<section class="comm-card comm-profile" id="communityProfilePanel">' +
+    '<button type="button" class="btn-ghost comm-btn" data-comm-action="close-profile">' +
+    "← Torna alla Community</button>";
+  if (communityState.profileLoading)
+    return html + '<p class="comm-empty">Caricamento profilo…</p></section>';
+  if (communityState.profileError)
+    return html + '<p class="auth-msg err" role="alert">' +
+      esc(communityState.profileError) + "</p></section>";
+  var p = communityState.profile;
+  if (!p)
+    return html + '<p class="comm-empty">Questo profilo non è disponibile.</p></section>';
+  var isSelf = currentUser && p.id === currentUser.id;
+  html += '<div class="comm-profile-head">' + communityAvatarHTML(p) +
+    '<div><p class="comm-profile-name">' + esc(p.username || "Utente") + "</p>" +
+    '<span class="privacy-pill">Profilo ' +
+      esc((VISIBILITY_LABELS[p.profile_visibility] || "Solo amici").toLowerCase()) +
+      "</span></div></div>";
+  if (!isSelf)
+    html += '<div class="comm-actions comm-profile-actions">' +
+      communityActionButtonsHTML(p) + "</div>";
+  if (!p.can_view) {
+    var why = p.profile_visibility === "private"
+      ? "Questo profilo è privato: bio, anime preferiti e lista non sono visibili a nessuno. Puoi comunque mandare una richiesta di amicizia o seguirlo."
+      : "Questo profilo è visibile solo agli amici: bio, anime preferiti e lista si vedranno dopo che la richiesta di amicizia sarà accettata.";
+    return html + '<p class="comm-private">' + esc(why) + "</p></section>";
+  }
+  if (p.bio) html += '<p class="comm-bio">' + esc(p.bio) + "</p>";
+  html += '<div class="comm-stats">' +
+    '<button type="button" class="comm-stat" data-comm-action="show-followers" data-comm-user="' +
+      esc(p.id) + '"><strong>' + (p.followers_count || 0) + "</strong><span>Follower</span></button>" +
+    '<button type="button" class="comm-stat" data-comm-action="show-following" data-comm-user="' +
+      esc(p.id) + '"><strong>' + (p.following_count || 0) + "</strong><span>Seguiti</span></button>" +
+    '<span class="comm-stat"><strong>' + (p.friends_count || 0) +
+      "</strong><span>Amici</span></span></div>";
+  html += communityFollowListHTML(p.id);
+  var favs = normalizeFavoriteAnime(p.favorite_anime);
+  html += "<h4>Anime preferiti</h4>";
+  if (favs.length) {
+    html += '<div class="preview-favs">' + favs.map(function (title) {
+      var cat = catalogByTitle(title);
+      var inner = favCoverHTML(title) +
+        '<p class="fav-card-title">' + esc(displayTitle(title)) + "</p>";
+      return cat
+        ? '<button type="button" class="preview-fav" data-comm-open-anime="' +
+          esc("c" + cat.cid) + '">' + inner + "</button>"
+        : '<span class="preview-fav">' + inner + "</span>";
+    }).join("") + "</div>";
+  } else {
+    html += '<p class="comm-empty">Nessun anime preferito scelto.</p>';
+  }
+  var list = communityState.profileList || [];
+  var watched = list.filter(function (r) { return r.status === "completato"; }).length;
+  var episodes = list.reduce(function (sum, r) {
+    return sum + Math.max(0, r.episodes_watched || 0);
+  }, 0);
+  var scores = list.filter(function (r) {
+    return r.score !== null && r.score !== undefined;
+  });
+  var avg = scores.length
+    ? scores.reduce(function (s, r) { return s + Number(r.score); }, 0) / scores.length
+    : null;
+  html += "<h4>Lista anime</h4>" +
+    '<p class="comm-list-summary">' + list.length + " anime in lista · " +
+      watched + " completati · " + episodes + " episodi visti" +
+      (avg !== null ? " · voto medio " + formatScore(Math.round(avg * 10) / 10) : "") +
+      "</p>";
+  if (!list.length) {
+    html += '<p class="comm-empty">La lista è vuota.</p>';
+  } else {
+    STATUS_ORDER.forEach(function (status) {
+      var rows = list.filter(function (r) { return r.status === status; });
+      if (!rows.length) return;
+      html += '<h5 class="comm-status-title">' +
+        esc(STATUS_META[status].label) + " (" + rows.length + ')</h5><ul class="comm-anime-list">' +
+        rows.map(function (r) {
+          var cat = catalogByTitle(r.anime_title);
+          var title = cat ? displayTitle(cat.title) : r.anime_title;
+          var meta = Math.max(0, r.episodes_watched || 0) + " episodi" +
+            (r.score !== null && r.score !== undefined
+              ? " · voto " + formatScore(Number(r.score)) : "");
+          var inner = '<span class="comm-anime-title">' + esc(title) + "</span>" +
+            '<span class="comm-anime-meta">' + esc(meta) + "</span>";
+          return "<li>" + (cat
+            ? '<button type="button" class="comm-anime" data-comm-open-anime="' +
+              esc("c" + cat.cid) + '">' + inner + "</button>"
+            : '<span class="comm-anime">' + inner + "</span>") + "</li>";
+        }).join("") + "</ul>";
+    });
+  }
+  return html + "</section>";
+}
+function communityFollowListHTML(targetId) {
+  var fl = communityState.followList;
+  if (!fl || fl.targetId !== targetId) return "";
+  var title = fl.kind === "followers" ? "Follower" : "Seguiti";
+  var html = '<div class="comm-follow-list"><h4>' + title + "</h4>";
+  if (fl.loading) html += '<p class="comm-empty">Caricamento…</p>';
+  else if (fl.error)
+    html += '<p class="auth-msg err" role="alert">' + esc(fl.error) + "</p>";
+  else if (!fl.users || !fl.users.length)
+    html += '<p class="comm-empty">' +
+      (fl.kind === "followers" ? "Ancora nessun follower." : "Non segue ancora nessuno.") +
+      "</p>";
+  else html += '<ul class="comm-list">' + fl.users.map(function (u) {
+    return communityUserRowHTML(u, true);
+  }).join("") + "</ul>";
+  return html + "</div>";
+}
+function communityDynamicHTML() {
+  if (communityState.loading && communityState.loadedFor !== (currentUser && currentUser.id))
+    return '<p class="comm-empty comm-loading">Caricamento Community…</p>';
+  var html = "";
+  if (communityState.error)
+    html += '<p class="auth-msg err" role="alert">' + esc(communityState.error) +
+      ' <button type="button" class="auth-link" data-comm-action="reload">Riprova</button></p>';
+  html += communityProfileHTML();
+  if (communityState.searching)
+    html += '<section class="comm-card"><h3>Risultati ricerca</h3>' +
+      '<p class="comm-empty">Ricerca in corso…</p></section>';
+  else if (communityState.searchError)
+    html += '<section class="comm-card"><h3>Risultati ricerca</h3>' +
+      '<p class="auth-msg err" role="alert">' + esc(communityState.searchError) + "</p></section>";
+  else if (communityState.searchResults !== null) {
+    html += communitySectionHTML("Risultati ricerca", communityState.searchResults,
+      "Nessun utente trovato con questo nome. Controlla l'ortografia dello username.");
+  }
+  var myId = currentUser.id;
+  var incoming = [], outgoing = [], friends = [];
+  communityState.friendships.forEach(function (f) {
+    if (f.status === "accepted") {
+      friends.push(communityBasic(
+        f.requester_id === myId ? f.addressee_id : f.requester_id));
+    } else if (f.addressee_id === myId) {
+      incoming.push(communityBasic(f.requester_id));
+    } else if (f.requester_id === myId) {
+      outgoing.push(communityBasic(f.addressee_id));
+    }
+  });
+  var byName = function (a, b) {
+    return String(a.username || "").toLowerCase()
+      .localeCompare(String(b.username || "").toLowerCase());
+  };
+  incoming.sort(byName); outgoing.sort(byName); friends.sort(byName);
+  html += communitySectionHTML("Richieste ricevute", incoming,
+    "Nessuna richiesta di amicizia in attesa.");
+  html += communitySectionHTML("Richieste inviate", outgoing,
+    "Non hai richieste di amicizia in attesa di risposta.");
+  html += communitySectionHTML("Amici", friends,
+    "Non hai ancora amici: cerca uno username qui sopra e manda la prima richiesta.");
+  html += '<section class="comm-card"><h3>Follow</h3>' +
+    '<div class="comm-stats">' +
+    '<button type="button" class="comm-stat" data-comm-action="show-followers" data-comm-user="' +
+      esc(myId) + '"><strong>' + communityState.followsIn.length +
+      "</strong><span>Follower</span></button>" +
+    '<button type="button" class="comm-stat" data-comm-action="show-following" data-comm-user="' +
+      esc(myId) + '"><strong>' + communityState.followsOut.length +
+      "</strong><span>Seguiti</span></button></div>" +
+    '<p class="comm-empty">Tocca Follower o Seguiti per vedere l\'elenco. ' +
+    "Il follow è indipendente dall'amicizia: seguire qualcuno non rende " +
+    "visibile un profilo privato o solo amici.</p>" +
+    communityFollowListHTML(myId) + "</section>";
+  var blocked = communityState.blocked.slice().sort(byName);
+  html += '<section class="comm-card"><h3>Utenti bloccati ' +
+    '<span class="comm-count">' + blocked.length + "</span></h3>";
+  if (!blocked.length) {
+    html += '<p class="comm-empty">Non hai bloccato nessuno.</p>';
+  } else {
+    html += '<p class="comm-empty">Gli utenti bloccati non possono ' +
+      "mandarti richieste o seguirti, e tu non li vedi in ricerca. " +
+      "Da qui puoi sbloccarli.</p>" +
+      '<ul class="comm-list">' + blocked.map(function (u) {
+        return communityUserRowHTML(u, true);
+      }).join("") + "</ul>";
+  }
+  html += "</section>";
+  return html;
+}
+function renderCommunityDynamic() {
+  var box = document.getElementById("communityDynamic");
+  if (box) box.innerHTML = communityDynamicHTML();
+  var btn = document.getElementById("communitySearchBtn");
+  if (btn) btn.disabled = communityState.searching;
+}
+function communityHTML() {
+  var head = '<div class="section-head"><h2>Community</h2></div>';
+  if (!isLoggedIn()) {
+    return head +
+      '<p class="section-sub">Cerca gli altri utenti, manda richieste di ' +
+      "amicizia, segui chi vuoi e guarda i profili secondo la privacy " +
+      "scelta da ciascuno.</p>" +
+      '<div class="empty"><div class="logo">' +
+      amLogo("empty-community", theme === "dark" ? "light" : "dark") + "</div>" +
+      "<h3>Accedi per entrare nella Community</h3>" +
+      "<p>Per cercare utenti, mandare richieste di amicizia e seguire " +
+      "altre persone serve un account gratuito. L'enciclopedia resta " +
+      "libera per tutti, senza account.</p>" +
+      '<div class="account-actions" style="justify-content:center">' +
+      '<button type="button" class="btn-grad" data-auth-open="login">Accedi</button>' +
+      '<button type="button" class="btn-ghost" data-auth-open="register">Registrati</button>' +
+      "</div></div>";
+  }
+  return head +
+    '<p class="section-sub">Cerca uno username: tutti gli utenti sono ' +
+    "ricercabili, anche con il profilo privato, così puoi mandare la " +
+    "richiesta di amicizia. Bio, anime preferiti e lista si vedono " +
+    "secondo la privacy scelta da ciascuno.</p>" +
+    '<div id="communityRoot">' +
+    '<section class="comm-card comm-search-card">' +
+      '<label for="communitySearch">Cerca utenti</label>' +
+      '<div class="comm-search-row">' +
+        '<input id="communitySearch" type="search" autocomplete="off" ' +
+          'placeholder="Scrivi uno username, per esempio Dynamo03" value="' +
+          esc(communityState.searchQuery) + '">' +
+        '<button type="button" class="btn-grad" id="communitySearchBtn">Cerca</button>' +
+      "</div>" +
+      '<p class="hint">Lascia il campo vuoto e premi Cerca per vedere tutti gli utenti.</p>' +
+    "</section>" +
+    '<div id="communityDynamic"></div></div>';
+}
+function bindCommunity() {
+  Array.prototype.forEach.call(document.querySelectorAll("[data-auth-open]"),
+    function (btn) {
+      btn.addEventListener("click", function () {
+        openLogin(btn.getAttribute("data-auth-open"));
+      });
+    });
+  if (!isLoggedIn()) return;
+  var root = document.getElementById("communityRoot");
+  var input = document.getElementById("communitySearch");
+  var searchBtn = document.getElementById("communitySearchBtn");
+  var debounce = null;
+  function runSearch() {
+    communityState.searchQuery = input.value.trim();
+    searchCommunityUsers(communityState.searchQuery);
+  }
+  if (searchBtn) searchBtn.addEventListener("click", runSearch);
+  if (input) {
+    input.addEventListener("input", function () {
+      communityState.searchQuery = input.value.trim();
+      window.clearTimeout(debounce);
+      debounce = window.setTimeout(runSearch, 400);
+    });
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        window.clearTimeout(debounce);
+        runSearch();
+      }
+    });
+  }
+  if (root) root.addEventListener("click", function (e) {
+    var animeBtn = e.target.closest ? e.target.closest("[data-comm-open-anime]") : null;
+    if (animeBtn) {
+      openItem(animeBtn.getAttribute("data-comm-open-anime"), "community");
+      return;
+    }
+    var btn = e.target.closest ? e.target.closest("[data-comm-action]") : null;
+    if (!btn || btn.disabled) return;
+    var action = btn.getAttribute("data-comm-action");
+    var userId = btn.getAttribute("data-comm-user");
+    var user = userId ? communityBasic(userId) : null;
+    if (action === "reload") loadCommunity(true);
+    else if (action === "open-profile") openCommunityProfile(userId);
+    else if (action === "close-profile") {
+      communityState.selectedUserId = null;
+      communityState.profile = null;
+      communityState.profileList = null;
+      communityState.followList = null;
+      renderCommunityDynamic();
+    }
+    else if (action === "add-friend") sendFriendRequest(userId);
+    else if (action === "cancel-request")
+      deleteFriendship(userId, "Richiesta annullata");
+    else if (action === "refuse-request")
+      deleteFriendship(userId, "Richiesta rifiutata");
+    else if (action === "accept-request") acceptFriendRequest(userId);
+    else if (action === "remove-friend") {
+      if (window.confirm("Rimuovere " + (user.username || "questo utente") +
+          " dagli amici?"))
+        deleteFriendship(userId, "Amico rimosso");
+    }
+    else if (action === "toggle-follow") toggleFollow(userId);
+    else if (action === "block") blockCommunityUser(user);
+    else if (action === "unblock") unblockCommunityUser(user);
+    else if (action === "show-followers")
+      loadCommunityFollowList("followers", userId);
+    else if (action === "show-following")
+      loadCommunityFollowList("following", userId);
+  });
+  renderCommunityDynamic();
+  loadCommunity(false);
+}
+
+
 /* ---------- Navigazione e render ---------- */
 function renderNextFrame(scrollTop) {
   /* Lascia dipingere subito lo stato premuto del pulsante toccato,
@@ -8864,6 +9580,7 @@ function goToView(next) {
   view = next;
   document.getElementById("navEnc").setAttribute("aria-pressed", String(next === "enciclopedia"));
   document.getElementById("navList").setAttribute("aria-pressed", String(next === "lista"));
+  document.getElementById("navCommunity").setAttribute("aria-pressed", String(next === "community"));
   document.getElementById("navAccount").setAttribute("aria-pressed", String(next === "utente"));
   renderNextFrame(true);
 }
@@ -8871,6 +9588,7 @@ function render(scrollTop) {
   var activeView = selected ? selected.from : view;
   document.getElementById("navEnc").setAttribute("aria-pressed", String(activeView === "enciclopedia"));
   document.getElementById("navList").setAttribute("aria-pressed", String(activeView === "lista"));
+  document.getElementById("navCommunity").setAttribute("aria-pressed", String(activeView === "community"));
   document.getElementById("navAccount").setAttribute("aria-pressed", String(activeView === "utente"));
   var container = document.getElementById("view");
   var y = window.scrollY;
@@ -8889,6 +9607,9 @@ function render(scrollTop) {
   } else if (view === "enciclopedia") {
     container.innerHTML = encyclopediaHTML();
     bindEncyclopedia();
+  } else if (view === "community") {
+    container.innerHTML = communityHTML();
+    bindCommunity();
   } else if (view === "utente") {
     container.innerHTML = accountHTML();
     bindAccount();
@@ -8928,6 +9649,7 @@ accediBtn.addEventListener("click", function () {
 document.getElementById("adminTopBtn").addEventListener("click", goToAdmin);
 document.getElementById("navEnc").addEventListener("click", function () { goToView("enciclopedia"); });
 document.getElementById("navList").addEventListener("click", function () { goToView("lista"); });
+document.getElementById("navCommunity").addEventListener("click", function () { goToView("community"); });
 document.getElementById("navAccount").addEventListener("click", function () { goToView("utente"); });
 document.addEventListener("keydown", function (e) {
   if (e.key === "Escape" && selected) {
