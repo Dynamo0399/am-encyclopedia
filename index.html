@@ -7,7 +7,7 @@
 <meta name="description" content="A&amp;M Encyclopedia — Anime &amp; Manga: esplora l'enciclopedia, cerca un titolo e crea la tua lista personale salvata sul tuo account." />
 <link rel="icon" href="data:," />
 <title>A&amp;M Encyclopedia</title>
-<meta name="am-version" content="1.3.1" />
+<meta name="am-version" content="1.3.2" />
 <meta http-equiv="Cache-Control" content="no-cache" />
 <script>
 /* Controllo versione A&M (versione semantica, es. 1.0.0): a ogni nuova build
@@ -8920,7 +8920,11 @@ function detailHTML(item) {
    loggati (anche profili privati) per poter mandare la richiesta
    di amicizia; bio, anime preferiti e lista si vedono solo se il
    profilo e pubblico, o si e amici accettati, o e il proprio
-   profilo. Il blocco prevale su tutto: rimuove amicizia e
+   profilo. Ricerca solo per inizio username (prefisso, es.
+   "ott" trova ottagamer ma non Bartoch), campo vuoto = nessun
+   risultato e il proprio profilo non compare mai in ricerca
+   (feedback di Lorenzo, 29 dic 2026, versione 1.3.2). Il blocco
+   prevale su tutto: rimuove amicizia e
    richieste in entrambe le direzioni e impedisce nuove richieste
    finche resta attivo. Le regole
    vere stanno in Supabase (RLS + RPC, vedi sql-community-am.sql):
@@ -8928,7 +8932,7 @@ function detailHTML(item) {
 function freshCommunityState() {
   return {
     loadedFor: null, loading: false, error: "",
-    searchQuery: "", searchResults: null, searching: false, searchError: "",
+    searchQuery: "", searchResults: null, searching: false, searchError: "", searchSeq: 0,
     friendships: [], blocked: [],
     basics: {}, busy: {},
     selectedUserId: null, profile: null, profileList: null,
@@ -9017,22 +9021,41 @@ function loadCommunity(force) {
   });
 }
 function searchCommunityUsers(query) {
-  if (!sb || !currentUser || communityState.searching) return;
+  if (!sb || !currentUser) return;
+  query = String(query || "").trim();
+  communityState.searchQuery = query;
+  var seq = ++communityState.searchSeq;
+  /* Campo vuoto: nessun utente, nessuna chiamata. */
+  if (!query) {
+    communityState.searching = false;
+    communityState.searchError = "";
+    communityState.searchResults = null;
+    renderCommunityDynamic();
+    return;
+  }
   communityState.searching = true;
   communityState.searchError = "";
   renderCommunityDynamic();
   sb.rpc("search_users", { search: query }).then(function (res) {
+    if (seq !== communityState.searchSeq) return;
     if (res.error) throw res.error;
+    /* Guardie lato client (valgono anche prima del rerun SQL):
+       solo username che INIZIANO con la ricerca, mai se stesso. */
+    var prefix = query.toLowerCase();
     communityState.searchResults = (res.data || []).filter(function (u) {
-      return !communityIsBlockedByMe(u.id);
+      return u.id !== currentUser.id &&
+        !communityIsBlockedByMe(u.id) &&
+        String(u.username || "").toLowerCase().indexOf(prefix) === 0;
     });
     communityState.searchResults.forEach(function (u) {
       communityState.basics[u.id] = u;
     });
   }).catch(function (err) {
+    if (seq !== communityState.searchSeq) return;
     communityState.searchError = communityErrorText(err);
     communityState.searchResults = null;
   }).then(function () {
+    if (seq !== communityState.searchSeq) return;
     communityState.searching = false;
     renderCommunityDynamic();
   });
@@ -9291,7 +9314,9 @@ function communityDynamicHTML() {
     html += '<p class="auth-msg err" role="alert">' + esc(communityState.error) +
       ' <button type="button" class="auth-link" data-comm-action="reload">Riprova</button></p>';
   html += communityProfileHTML();
-  if (communityState.searching)
+  if (!communityState.searchQuery) {
+    /* Ricerca vuota: nessun elenco utenti. */
+  } else if (communityState.searching)
     html += '<section class="comm-card"><h3>Risultati ricerca</h3>' +
       '<p class="comm-empty">Ricerca in corso…</p></section>';
   else if (communityState.searchError)
@@ -9347,10 +9372,10 @@ function renderCommunityDynamic() {
   if (btn) btn.disabled = communityState.searching;
 }
 function communityHTML() {
-  var head = '<div class="section-head"><h2>Community</h2></div>';
+  var head = '<div class="section-head enc-head"><h2>Community</h2></div>';
   if (!isLoggedIn()) {
     return head +
-      '<p class="section-sub">Cerca gli altri utenti, manda richieste di ' +
+      '<p class="section-sub enc-sub">Cerca gli altri utenti, manda richieste di ' +
       "amicizia e guarda i profili secondo la privacy scelta da " +
       "ciascuno.</p>" +
       '<div class="empty"><div class="logo">' +
@@ -9365,7 +9390,7 @@ function communityHTML() {
       "</div></div>";
   }
   return head +
-    '<p class="section-sub">Cerca uno username: tutti gli utenti sono ' +
+    '<p class="section-sub enc-sub">Cerca uno username: tutti gli utenti sono ' +
     "ricercabili, anche con il profilo privato, così puoi mandare la " +
     "richiesta di amicizia. Bio, anime preferiti e lista si vedono " +
     "secondo la privacy scelta da ciascuno.</p>" +
@@ -9374,11 +9399,11 @@ function communityHTML() {
       '<label for="communitySearch">Cerca utenti</label>' +
       '<div class="comm-search-row">' +
         '<input id="communitySearch" type="search" autocomplete="off" ' +
-          'placeholder="Scrivi uno username, per esempio Dynamo03" value="' +
+          'placeholder="Scrivi l\'inizio di uno username" value="' +
           esc(communityState.searchQuery) + '">' +
         '<button type="button" class="btn-grad" id="communitySearchBtn">Cerca</button>' +
       "</div>" +
-      '<p class="hint">Lascia il campo vuoto e premi Cerca per vedere tutti gli utenti.</p>' +
+      '<p class="hint">Scrivi l\'inizio di uno username: per esempio «ott» trova ottagamer.</p>' +
     "</section>" +
     '<div id="communityDynamic"></div></div>';
 }
